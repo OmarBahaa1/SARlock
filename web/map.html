@@ -35,12 +35,14 @@
             <model-viewer
                 id="earth"
                 class="viewer"
-                src="models/earth-v1.glb"
                 alt="A 3D model of the Earth"
                 camera-controls
-                auto-rotate
+                camera-orbit="-107.5deg 61deg auto"
+                interaction-prompt="none"
                 touch-action="pan-y">
 
+                <!-- Replaces the viewer's own progress bar; #globe-status covers loading. -->
+                <div slot="progress-bar"></div>
                 <div class="hotspot" slot="hotspot-chokwe" data-case-id="case-01"
                     data-position="-0.495216m -0.415170m -0.763148m" 
                     data-normal="-0.495216m -0.415170m -0.763148m"
@@ -61,16 +63,14 @@
         <section class="case-panel" aria-labelledby="case-panel-title">
             <header>
                 <h1 id="case-panel-title">Case files</h1>
-                <span id="case-count" class="case-count"></span>
+                <span id="case-count" class="case-count num"></span>
             </header>
             <ul id="case-list" class="case-list"></ul>
-        </section>
-        <div class="comms">
-            <div class="char"><img id="narrator-img" src="assets/narrator/greeting_nobg.png" alt="Sar"></div>
-            <div class="text">
-                <p id="narrator-text" style="white-space: pre-wrap;"></p>
+            <div class="comms">
+                <img src="assets/narrator/explaining_nobg.png" alt="">
+                <p>Drag the globe, or select a case. Each one compares two radar passes over the same ground.</p>
             </div>
-        </div>
+        </section>
     </main>
 
 

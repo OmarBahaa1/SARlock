@@ -8,7 +8,7 @@ import { STAGE_ORDER, availableStages, getStage } from "./story-data.js";
 import { UI } from "./story-text.js";
 import { sfx } from "./story-audio.js";
 
-const TRANSITION_MS = 420;
+const TRANSITION_MS = 160; // matches --ease in style.css
 
 export function createController({ root, navEl, ctx, stages }) {
   const order = availableStages(ctx.data);

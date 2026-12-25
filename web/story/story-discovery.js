@@ -5,7 +5,7 @@
 import { caseAsset, getChannels } from "./story-data.js";
 import { mountHotspots } from "./story-hotspots.js";
 import { SAR_LINES, UI } from "./story-text.js";
-import { escapeHtml } from "./story-encounter.js";
+import { escapeHtml, formatData } from "./story-format.js";
 import { sfx } from "./story-audio.js";
 
 export const discoveryStage = {
@@ -27,7 +27,7 @@ export const discoveryStage = {
       <div class="discovery">
         <header class="stage-head">
           <p class="eyebrow">Discovery</p>
-          ${e.instruction ? `<p class="stage-instruction">${escapeHtml(e.instruction)}</p>` : ""}
+          ${e.instruction ? `<p class="stage-instruction">${formatData(e.instruction)}</p>` : ""}
         </header>
 
         <div class="channel-toggle" role="group" aria-label="Radar polarization">
@@ -44,13 +44,13 @@ export const discoveryStage = {
               <img class="compare-img compare-before" alt="" draggable="false">
               <div class="compare-overlay"></div>
               <div class="compare-handle" aria-hidden="true"><span></span></div>
-              <span class="compare-tag compare-tag-before">${escapeHtml(before.date ? `Before · ${before.date}` : "Before")}</span>
-              <span class="compare-tag compare-tag-after">${escapeHtml(after.date ? `After · ${after.date}` : "After")}</span>
+              <span class="compare-tag compare-tag-before">${formatData(before.date ? `Before · ${before.date}` : "Before")}</span>
+              <span class="compare-tag compare-tag-after">${formatData(after.date ? `After · ${after.date}` : "After")}</span>
             </div>
             <div class="hotspot-panel" hidden></div>
             <figcaption class="captions">
-              <p><strong>Before:</strong> ${escapeHtml(before.caption || "")}</p>
-              <p><strong>After:</strong> ${escapeHtml(after.caption || "")}</p>
+              <p><strong>Before:</strong> ${formatData(before.caption || "")}</p>
+              <p><strong>After:</strong> ${formatData(after.caption || "")}</p>
             </figcaption>
             <details class="data-details">
               <summary>Granule IDs</summary>
@@ -62,8 +62,8 @@ export const discoveryStage = {
           <figure class="change-figure">
             <figcaption class="change-title">Change map</figcaption>
             <img class="change-img" alt="${escapeHtml(changeMap.alt || "Radar change map")}">
-            <p class="legend">${escapeHtml(changeMap.legend || "")}</p>
-            ${changeMap.note ? `<p class="note">${escapeHtml(changeMap.note)}</p>` : ""}
+            <p class="legend">${formatData(changeMap.legend || "")}</p>
+            ${changeMap.note ? `<p class="note">${formatData(changeMap.note)}</p>` : ""}
           </figure>
         </div>
 

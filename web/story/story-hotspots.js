@@ -1,4 +1,5 @@
 import { sfx } from "./story-audio.js";
+import { escapeHtml, formatData } from "./story-format.js";
 
 // Interactive hotspots on the radar images (Stage 2).
 //
@@ -56,8 +57,8 @@ export function mountHotspots({ overlay, panel, hotspots, onSelect }) {
     panel.innerHTML = `
       <div class="hotspot-info">
         <div>
-          <h3 class="hotspot-title">${escape(spot.label || "Area of interest")}</h3>
-          <p class="hotspot-desc">${escape(spot.description || "")}</p>
+          <h3 class="hotspot-title">${escapeHtml(spot.label || "Area of interest")}</h3>
+          <p class="hotspot-desc">${formatData(spot.description || "")}</p>
         </div>
         <button type="button" class="hotspot-close" aria-label="Close details">&times;</button>
       </div>`;
@@ -93,12 +94,4 @@ export function mountHotspots({ overlay, panel, hotspots, onSelect }) {
 
 function clamp(value) {
   return Math.min(100, Math.max(0, Number(value)));
-}
-
-function escape(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }

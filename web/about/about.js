@@ -21,7 +21,7 @@
       <p>Built for the NASA Space Apps Challenge 2026, challenge "Dancing with the SARs".</p>
 
       <h3>Not endorsed by NASA</h3>
-      <p class="about-notice">SARlock is an independent project. It is not affiliated with,
+      <p>SARlock is an independent project. It is not affiliated with,
         sponsored by or endorsed by NASA or ISRO. Don't use it for emergency decisions.</p>
 
       <h3>Radar data</h3>
@@ -32,7 +32,7 @@
       <h3>3D globe</h3>
       <p>${link("https://sketchfab.com/3d-models/solar-impulse-flight-path-298e1ac1fdb048e892d036d588d4322c", "Solar Impulse Flight Path")}
         by ${link("https://sketchfab.com/solarimpulse", "Solar Impulse")}, licensed under
-        ${link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")}. Changed: compressed for the web, with our markers added.
+        ${link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")}. Changed: geometry and texture compressed for the web, with our markers added.
         Displayed with Google ${link("https://modelviewer.dev/", "model-viewer")} (Apache 2.0).</p>
 
       <h3>Fonts, icons and sound</h3>

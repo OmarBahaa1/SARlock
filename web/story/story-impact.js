@@ -6,7 +6,7 @@
 // navigation come last.
 
 import { SAR_LINES, UI } from "./story-text.js";
-import { escapeHtml } from "./story-encounter.js";
+import { formatData } from "./story-format.js";
 import { sfx } from "./story-audio.js";
 import { markCaseCompleted } from "./story-progress.js";
 
@@ -31,13 +31,13 @@ export const impactStage = {
         ${action.scenario ? `
           <section class="scenario">
             <h2>Your decision</h2>
-            <p class="scenario-text">${escapeHtml(action.scenario)}</p>
+            <p class="scenario-text">${formatData(action.scenario)}</p>
           </section>` : ""}
 
         <div class="choices" role="group" aria-label="Possible next steps">
           ${choices.map((c, i) => `
             <button type="button" class="choice" data-index="${i}">
-              <span class="choice-text">${escapeHtml(c.text || "")}</span>
+              <span class="choice-text">${formatData(c.text || "")}</span>
             </button>`).join("")}
         </div>
 
@@ -45,14 +45,14 @@ export const impactStage = {
 
         <section class="summary" aria-labelledby="summary-title">
           <h2 id="summary-title">In short</h2>
-          ${summary.what_happened ? `<div class="summary-row"><h3>What happened</h3><p>${escapeHtml(summary.what_happened)}</p></div>` : ""}
-          ${summary.what_nisar_observed ? `<div class="summary-row"><h3>What NISAR observed</h3><p>${escapeHtml(summary.what_nisar_observed)}</p></div>` : ""}
+          ${summary.what_happened ? `<div class="summary-row"><h3>What happened</h3><p>${formatData(summary.what_happened)}</p></div>` : ""}
+          ${summary.what_nisar_observed ? `<div class="summary-row"><h3>What NISAR observed</h3><p>${formatData(summary.what_nisar_observed)}</p></div>` : ""}
           ${takeaways.length ? `
             <div class="summary-row">
               <h3>Key takeaways</h3>
-              <ul class="takeaways">${takeaways.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
+              <ul class="takeaways">${takeaways.map((t) => `<li>${formatData(t)}</li>`).join("")}</ul>
             </div>` : ""}
-          ${summary.looking_forward ? `<div class="summary-row"><h3>Looking forward</h3><p>${escapeHtml(summary.looking_forward)}</p></div>` : ""}
+          ${summary.looking_forward ? `<div class="summary-row"><h3>Looking forward</h3><p>${formatData(summary.looking_forward)}</p></div>` : ""}
         </section>
 
         <div class="final-nav">

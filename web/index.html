@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <script src="audio/audio-manager.js" defer></script>
     <script src="about/about.js" defer></script>
-    <script src="landing.js" defer></script>
 </head>
 <body class="landing">
     <nav class="topbar" aria-label="Main">
@@ -28,16 +27,14 @@
             </a>
         </div>
     </nav>
-    <div class="content">
+    <main class="briefing">
         <h1>Every Disaster Leaves a Trace</h1>
-        <p>Use real NISAR radar data to uncover what happened to our planet</p>
-    </div>
-    <div class="comms">
-        <div class="char"><img id="narrator-img" src="assets/narrator/greeting_nobg.png" alt="Sar"></div>
-        <div class="text">
-            <p id="narrator-text" style="white-space: pre-wrap;"></p>
-            <a href="map.html" id="start-btn" data-sound="enter" style="display: none;">Start Mission 🚀</a>
+        <p>Read real NISAR radar images, work out what changed on the ground, then check your answer against the evidence.</p>
+        <a href="map.html" id="start-btn" class="btn-primary" data-sound="enter">Start Mission</a>
+        <div class="comms">
+            <img src="assets/narrator/greeting_nobg.png" alt="">
+            <p>I'm Sar, your guide. NISAR's radar sees the ground through cloud, day or night.</p>
         </div>
-    </div>
+    </main>
 </body>
 </html>

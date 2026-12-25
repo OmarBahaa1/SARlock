@@ -1,125 +1,3 @@
-const NARRATOR = {
-  soundOff: ["thinking", "Sound off. I'll be quiet... but I'll still be here!"],
-  soundOn: ["amazed", "Sound on! Let's go."],
-
-  map: [
-    ["greeting", "Alright, here we are! This is our little window to the world."],
-
-    ["explaining", "See those glowing points on the map? Each one represents a real event that happened somewhere on Earth."],
-
-    ["amazed", "And trust me, each location has its own story. Some are pretty surprising!"],
-
-    ["explaining", "Go ahead, pick any location you're curious about. I'll take you there and show you what happened."]
-  ]
-};
-
-// Animation timers
-let typingTimeout = null;
-let autoAdvanceTimeout = null;
-let currentMapIndex = 0;
-
-// Runs the callback once the whole page has loaded (images, CSS, scripts).
-// If the page has already finished loading, it runs immediately.
-function runWhenPageLoaded(callback) {
-  if (document.readyState === "complete") {
-    callback();
-  } else {
-    window.addEventListener("load", callback, { once: true });
-  }
-}
-
-
-// Type dialogue letter by letter
-function speakLetterByLetterAuto(
-  dialogueData,
-  textElement,
-  imgElement,
-  speedMs = 30,
-  pauseMs = 2500
-) {
-  if (!textElement) return;
-
-  // Stop previous animations
-  clearTimeout(typingTimeout);
-  clearTimeout(autoAdvanceTimeout);
-
-  const [pose, text] = dialogueData;
-
-  // Update Sar's expression
-  if (imgElement) {
-    imgElement.src = `assets/narrator/${pose}_nobg.png`;
-    imgElement.alt = `Sar - ${pose}`;
-  }
-
-  // Clear previous dialogue
-  textElement.textContent = "";
-
-  let charIndex = 0;
-
-  function typeNextLetter() {
-    if (charIndex < text.length) {
-      textElement.textContent += text[charIndex];
-      charIndex++;
-
-      typingTimeout = setTimeout(typeNextLetter, speedMs);
-    } else {
-      // Move to next dialogue
-      autoAdvanceTimeout = setTimeout(
-        playNextMapLine,
-        pauseMs
-      );
-    }
-  }
-
-  typeNextLetter();
-}
-
-
-// Play the next Map dialogue
-function playNextMapLine() {
-  const textContainer = document.getElementById("narrator-text");
-  const avatarContainer = document.getElementById("narrator-img");
-  const startBtn = document.getElementById("start-btn");
-
-  if (currentMapIndex < NARRATOR.map.length) {
-
-    speakLetterByLetterAuto(
-      NARRATOR.map[currentMapIndex],
-      textContainer,
-      avatarContainer,
-      30,
-      2500
-    );
-
-    currentMapIndex++;
-
-  } else {
-    // Show button after all dialogues finish
-    if (startBtn) {
-      startBtn.style.display = "inline-block";
-    }
-  }
-}
-
-
-// Start Map dialogue only after the page has fully loaded
-runWhenPageLoaded(() => {
-
-  // Hide button initially
-  const startBtn = document.getElementById("start-btn");
-
-  if (startBtn) {
-    startBtn.style.display = "none";
-  }
-
-  // Reset dialogue index
-  currentMapIndex = 0;
-
-  // Start after 1.5 seconds
-  setTimeout(playNextMapLine, 1500);
-});
-
-
 // Globe loading state. The case list works on its own if the globe can't load.
 function globeFailed() {
   const status = document.getElementById("globe-status");
@@ -133,9 +11,11 @@ document.addEventListener("DOMContentLoaded", () => {
     earth.parentElement.dataset.state = "ready";
     document.getElementById("globe-status").hidden = true;
   };
-  if (earth.loaded) ready();
-  else earth.addEventListener("load", ready, { once: true });
+  earth.addEventListener("load", ready, { once: true });
   earth.addEventListener("error", globeFailed);
+  // Same globe, two texture sizes: 2048 px (194 KB) for small screens, 4096 px (446 KB) otherwise.
+  const small = window.matchMedia("(max-width: 860px)").matches;
+  earth.setAttribute("src", `models/earth-${small ? 2048 : 4096}.glb`);
 });
 
 

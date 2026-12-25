@@ -9,8 +9,7 @@
 //   excited        -> amazed
 //   celebrating    -> celebrating
 //
-// Layout (position) lives on #sar. Animation transforms live on #sar-img.
-// This keeps the two transforms from fighting each other.
+// Sar's text appears at once and Sar doesn't move. The pose is the only change.
 
 const POSE_FOR_STATE = {
   idle: "greeting",
@@ -23,23 +22,15 @@ const POSE_FOR_STATE = {
 
 import { sfx } from "./story-audio.js";
 
-const TYPE_SPEED_MS = 22;
-
 export function createSar() {
   const root = document.getElementById("sar");
   const img = document.getElementById("sar-img");
-  const bubble = document.getElementById("sar-bubble");
   const text = document.getElementById("sar-text");
   const nextBtn = document.getElementById("sar-next");
 
-  let typeTimer = null;
-  let fullText = "";
-  let typedCount = 0;
   let pendingContinue = null;
   let state = "idle";
   let appeared = false;
-
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function setState(next) {
     const pose = POSE_FOR_STATE[next] || POSE_FOR_STATE.idle;
@@ -49,60 +40,22 @@ export function createSar() {
     img.alt = `Sar, ${pose}`;
   }
 
-  function stopTyping() {
-    if (typeTimer) {
-      clearTimeout(typeTimer);
-      typeTimer = null;
-    }
-  }
-
-  function finishTyping() {
-    stopTyping();
-    typedCount = fullText.length;
-    text.textContent = fullText;
-    showContinueIfNeeded();
-  }
-
-  function showContinueIfNeeded() {
-    nextBtn.hidden = !pendingContinue;
-  }
-
-  function typeNext() {
-    if (typedCount >= fullText.length) {
-      typeTimer = null;
-      showContinueIfNeeded();
-      return;
-    }
-    typedCount += 1;
-    text.textContent = fullText.slice(0, typedCount);
-    typeTimer = setTimeout(typeNext, TYPE_SPEED_MS);
-  }
-
   /**
    * Say a line. Options:
    *   state:    character state for this line (default "speaking")
    *   onContinue: if given, shows a Continue button that runs this callback
-   * Typing can be skipped by clicking the bubble. It never blocks the stage.
+   * Speaking never blocks the stage.
    */
   function say(message, options = {}) {
-    stopTyping();
     if (!appeared) {
       appeared = true;
       sfx("sar-appear");
     }
     setState(options.state || "speaking");
-    fullText = String(message || "");
+    text.textContent = String(message || "");
     pendingContinue = typeof options.onContinue === "function" ? options.onContinue : null;
+    nextBtn.hidden = !pendingContinue;
     root.hidden = false;
-
-    if (reducedMotion) {
-      finishTyping();
-      return;
-    }
-    typedCount = 0;
-    text.textContent = "";
-    showContinueIfNeeded();
-    typeNext();
   }
 
   /** Set the character pose without changing the bubble text. */
@@ -111,16 +64,9 @@ export function createSar() {
   }
 
   function hide() {
-    stopTyping();
     pendingContinue = null;
     root.hidden = true;
   }
-
-  // Click or tap on the bubble: finish typing early.
-  bubble.addEventListener("click", (event) => {
-    if (event.target === nextBtn) return;
-    if (typeTimer) finishTyping();
-  });
 
   nextBtn.addEventListener("click", () => {
     const cb = pendingContinue;

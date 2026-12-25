@@ -12,65 +12,38 @@
 
 const DIRECTION = {
   nextButton: "Continue",
-  letsExplore: "Let's explore",
-  startChallenge: "Take the challenge",
-  seeExplanation: "What actually happened?",
+  letsExplore: "Compare the images",
+  startChallenge: "Identify the cause",
+  seeExplanation: "See what happened",
   toImpact: "Continue to impact",
 };
 
 /** Neutral Challenge feedback. Used instead of responses.correct / responses.wrong. */
 export const CHALLENGE_FEEDBACK = {
-  correct: "Nice observation. You read the radar evidence well. Let's find out what actually happened.",
-  wrong: "Not quite! Take another look at the images. There might be a clue you missed.",
-  retry: "Look at the change map again. Which pattern stands out most?",
+  correct: "This answer fits the location, shape and direction of the brightness change.",
+  wrong: "This answer doesn't match the pattern. Compare the two dates again, or use a hint.",
 };
 
 /** Sar dialogue, written by the frontend. Each function receives case context. */
 export const SAR_LINES = {
   welcome: (ctx) =>
-    `Hey! Welcome to ${ctx.place}. Something interesting happened here. Want to take a closer look?`,
-
-  encounterNudge: () => "Read the question first. Then we'll go look at the radar images together.",
-
-  discoveryIntro: () => "Take a look at these two images. Can you spot anything different?",
-
-  discoveryDrag: () => "Drag the handle across the images. Look for the spots that changed.",
-
-  switchedToHV: () => "Good call. Switching the channel can show details that the other one hides.",
-
-  switchedToHH: () => "Back to HH. Compare it with what you just saw in HV.",
-
-  hotspot: (label) => `See that area? ${label}. Let's take a closer look.`,
-
-  hotspotClosed: () => "Pick another spot if you want to keep exploring.",
-
-  discoveryDone: () => "You've seen enough of the evidence. Ready for the challenge?",
-
-  challengeIntro: () => "Alright, you've seen the evidence. What do you think it tells us?",
-
-  challengeHint: () => "Here's a clue. Hints are there when you need them.",
-
-  challengeWrong: () => "Not quite! Take another look at the images. There might be a clue you missed.",
-
-  challengeRight: () => "Nice observation! You're getting closer. Let's see the full story.",
-
-  explanationIntro: () => "Now we can put the pieces together. Here's what actually happened.",
-
-  explanationWhat: () => "So, what did NISAR really see? Let's break it down.",
-
-  explanationHow: () => "Radar works differently from a regular camera. It can help us observe changes that our eyes might miss.",
-
-  explanationLimits: () => "Good science also tells you what it can't prove. Here are the limits.",
-
-  impactIntro: () => "Now here's the interesting part. How can this information help people on the ground?",
-
-  impactChoice: () => "Your choice matters. Think about how this information could support a real decision.",
-
-  impactBest: () => "Smart decision! Radar tells you where to look. It doesn't decide for you.",
-
-  impactOther: () => "Interesting choice. Read the feedback and see if you'd change your mind.",
-
-  caseDone: () => "Nice work. You followed the evidence all the way through.",
+    `${ctx.place}. The ground changed between two radar passes. Read the question, then compare the images.`,
+  discoveryIntro: () => "Two passes over the same ground. Find where the brightness changed.",
+  discoveryDrag: () => "Note the shape and edges of each area that changed.",
+  switchedToHV: () => "HV responds mostly to vegetation and small-scale roughness.",
+  switchedToHH: () => "HH responds strongly to surface roughness.",
+  hotspot: (label) => `${label}. Compare it in HH and HV.`,
+  challengeIntro: () => "Which process fits the pattern, its shape and both polarizations?",
+  challengeHint: () => "Check the hint against the change map.",
+  challengeWrong: () => "The evidence doesn't support that. Check the shape of the changed area.",
+  challengeRight: () => "That fits the evidence. Next: what the radar measured and what it can't show.",
+  explanationIntro: () => "This is the event and the change NISAR measured.",
+  explanationWhat: () => "Start with the measured change in brightness.",
+  explanationHow: () => "Compare what radar physics predicts with what this pair shows.",
+  explanationLimits: () => "These limits apply to every conclusion in this case.",
+  impactIntro: () => "Choose the next step this evidence can support.",
+  impactBest: () => "Supported. The map shows where to look, not what to conclude.",
+  impactOther: () => "The evidence doesn't support that step. Read why, then try another.",
 };
 
 /** Button and label text used across stages. */

@@ -5,7 +5,7 @@
 // Hints come from hints[] and are shown one at a time, on request.
 
 import { CHALLENGE_FEEDBACK, SAR_LINES, UI } from "./story-text.js";
-import { escapeHtml } from "./story-encounter.js";
+import { formatData } from "./story-format.js";
 import { sfx } from "./story-audio.js";
 
 export const challengeStage = {
@@ -23,14 +23,14 @@ export const challengeStage = {
       <div class="challenge">
         <header class="stage-head">
           <p class="eyebrow">Challenge</p>
-          <h2 class="challenge-question">${escapeHtml(e.question || "")}</h2>
+          <h2 class="challenge-question">${formatData(e.question || "")}</h2>
         </header>
 
         <div class="options" role="group" aria-label="Answer options">
           ${options.map((opt, i) => `
             <button type="button" class="option" data-index="${i}">
               <span class="option-letter" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-              <span class="option-text">${escapeHtml(opt)}</span>
+              <span class="option-text">${formatData(opt)}</span>
             </button>`).join("")}
         </div>
 
@@ -100,7 +100,7 @@ export const challengeStage = {
     function showNextHint() {
       if (hintsShown >= hints.length) return;
       const li = document.createElement("li");
-      li.className = "hint reveal-item";
+      li.className = "hint";
       li.textContent = hints[hintsShown];
       hintList.appendChild(li);
       hintsShown += 1;

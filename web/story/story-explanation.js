@@ -9,7 +9,7 @@
 // (what scientists infer from it), and the layout says so.
 
 import { SAR_LINES, UI } from "./story-text.js";
-import { escapeHtml } from "./story-encounter.js";
+import { escapeHtml, formatData } from "./story-format.js";
 import { sfx } from "./story-audio.js";
 
 const TABS = [
@@ -47,13 +47,13 @@ export const explanationStage = {
         <section class="tab-panel" id="panel-observed" role="tabpanel" aria-labelledby="tab-observed">
           <p class="reveal-label">This event was</p>
           <h2 class="reveal-event">${escapeHtml(reveal.event_label || "Not listed")}</h2>
-          ${reveal.summary ? `<p class="reveal-summary">${escapeHtml(reveal.summary)}</p>` : ""}
+          ${reveal.summary ? `<p class="reveal-summary">${formatData(reveal.summary)}</p>` : ""}
           ${metrics.length ? `
             <div class="metrics">
               ${metrics.map((m) => `
                 <div class="metric">
-                  <span class="metric-label">${escapeHtml(m.label || "")}</span>
-                  <span class="metric-value">${escapeHtml(m.value || "")}</span>
+                  <span class="metric-label">${formatData(m.label || "")}</span>
+                  <span class="metric-value">${formatData(m.value || "")}</span>
                 </div>`).join("")}
             </div>` : ""}
         </section>
@@ -62,24 +62,24 @@ export const explanationStage = {
           ${e.what_radar_sees ? `
             <div class="block">
               <h3>What radar sees</h3>
-              <p>${escapeHtml(e.what_radar_sees)}</p>
+              <p>${formatData(e.what_radar_sees)}</p>
             </div>` : ""}
           <div class="pol-grid">
             ${expected.text ? `
               <div class="pol pol-expected">
                 <h3>Expected behavior <span class="tag">general radar physics</span></h3>
-                <p>${escapeHtml(expected.text)}</p>
+                <p>${formatData(expected.text)}</p>
               </div>` : ""}
             ${observed.text ? `
               <div class="pol pol-observed">
                 <h3>Observed in this case <span class="tag">this event only</span></h3>
-                <p>${escapeHtml(observed.text)}</p>
+                <p>${formatData(observed.text)}</p>
               </div>` : ""}
           </div>
           ${how.polarization_note ? `
             <div class="note-box">
               <h3>Reading the result carefully</h3>
-              <p>${escapeHtml(how.polarization_note)}</p>
+              <p>${formatData(how.polarization_note)}</p>
             </div>` : ""}
         </section>
 
@@ -87,12 +87,12 @@ export const explanationStage = {
           ${e.limitations ? `
             <div class="caveat limits">
               <h3>Limitations</h3>
-              <p>${escapeHtml(e.limitations)}</p>
+              <p>${formatData(e.limitations)}</p>
             </div>` : ""}
           ${ctx.data.caveat ? `
             <div class="caveat top">
               <h3>Caveat</h3>
-              <p>${escapeHtml(ctx.data.caveat)}</p>
+              <p>${formatData(ctx.data.caveat)}</p>
             </div>` : ""}
           ${sources.length ? `
             <div class="block sources">

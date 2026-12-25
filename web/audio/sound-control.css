@@ -1,5 +1,5 @@
 /* Sound control (mute button + volume) and the nav wrapper that holds it.
-   Colors match the existing SARlock palette in style.css and story.css. */
+   Tokens come from style.css. */
 
 .nav-tools {
   display: flex;
@@ -25,12 +25,12 @@
   color: var(--body);
   font-size: 16px;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  transition: border-color var(--ease);
 }
 
 .sound-control .sound-toggle:hover {
-  border-color: var(--ice);
-  color: var(--ice);
+  border-color: var(--text);
+  color: var(--text);
 }
 
 .sound-control .sound-toggle.is-off {
@@ -40,7 +40,7 @@
 
 .sound-control .sound-volume {
   width: 84px;
-  accent-color: var(--teal-bright);
+  accent-color: var(--amber);
   cursor: pointer;
 }
 
@@ -51,7 +51,7 @@
 
 .sound-toggle:focus-visible,
 .sound-volume:focus-visible {
-  outline: 2px solid var(--ice);
+  outline: 2px solid var(--text);
   outline-offset: 3px;
 }
 

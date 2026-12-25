@@ -22,7 +22,7 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 - The ground is deep navy: `--bg` `#050b14`, `--panel-solid` `#0b172a`, `--raised` `#15294a`. No neutral greys, and no warm panels.
 - `--action` (signal blue, `#38bdf8`) is the main action, whatever is selected, targets, the marker and keyboard focus. One filled button per view.
 - `--amber` is for XP, ranks, badges and uncertainty (the bonus case), in small amounts. Never a button or a panel.
-- `--case` is a case's own colour: `--flood` cyan, `--volcano` ember coral. It appears only once the cause is named (`.is-known`, `.is-solved`), because it would give the answer away.
+- `--case` is a case's own colour: `--flood` cyan, `--volcano` ember coral, `--wildfire` rose, `--landslide` violet, `--drawdown` pale sand. It appears only once the cause is named (`.is-known`, `.is-solved`), because it would give the answer away.
 - `--bad` is for misses and wrong answers, always with a word. A right answer is shown with a word and an icon, not with green.
 - `--data-before` (red) and `--data-after` (cyan) belong to the change map and its readings.
 - Text contrast is at least 4.5:1. Never put reading text on a bare radar image.
@@ -30,9 +30,9 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 
 ## 3. Game rules
 
-- The loop is Inspect, Mark, Deduce, Decide. XP, ranks and badges live in `web/app/game.js`. A case is worth 300 XP, the bonus case 150, and each award counts once.
+- The loop is Inspect, Mark, Deduce, Decide. XP, ranks and badges live in `web/app/game.js`, and the ranks scale with the number of cases. A case is worth 300 XP, the bonus case 150, and each award counts once.
 - XP rewards reasoning: comparing, marking, deducing, deciding. Never reward clicking for its own sake.
-- "Mark the change" scores against `zone.png`, which `scripts/change_zones.py` measures from the data. Never hand-draw a zone. How forgiving the score is belongs in that script too, set per case.
+- "Mark the change" scores against `zone.png`, which `scripts/change_zones.py` measures from the data. Never hand-draw a zone. How forgiving the score is, and any change rule other than HH and HV both moving 3 dB, are set per case in `scripts/cases/`, with the reason.
 - "Not enough evidence" can be the right answer. In the bonus case, a theory is crossed out only when a measurement rules it out.
 - Clue points, the change map and the extra passes stay closed until the visitor has marked the change, because they give it away. The same goes for the Change layer on the mission map.
 - After marking, the board compares the change in dB (left of the slider) with the raw HH or HV image (right).
@@ -50,7 +50,7 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 - Only these may loop: the slow star drift and Sar's small movements. The first screen's sweeps play once and rest on a picture that still makes the point: radar on one side, cloud on the other.
 - The story runs on one clock, so pausing and jumping between beats can't pull it apart. It never delays the skip button.
 - The mission map flies to a target in about 2.4 seconds, and Escape or the whole-Earth button flies back.
-- Each case's cause arrives in its own way on the radar board (`explanation.motion` in its brief): a waterline for a flood, a shake for an eruption. It uses only the real images.
+- Each case's cause arrives in its own way on the radar board (`explanation.motion` in its brief): a waterline for a flood, a shake for an eruption, a ragged front for a wildfire, a shake and then tongues for landslides, a sinking waterline for a shrinking lake. It uses only the real images.
 - Respect `prefers-reduced-motion`. Everything must work without animation.
 
 ## 5. Sar and words

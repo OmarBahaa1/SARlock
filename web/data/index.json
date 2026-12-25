@@ -22,6 +22,39 @@
       "lng": 160.273,
       "folder": "case-02-kamchatka",
       "json_file": "case-02-kamchatka/case-02.json"
+    },
+    {
+      "id": "case-03",
+      "title": "Landes de Gascogne, France",
+      "location_label": "Gironde, southwest France",
+      "short_description": "A wide patch of this coastal pine forest looks different after 36 days. Compare two radar passes to find out why.",
+      "event_type": "wildfire",
+      "lat": 44.82,
+      "lng": -1.0,
+      "folder": "case-03-gironde",
+      "json_file": "case-03-gironde/case-03.json"
+    },
+    {
+      "id": "case-04",
+      "title": "Saint Elias Mountains, Canada",
+      "location_label": "Hubbard Glacier, Yukon, Canada",
+      "short_description": "Bright streaks appeared on smooth ice below these peaks within 12 days. Compare two radar passes to find out why.",
+      "event_type": "landslide",
+      "lat": 60.52,
+      "lng": -139.72,
+      "folder": "case-04-hubbard",
+      "json_file": "case-04-hubbard/case-04.json"
+    },
+    {
+      "id": "case-05",
+      "title": "Overton Arm, Nevada, USA",
+      "location_label": "Overton Arm, Nevada, USA",
+      "short_description": "New bright ground appeared along this desert shore in less than a year. Compare radar passes to find out why.",
+      "event_type": "reservoir",
+      "lat": 36.42,
+      "lng": -114.38,
+      "folder": "case-05-mead",
+      "json_file": "case-05-mead/case-05.json"
     }
   ],
   "bonus": {

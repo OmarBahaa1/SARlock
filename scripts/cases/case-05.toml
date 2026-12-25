@@ -1,0 +1,48 @@
+# Overton Arm, the north end of Lake Mead. October to October, so the season is the same.
+# The extra passes include the year's highest month-end level (February 2026).
+id = "case-05"
+folder = "case-05-mead"
+event_type = "reservoir"
+title = "Overton Arm, Nevada, USA"
+place = "Overton Arm, Nevada, USA"
+description = "New bright ground appeared along this desert shore in less than a year. Compare radar passes to find out why."
+spoilers = ["drought", "water level", "reservoir", "shrank", "shrink", "receded", "lake bed", "lakebed", "lake mead"]
+
+[site]
+lat = 36.42
+lng = -114.38
+window_km = 30
+
+[passes]
+before = "2025-10-29"
+after = "2026-10-12"
+extra = ["2026-02-26", "2026-05-21", "2026-07-20"]
+
+[granules]
+"2025-10-29" = "NISAR_L2_PR_GCOV_004_005_A_020_4005_DHDH_A_20251029T125219_20251029T125253_P05023_N_F_J_001"
+"2026-02-26" = "NISAR_L2_PR_GCOV_014_005_A_020_4005_DHDH_A_20260226T125224_20260226T125258_P05023_N_F_J_001"
+"2026-05-21" = "NISAR_L2_PR_GCOV_021_005_A_020_4005_DHDH_A_20260521T125222_20260521T125257_P05023_N_F_J_001"
+"2026-07-20" = "NISAR_L2_PR_GCOV_026_005_A_020_4005_DHDH_A_20260720T125219_20260720T125254_P05023_N_F_J_001"
+"2026-10-12" = "NISAR_L2_PR_GCOV_033_005_A_020_4005_DHDH_A_20261012T125218_20261012T125252_P05023_N_F_J_001"
+
+[image]
+block = 5
+
+[zone]
+direction = "brighter"
+full_km = 0.4
+zero_km = 5
+# At the usual 3 dB, open desert far from the shore passes too: the whole scene is about 1 dB brighter in HH on
+# the later date. Still water turning into bare ground is a much larger change, so this case asks for 5 dB.
+# Averaging over 250 to 450 m gives 3.0 to 3.3 km2.
+threshold_db = 5.0
+tested_db = [4.0, 5.0, 6.0]
+
+[boxes]
+size_px = 9            # 450 m
+average = "power"
+channel = "HV"         # in HH, open water swings by 7 dB over the five dates; in HV it stays within 1.5 dB
+[boxes.points]
+hs-1 = [55, 56]
+hs-2 = [48.5, 65.8]
+hs-3 = [50, 80]

@@ -1,0 +1,123 @@
+{
+  "place": "Overton Arm, Nevada, USA",
+  "encounter": {
+    "question": "Where did this new ground come from?"
+  },
+  "discovery": {
+    "instruction": "Drag the slider and watch the edge of the black shape. Then mark the spot.",
+    "legend": {
+      "before": "Brighter on October 29",
+      "after": "Brighter on October 12",
+      "same": "Little change"
+    },
+    "mark": "Where did black turn to grey in both channels?"
+  },
+  "challenge": {
+    "question": "What uncovered this ground?",
+    "hints": [
+      "Still water looks black on radar. Bare ground looks grey.",
+      "Step through the five passes. The black shape changes in one direction after February."
+    ]
+  },
+  "explanation": {
+    "motion": "drawdown",
+    "headline": "The lake drew back, and its bed came into view.",
+    "points": [
+      "Still water reflects the radar away, so it looks black.",
+      "Lake Mead ended October 2026 almost 19 feet lower than a year before.",
+      "The open water stayed dark on all five dates."
+    ],
+    "readings_label": "HV brightness change, 450 × 450 m boxes",
+    "readings": [
+      {
+        "label": "Northern tip",
+        "point": "hs-1",
+        "before": "-26.92",
+        "after": "-20.21",
+        "change": "+6.71"
+      },
+      {
+        "label": "Small bay",
+        "point": "hs-2",
+        "before": "-25.80",
+        "after": "-17.20",
+        "change": "+8.60"
+      },
+      {
+        "label": "Open water",
+        "point": "hs-3",
+        "before": "-26.55",
+        "after": "-26.00",
+        "change": "+0.55"
+      }
+    ],
+    "readings_note": "We use HV here. In HH, the open water alone swung by about 7 dB, probably because of wind.",
+    "detected": [
+      "Water that turns into bare ground gets brighter in both channels.",
+      "Several dates show the order: the small bay first, then the northern tip."
+    ],
+    "limits": [
+      "This is PROVISIONAL data: calibrated, but only partly validated.",
+      "Radar shows the water's edge, not the depth or the reason.",
+      "Patches along the river to the north may have another cause."
+    ],
+    "area_limit": "It's ground that changed on radar, not the whole area the lake lost.",
+    "series": {
+      "title": "Five passes, October to October",
+      "channel": "HV",
+      "text": "At month's end, the lake was highest in February. The small bay brightened by May 21, and the northern tip by July 20. HV brightness at each point:",
+      "rows": [
+        {
+          "label": "Northern tip",
+          "point": "hs-1",
+          "trend": "up"
+        },
+        {
+          "label": "Small bay",
+          "point": "hs-2",
+          "trend": "up"
+        },
+        {
+          "label": "Open water",
+          "point": "hs-3",
+          "trend": "flat"
+        }
+      ]
+    }
+  },
+  "impact": {
+    "scenario": "It's October 12. A park team has to decide what to do with a boat ramp near the northern shore.",
+    "choices": [
+      "Work out the lost water volume from the bright area",
+      "Report the reason the level fell",
+      "Combine the radar edge with the measured lake level, and plan for the next drop"
+    ],
+    "takeaways": [
+      "Black on radar often means still water.",
+      "More dates turn a before and after into a story with an order.",
+      "Check a second channel. Wind can fool HH over water."
+    ]
+  },
+  "voice": {
+    "encounter": [
+      "The Overton Arm, in the Nevada desert.",
+      "There's ground here that wasn't here a year ago. Let's find out why."
+    ],
+    "discovery": [
+      "Follow the edge of the black shape.",
+      "Something near the top of it changed."
+    ],
+    "challenge": [
+      "You have five passes this time. Step through them.",
+      "Which way does the black shape go?"
+    ],
+    "explanation": [
+      "The lake drew back.",
+      "Its bed is rougher than water, so it shows up brighter."
+    ],
+    "impact": [
+      "A boat ramp needs water at the end of it.",
+      "What do you tell the team?"
+    ]
+  }
+}

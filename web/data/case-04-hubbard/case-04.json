@@ -1,0 +1,316 @@
+{
+  "schema_version": "5-experiences-v1",
+  "id": "case-04",
+  "title": "Saint Elias Mountains, Canada",
+  "subtitle": "12 days of change above a glacier",
+  "event_type": "landslide",
+  "location": {
+    "name": "Hubbard Glacier, Yukon, Canada",
+    "lat": 60.52,
+    "lng": -139.72
+  },
+  "observation_period": {
+    "before_date": "2025-11-26",
+    "after_date": "2025-12-08",
+    "repeat_days": 12
+  },
+  "bbox": {
+    "west": -140.0054,
+    "south": 60.3797,
+    "east": -139.4371,
+    "north": 60.6599
+  },
+  "corners": [
+    [
+      -139.95969,
+      60.37973
+    ],
+    [
+      -140.00543,
+      60.6384
+    ],
+    [
+      -139.47804,
+      60.65987
+    ],
+    [
+      -139.43709,
+      60.40099
+    ]
+  ],
+  "data_level": "gcov",
+  "channels": [
+    "HH",
+    "HV"
+  ],
+  "processing": {
+    "product": "NISAR_L2_GCOV_BETA_V1",
+    "mode_code": "DHDH",
+    "frequency": "frequencyA",
+    "channels": [
+      "HH",
+      "HV"
+    ],
+    "datasets": [
+      "HHHH",
+      "HVHV"
+    ],
+    "before_granule": "NISAR_L2_PR_GCOV_006_063_A_032_4005_DHDH_A_20251126T133227_20251126T133303_X05009_N_F_J_001",
+    "after_granule": "NISAR_L2_PR_GCOV_007_063_A_032_4005_DHDH_A_20251208T133228_20251208T133304_X05009_N_F_J_001",
+    "pass_direction": "ASCENDING",
+    "same_track_frame": true,
+    "same_grid_checked": true,
+    "source_ids": [
+      "s1"
+    ],
+    "window": "30 km × 30 km subset at 10 m spacing; output 600 × 600 pixels at 50 m posting, EPSG:3413, Easting -3266945--3236945 m, Northing 253505-283505 m",
+    "method": "Averaged linear power over 5×5 pixel blocks before converting to dB; 2nd-98th percentile stretch (-13.09 to 1.85 dB for HH; -22.15 to -3.89 dB for HV), the same on every date",
+    "access": "streamed from ASF Earthdata Cloud (earthaccess + fsspec + h5py), not fully downloaded"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "name": "NASA / ISRO via ASF DAAC",
+      "title": "NISAR L2 GCOV data, 2025-11-26 and 2025-12-08",
+      "url": "https://search.asf.alaska.edu/",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "s2",
+      "name": "NASA Earth Observatory",
+      "title": "Landslide and Avalanche Debris Litter Hubbard Glacier",
+      "url": "https://science.nasa.gov/earth/earth-observatory/landslide-and-avalanche-debris-litter-hubbard-glacier/",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "s3",
+      "name": "NASA Earthdata",
+      "title": "Intro to Synthetic Aperture Radar (SAR)",
+      "url": "https://www.earthdata.nasa.gov/learn/earth-observation-data-basics/sar",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "s4",
+      "name": "U.S. Geological Survey",
+      "title": "2025 M7.0 Hubbard Glacier Earthquake-Triggered Landslides and Snow Avalanches",
+      "url": "https://www.usgs.gov/programs/landslide-hazards/science/2025-m70-hubbard-glacier-earthquake-triggered-landslides-and",
+      "accessed": "2026-12-25"
+    }
+  ],
+  "experiences": [
+    {
+      "step": 1,
+      "stage": "encounter",
+      "title": "The Encounter",
+      "hook_question": "Between November 26 and December 8, 2025, bright tongues appeared on smooth ice below these peaks. What put them there?",
+      "context": "These steep peaks stand above Hubbard Glacier, near the border between Yukon and Alaska. The smooth grey bands are glacier ice. The bright, broken ground is rock and crevassed ice.",
+      "facts": [
+        {
+          "label": "Radar sensor",
+          "value": "NISAR L-band SAR (dual-polarization HH/HV)",
+          "source_id": "s1"
+        },
+        {
+          "label": "Analysis window",
+          "value": "30 km × 30 km (displayed at 600 × 600 px, 50 m posting)",
+          "source_id": "s1"
+        },
+        {
+          "label": "Observation window",
+          "value": "12-day interval (2025-11-26 to 2025-12-08, Track 63 Frame 32)",
+          "source_id": "s1"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "stage": "discovery",
+      "title": "The Discovery",
+      "default_channel": "HV",
+      "slider_comparison": {
+        "before": {
+          "date": "2025-11-26",
+          "granule_id": "NISAR_L2_PR_GCOV_006_063_A_032_4005_DHDH_A_20251126T133227_20251126T133303_X05009_N_F_J_001",
+          "caption": "Earlier pass, November 26, 2025. The glacier ice beside the ridge is smooth and dark.",
+          "images": {
+            "HH": "before_HH.png",
+            "HV": "before_HV.png"
+          }
+        },
+        "after": {
+          "date": "2025-12-08",
+          "granule_id": "NISAR_L2_PR_GCOV_007_063_A_032_4005_DHDH_A_20251208T133228_20251208T133304_X05009_N_F_J_001",
+          "caption": "Later pass, December 8, 2025. Bright tongues reach from the slopes onto the ice.",
+          "images": {
+            "HH": "after_HH.png",
+            "HV": "after_HV.png"
+          }
+        }
+      },
+      "change_map": {
+        "images": {
+          "HH": "change_HH.png",
+          "HV": "change_HV.png"
+        },
+        "alt": "Change composite comparing November 26 (red) and December 8 (cyan) over mountains and glacier ice. Cyan tongues spread from the ridge onto the ice."
+      },
+      "hotspots": [
+        {
+          "id": "hs-1",
+          "x": 31.2,
+          "y": 35.8,
+          "label": "Tongue on the western ice",
+          "description": "The ice was dark on November 26. Twelve days later HV is 9.51 dB brighter, in a shape that starts in a side valley and ends in a rounded lobe."
+        },
+        {
+          "id": "hs-2",
+          "x": 80.5,
+          "y": 31,
+          "label": "Fan below the eastern slope",
+          "description": "HV rose by 8.84 dB and HH by 4.76 dB. The bright fan widens downhill."
+        },
+        {
+          "id": "hs-3",
+          "x": 40,
+          "y": 13,
+          "label": "Open glacier ice",
+          "description": "The middle of the glacier rose by only 0.74 dB, about as much as the whole scene. So the season alone doesn't explain the tongues."
+        }
+      ],
+      "change_zone": {
+        "image": "zone.png",
+        "direction": "brighter",
+        "scene_km": 30.0,
+        "rule": "HH and HV both rose by at least 3 dB after 5×5-pixel averaging; parts under 40 pixels removed",
+        "score": {
+          "full_km": 0.4,
+          "zero_km": 5
+        },
+        "area": {
+          "km2": 56.59,
+          "low_km2": 23.18,
+          "high_km2": 95.98,
+          "threshold_db": 3.0,
+          "tested_db": [
+            2.0,
+            4.0
+          ],
+          "opposite_km2": 2.17,
+          "scene_median_change_db": {
+            "HH": 0.75,
+            "HV": 0.67
+          },
+          "method": "Pixels in the change zone × pixel area. The range repeats the count at 2, 3 and 4 dB, each with and without removing the scene's median change. It isn't a statistical confidence interval.",
+          "source_id": "s1"
+        },
+        "source_id": "s1"
+      },
+      "change_db": {
+        "images": {
+          "HH": "change-db_HH.webp",
+          "HV": "change-db_HV.webp"
+        },
+        "range_db": 10.0,
+        "method": "Later pass minus earlier pass in dB, after 3×3-pixel averaging. Changes under 1.5 dB stay grey; full colour is 10 dB or more.",
+        "source_id": "s1"
+      }
+    },
+    {
+      "step": 3,
+      "stage": "challenge",
+      "title": "The Challenge",
+      "question": "What left these bright tongues on the ice?",
+      "options": [
+        "Fresh snowfall over the whole range",
+        "Rock, snow and ice that fell from the slopes",
+        "Lava from a new vent",
+        "Meltwater ponds on the ice"
+      ],
+      "correct_index": 1,
+      "hints": [
+        "Each tongue starts on a steep slope and spreads out at the bottom.",
+        "A rough surface looks bright on radar. Smooth ice looks dark."
+      ],
+      "responses": {
+        "correct": "Long tongues that start on steep slopes and end on flat ice are material that ran downhill.",
+        "wrong": "Look at where each bright shape starts, and where it ends."
+      }
+    },
+    {
+      "step": 4,
+      "stage": "explanation",
+      "title": "The Explanation",
+      "reveal": {
+        "event_label": "Landslides",
+        "summary": "A magnitude 7.0 earthquake struck below Hubbard Glacier on December 6, 2025, two days before the second pass. A preliminary USGS assessment found more than 700 possible landslides and snow avalanches. A Yukon Geological Survey flight on December 12 found that most of the large landslides it saw were on the slopes of Mount King George.",
+        "metrics": [
+          {
+            "label": "Tongue on the western ice (hs-1, 450 m box)",
+            "value": "HH went from -11.73 to -2.81 dB (+8.92 dB) and HV went from -20.51 to -11.00 dB (+9.51 dB) over a 450 × 450 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Fan below the eastern slope (hs-2, 450 m box)",
+            "value": "HH went from -6.28 to -1.52 dB (+4.76 dB) and HV went from -17.09 to -8.25 dB (+8.84 dB) over a 450 × 450 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Open glacier ice (hs-3, 450 m box)",
+            "value": "HH went from -8.35 to -7.66 dB (+0.69 dB) and HV went from -19.04 to -18.30 dB (+0.74 dB) over a 450 × 450 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Whole scene, median pixel change",
+            "value": "HH +0.75 dB and HV +0.67 dB",
+            "source_id": "s1"
+          }
+        ]
+      },
+      "what_radar_sees": "Smooth ice reflects most of the radar away, so it looks dark. A landslide covers it with broken rock, snow and ice. That rough surface scatters more energy back to the satellite, so it looks bright.",
+      "how_nisar_detected_it": {
+        "polarization_expected": {
+          "text": "A rough surface scatters more radar back than a smooth one, in both channels.",
+          "source_id": "s3"
+        },
+        "polarization_observed": {
+          "text": "HH and HV rose together: by 8.92 and 9.51 dB on the western tongue, and by 4.76 and 8.84 dB on the eastern fan.",
+          "source_id": "s1"
+        },
+        "polarization_note": "Open glacier ice rose by 0.69 dB in HH and 0.74 dB in HV, close to the change of the whole scene."
+      },
+      "limitations": "Radar shows a rougher surface, not what it's made of. Some of these tongues may be snow avalanches. Steep slopes facing the radar are stretched or hidden, so changes on the ridge itself are less reliable than changes on the flat ice. New snow or a change in temperature can also shift the brightness of ice."
+    },
+    {
+      "step": 5,
+      "stage": "impact",
+      "title": "The Impact",
+      "summary": {
+        "what_happened": "An earthquake on December 6, 2025 shook rock, snow and ice loose from the peaks above Hubbard Glacier.",
+        "what_nisar_observed": "Two days later, NISAR saw rough new tongues on ice that had been smooth, in both HH and HV.",
+        "looking_forward": "NASA says the glaciers are likely carrying much of this debris toward the ocean, so later passes may show it moving."
+      },
+      "take_action": {
+        "scenario": "It's December 8. The days are short, cloud is common, and a team can make only a few survey flights.",
+        "choices": [
+          {
+            "text": "Report the volume of rock, from the size of the bright areas",
+            "feedback": "Brightness shows a rougher surface. It says nothing about depth, so it can't give a volume.",
+            "best_choice": false
+          },
+          {
+            "text": "Fly to the largest bright tongues first, and check whether they're rock or snow",
+            "feedback": "Right. The radar gives the places to look, and the flights show whether it's rock or snow. The USGS made its map for the same purpose.",
+            "best_choice": true
+          },
+          {
+            "text": "Call the slopes stable, since the shaking has stopped",
+            "feedback": "The shaking can end while the slopes stay loose. Six days after the earthquake, a survey crew saw dust from a large slide that had just come down.",
+            "best_choice": false
+          }
+        ]
+      }
+    }
+  ],
+  "credit": "NISAR (NASA/ISRO), distributed by ASF DAAC",
+  "caveat": "This is BETA NISAR data, which isn't fully calibrated. The whole scene also got about 0.7 dB brighter, far less than the marked areas."
+}

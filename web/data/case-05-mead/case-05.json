@@ -1,0 +1,435 @@
+{
+  "schema_version": "5-experiences-v1",
+  "id": "case-05",
+  "title": "Overton Arm, Nevada, USA",
+  "subtitle": "Five passes over a desert shore",
+  "event_type": "reservoir",
+  "location": {
+    "name": "Overton Arm, Nevada, USA",
+    "lat": 36.42,
+    "lng": -114.38
+  },
+  "observation_period": {
+    "before_date": "2025-10-29",
+    "after_date": "2026-10-12",
+    "repeat_days": 348
+  },
+  "bbox": {
+    "west": -114.5513,
+    "south": 36.2811,
+    "east": -114.208,
+    "north": 36.5587
+  },
+  "corners": [
+    [
+      -114.54284,
+      36.55866
+    ],
+    [
+      -114.20797,
+      36.55129
+    ],
+    [
+      -114.21763,
+      36.28115
+    ],
+    [
+      -114.55135,
+      36.28845
+    ]
+  ],
+  "data_level": "gcov",
+  "channels": [
+    "HH",
+    "HV"
+  ],
+  "processing": {
+    "product": "NISAR_L2_GCOV_PROVISIONAL_V1",
+    "mode_code": "DHDH",
+    "frequency": "frequencyA",
+    "channels": [
+      "HH",
+      "HV"
+    ],
+    "datasets": [
+      "HHHH",
+      "HVHV"
+    ],
+    "before_granule": "NISAR_L2_PR_GCOV_004_005_A_020_4005_DHDH_A_20251029T125219_20251029T125253_P05023_N_F_J_001",
+    "after_granule": "NISAR_L2_PR_GCOV_033_005_A_020_4005_DHDH_A_20261012T125218_20261012T125252_P05023_N_F_J_001",
+    "pass_direction": "ASCENDING",
+    "same_track_frame": true,
+    "same_grid_checked": true,
+    "source_ids": [
+      "s1"
+    ],
+    "window": "30 km × 30 km subset at 10 m spacing; output 600 × 600 pixels at 50 m posting, EPSG:32611, Easting 719905-749905 m, Northing 4018725-4048725 m",
+    "method": "Averaged linear power over 5×5 pixel blocks before converting to dB; 2nd-98th percentile stretch (-18.14 to -2.79 dB for HH; -26.4 to -13.22 dB for HV), the same on every date",
+    "access": "streamed from ASF Earthdata Cloud (earthaccess + fsspec + h5py), not fully downloaded"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "name": "NASA / ISRO via ASF DAAC",
+      "title": "NISAR L2 GCOV data, 2025-10-29 and 2026-10-12",
+      "url": "https://search.asf.alaska.edu/",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "s2",
+      "name": "U.S. Bureau of Reclamation",
+      "title": "Lake Mead at Hoover Dam, End of Month Elevation",
+      "url": "https://www.usbr.gov/lc/region/g4000/hourly/mead-elv.html",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "s3",
+      "name": "NASA Earthdata",
+      "title": "Intro to Synthetic Aperture Radar (SAR)",
+      "url": "https://www.earthdata.nasa.gov/learn/earth-observation-data-basics/sar",
+      "accessed": "2026-12-25"
+    }
+  ],
+  "experiences": [
+    {
+      "step": 1,
+      "stage": "encounter",
+      "title": "The Encounter",
+      "hook_question": "Between October 2025 and October 2026, bright ground appeared where this desert shore had been black. Where did it come from?",
+      "context": "This is the north end of a long arm of water in the Nevada desert, where two rivers come in from the north. The black shape is open water. Around it are dry washes, gravel slopes and rocky ridges.",
+      "facts": [
+        {
+          "label": "Radar sensor",
+          "value": "NISAR L-band SAR (dual-polarization HH/HV)",
+          "source_id": "s1"
+        },
+        {
+          "label": "Analysis window",
+          "value": "30 km × 30 km (displayed at 600 × 600 px, 50 m posting)",
+          "source_id": "s1"
+        },
+        {
+          "label": "Observation window",
+          "value": "348-day interval (2025-10-29 to 2026-10-12, Track 5 Frame 20)",
+          "source_id": "s1"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "stage": "discovery",
+      "title": "The Discovery",
+      "default_channel": "HV",
+      "slider_comparison": {
+        "before": {
+          "date": "2025-10-29",
+          "granule_id": "NISAR_L2_PR_GCOV_004_005_A_020_4005_DHDH_A_20251029T125219_20251029T125253_P05023_N_F_J_001",
+          "caption": "Earlier pass, October 29, 2025. The black shape narrows to a rounded tip near the center.",
+          "images": {
+            "HH": "before_HH.png",
+            "HV": "before_HV.png"
+          }
+        },
+        "after": {
+          "date": "2026-10-12",
+          "granule_id": "NISAR_L2_PR_GCOV_033_005_A_020_4005_DHDH_A_20261012T125218_20261012T125252_P05023_N_F_J_001",
+          "caption": "Later pass, October 12, 2026. The tip is gone, and grey ground lies in its place.",
+          "images": {
+            "HH": "after_HH.png",
+            "HV": "after_HV.png"
+          }
+        }
+      },
+      "change_map": {
+        "images": {
+          "HH": "change_HH.png",
+          "HV": "change_HV.png"
+        },
+        "alt": "Change composite comparing October 29, 2025 (red) and October 12, 2026 (cyan) over a desert shore. A bright cyan patch sits at the northern tip of the black shape."
+      },
+      "hotspots": [
+        {
+          "id": "hs-1",
+          "x": 55,
+          "y": 56,
+          "label": "Northern tip",
+          "description": "This was among the darkest places in the scene. HV rose by 6.71 dB, and most of that came after May 2026."
+        },
+        {
+          "id": "hs-2",
+          "x": 48.5,
+          "y": 65.8,
+          "label": "Small bay to the southwest",
+          "description": "HV rose by 8.60 dB. The first rise came earlier here, between February and May 2026."
+        },
+        {
+          "id": "hs-3",
+          "x": 50,
+          "y": 80,
+          "label": "Open water",
+          "description": "The middle of the arm stayed dark. HV moved by only 0.55 dB between the two dates, and by less than 1.5 dB over all five."
+        }
+      ],
+      "change_zone": {
+        "image": "zone.png",
+        "direction": "brighter",
+        "scene_km": 30.0,
+        "rule": "HH and HV both rose by at least 5 dB after 5×5-pixel averaging; parts under 40 pixels removed",
+        "score": {
+          "full_km": 0.4,
+          "zero_km": 5
+        },
+        "area": {
+          "km2": 3.34,
+          "low_km2": 1.21,
+          "high_km2": 7.61,
+          "threshold_db": 5.0,
+          "tested_db": [
+            4.0,
+            6.0
+          ],
+          "opposite_km2": 0.0,
+          "scene_median_change_db": {
+            "HH": 1.01,
+            "HV": 0.5
+          },
+          "method": "Pixels in the change zone × pixel area. The range repeats the count at 4, 5 and 6 dB, each with and without removing the scene's median change. It isn't a statistical confidence interval.",
+          "source_id": "s1"
+        },
+        "source_id": "s1"
+      },
+      "change_db": {
+        "images": {
+          "HH": "change-db_HH.webp",
+          "HV": "change-db_HV.webp"
+        },
+        "range_db": 10.0,
+        "method": "Later pass minus earlier pass in dB, after 3×3-pixel averaging. Changes under 1.5 dB stay grey; full colour is 10 dB or more.",
+        "source_id": "s1"
+      },
+      "time_series": {
+        "passes": [
+          {
+            "date": "2025-10-29",
+            "granule_id": "NISAR_L2_PR_GCOV_004_005_A_020_4005_DHDH_A_20251029T125219_20251029T125253_P05023_N_F_J_001",
+            "images": {
+              "HH": "before_HH.png",
+              "HV": "before_HV.png"
+            }
+          },
+          {
+            "date": "2026-02-26",
+            "granule_id": "NISAR_L2_PR_GCOV_014_005_A_020_4005_DHDH_A_20260226T125224_20260226T125258_P05023_N_F_J_001",
+            "images": {
+              "HH": "pass-2026-02-26_HH.webp",
+              "HV": "pass-2026-02-26_HV.webp"
+            }
+          },
+          {
+            "date": "2026-05-21",
+            "granule_id": "NISAR_L2_PR_GCOV_021_005_A_020_4005_DHDH_A_20260521T125222_20260521T125257_P05023_N_F_J_001",
+            "images": {
+              "HH": "pass-2026-05-21_HH.webp",
+              "HV": "pass-2026-05-21_HV.webp"
+            }
+          },
+          {
+            "date": "2026-07-20",
+            "granule_id": "NISAR_L2_PR_GCOV_026_005_A_020_4005_DHDH_A_20260720T125219_20260720T125254_P05023_N_F_J_001",
+            "images": {
+              "HH": "pass-2026-07-20_HH.webp",
+              "HV": "pass-2026-07-20_HV.webp"
+            }
+          },
+          {
+            "date": "2026-10-12",
+            "granule_id": "NISAR_L2_PR_GCOV_033_005_A_020_4005_DHDH_A_20261012T125218_20261012T125252_P05023_N_F_J_001",
+            "images": {
+              "HH": "after_HH.png",
+              "HV": "after_HV.png"
+            }
+          }
+        ],
+        "box_db": {
+          "hs-1": {
+            "HH": [
+              -18.89,
+              -23.5,
+              -20.25,
+              -13.06,
+              -10.01
+            ],
+            "HV": [
+              -26.92,
+              -27.35,
+              -26.34,
+              -22.2,
+              -20.21
+            ]
+          },
+          "hs-2": {
+            "HH": [
+              -16.61,
+              -21.07,
+              -13.42,
+              -10.0,
+              -7.22
+            ],
+            "HV": [
+              -25.8,
+              -26.55,
+              -21.52,
+              -20.71,
+              -17.2
+            ]
+          },
+          "hs-3": {
+            "HH": [
+              -16.68,
+              -23.31,
+              -22.56,
+              -22.25,
+              -17.5
+            ],
+            "HV": [
+              -26.55,
+              -27.23,
+              -26.95,
+              -26.95,
+              -26.0
+            ]
+          }
+        },
+        "last_change_db": {
+          "hs-1": {
+            "HH": 3.05,
+            "HV": 1.99
+          },
+          "hs-2": {
+            "HH": 2.78,
+            "HV": 3.51
+          },
+          "hs-3": {
+            "HH": 4.75,
+            "HV": 0.95
+          }
+        },
+        "scene_median_db": {
+          "HH": [
+            -12.14,
+            -12.92,
+            -12.2,
+            -12.21,
+            -11.06
+          ],
+          "HV": [
+            -21.62,
+            -22.34,
+            -21.09,
+            -21.12,
+            -21.0
+          ]
+        },
+        "method": "Mean power, in dB, over 9×9 pixels (450×450 m) at each point. Same window, grid and display stretch on all five dates.",
+        "source_id": "s1"
+      }
+    },
+    {
+      "step": 3,
+      "stage": "challenge",
+      "title": "The Challenge",
+      "question": "What uncovered this ground?",
+      "options": [
+        "A flood that spread over the banks",
+        "New farm fields along the river",
+        "Wind that roughened the water",
+        "A lake that drew back from its shore"
+      ],
+      "correct_index": 3,
+      "hints": [
+        "Still water looks black on radar. Bare ground looks grey.",
+        "Step through the five passes. The black shape changes in one direction after February."
+      ],
+      "responses": {
+        "correct": "Dark, still water turned into brighter ground along the edge, step by step.",
+        "wrong": "Follow the black shape through the five passes. Does it grow or shrink?"
+      }
+    },
+    {
+      "step": 4,
+      "stage": "explanation",
+      "title": "The Explanation",
+      "reveal": {
+        "event_label": "A Shrinking Lake",
+        "summary": "This is the Overton Arm of Lake Mead. The Bureau of Reclamation measured the lake at 1,057.57 feet at the end of October 2025 and 1,038.85 feet at the end of October 2026, almost 19 feet (5.7 m) lower. The level first rose, to 1,066.14 feet at the end of February, then fell every month until September.",
+        "metrics": [
+          {
+            "label": "Northern tip (hs-1, 450 m box)",
+            "value": "HH went from -18.89 to -10.01 dB (+8.88 dB) and HV went from -26.92 to -20.21 dB (+6.71 dB) over a 450 × 450 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Small bay to the southwest (hs-2, 450 m box)",
+            "value": "HH went from -16.61 to -7.22 dB (+9.39 dB) and HV went from -25.80 to -17.20 dB (+8.60 dB) over a 450 × 450 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Open water (hs-3, 450 m box)",
+            "value": "HH went from -16.68 to -17.50 dB (-0.82 dB) and HV went from -26.55 to -26.00 dB (+0.55 dB) over a 450 × 450 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Whole scene, median pixel change",
+            "value": "HH +1.01 dB and HV +0.50 dB",
+            "source_id": "s1"
+          }
+        ]
+      },
+      "what_radar_sees": "Still water acts like a mirror and reflects the radar away, so it looks black. Bare ground is rougher and sends some of the signal back. When water leaves, the lake bed turns from black to grey.",
+      "how_nisar_detected_it": {
+        "polarization_expected": {
+          "text": "Still water returns very little in either channel. Wind makes it rougher, and that shows much more in HH than in HV.",
+          "source_id": "s3"
+        },
+        "polarization_observed": {
+          "text": "HV rose by 6.71 dB at the northern tip and 8.60 dB in the bay. Open water moved by 0.55 dB.",
+          "source_id": "s1"
+        },
+        "polarization_note": "In HH, the open water swung by about 7 dB over the five dates, probably with the wind. HV is the steadier channel for finding this shore."
+      },
+      "limitations": "Radar shows where the water's edge was on five dates. It doesn't measure depth or volume, and it can't say why the level fell. The desert around the lake was also slightly brighter on the last date, which may come from damp soil. A few patches in the zone lie along the river to the north, where shifting channels or plants could be the cause."
+    },
+    {
+      "step": 5,
+      "stage": "impact",
+      "title": "The Impact",
+      "summary": {
+        "what_happened": "Lake Mead ended October 2026 almost 19 feet lower than a year before, and the north end of the Overton Arm drew back.",
+        "what_nisar_observed": "HV rose at the old shore in steps, first in the small bay and then at the northern tip, while the open water stayed dark.",
+        "looking_forward": "NISAR passes over again every 12 days, so the edge can be followed as the level changes."
+      },
+      "take_action": {
+        "scenario": "It's October 12. A park team has to decide what to do with a boat ramp near the northern shore.",
+        "choices": [
+          {
+            "text": "Work out the lost water volume from the bright area",
+            "feedback": "Radar sees the surface, not the depth. A volume needs the lake level and a map of the lake bed.",
+            "best_choice": false
+          },
+          {
+            "text": "Report the reason the level fell",
+            "feedback": "These passes show the water leaving. They don't show the reason, and the lake level record doesn't give one either.",
+            "best_choice": false
+          },
+          {
+            "text": "Combine the radar edge with the measured lake level, and plan for the next drop",
+            "feedback": "Right. The radar gives the edge and the gauge gives the height. Together they show how the shore moves as the level falls.",
+            "best_choice": true
+          }
+        ]
+      }
+    }
+  ],
+  "credit": "NISAR (NASA/ISRO), distributed by ASF DAAC",
+  "caveat": "This is PROVISIONAL NISAR data: calibrated, but only partly validated. Still water is close to the faintest echo NISAR can measure in HV, so the true change at the shore may be larger."
+}

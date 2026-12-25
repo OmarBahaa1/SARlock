@@ -110,7 +110,7 @@
 .radar-ruler span { position: absolute; top: 6px; line-height: 1.2; transform: translateX(-50%); }
 .radar-ruler span::before { content: ""; position: absolute; top: -6px; left: 50%; width: 1px; height: 5px; background: var(--line-strong); }
 .radar-wash, .radar-wash img, .radar-wash svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.radar-wash polyline { fill: none; stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.radar-wash polyline { fill: none; stroke: var(--case); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .radar-wash .radar-tag { display: block; left: 10px; }
 .radar-line { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .has-line .radar-line { opacity: 1; }
@@ -229,6 +229,7 @@
 }
 @media (max-width: 860px) {
   /* The first two dates sit too close for both labels: show the one on the board. */
+  .time-ticks.is-many span:not(.is-now, :first-child, :last-child) { color: transparent; }
   .time-ticks span:nth-child(2):not(.is-now), .time-ticks:has(:nth-child(2).is-now) span:first-child { color: transparent; }
 }
 @media (max-width: 860px) and (orientation: portrait) {

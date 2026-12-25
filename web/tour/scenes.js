@@ -25,5 +25,5 @@ export const SCENES = [
   { stage: "Impact", view: "change", title: "Where to look first", face: "pointing",
     say: ["For responders, this map shows where to look first.", "It doesn't measure depth or damage. That takes checks on the ground."], hold: 900 },
   { stage: "Your turn", view: "earth", title: "The next case is yours", face: "idle", end: true,
-    say: ["There's a second case, in Kamchatka.", "This time, you solve it."], hold: 0 },
+    say: ["That was one case. The next one is in Kamchatka.", "This time, you solve it."], hold: 0 },
 ];

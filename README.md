@@ -14,9 +14,9 @@ You're an orbital radar detective, and **Sar** is your guide. Pick a target on t
 4. **Explanation**: what happened, the measured brightness changes, and what they can't prove.
 5. **Impact**: decide what to do with the evidence.
 
-Each case is worth up to 300 XP. XP raises your rank from Cadet to Analyst to Lead Detective, and good work earns badges. Progress is saved in your browser.
+Each case is worth up to 300 XP. XP raises your rank from Cadet to Lead Detective in five steps, and good work earns badges. Progress is saved in your browser.
 
-The Kamchatka case also has four radar passes, June to October 2026, that you can play or step through. Solving it opens a bonus case, **Radar can't tell**, where the evidence fits two causes and the best answer is "Not enough evidence" (up to 150 XP).
+Two cases have extra radar passes that you can play or step through: Kamchatka (four, June to October 2026) and Overton Arm (five, October 2025 to October 2026). Solving Kamchatka opens a bonus case, **Radar can't tell**, where the evidence fits two causes and the best answer is "Not enough evidence" (up to 150 XP).
 
 **Start Mission** plays a 15-second story first: why cloud stops ordinary satellites, how NISAR sees through it, and the real change map. You can pause it, jump between its three parts or skip straight to the map. It ends on the radar scene, where you move a lens over the ground to see it 12 days later.
 
@@ -32,6 +32,9 @@ Sar's voice is off by default, and captions show every line. Sar's mouth follows
 |---|---|---|
 | `case-01` | Limpopo River Valley, Mozambique | January 5 and 17, 2026 |
 | `case-02` | Eastern Kamchatka, Russia | August 22 and October 9, 2026 |
+| `case-03` | Landes de Gascogne, France | July 14 and August 19, 2026 |
+| `case-04` | Saint Elias Mountains, Canada | November 26 and December 8, 2025 |
+| `case-05` | Overton Arm, Nevada, USA | October 29, 2025 and October 12, 2026 |
 
 ## Run it locally
 

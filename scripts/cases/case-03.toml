@@ -1,0 +1,47 @@
+# Médoc and Buch forest, Gironde. The first pass is 8 days before the fire started (July 22, 2026).
+# The second is the first pass on this track after it stopped spreading.
+id = "case-03"
+folder = "case-03-gironde"
+event_type = "wildfire"
+title = "Landes de Gascogne, France"
+place = "Gironde, southwest France"
+description = "A wide patch of this coastal pine forest looks different after 36 days. Compare two radar passes to find out why."
+spoilers = ["fire", "wildfire", "burn", "flame", "smoke", "ash", "blaze", "char"]
+
+[site]
+lat = 44.82
+lng = -1.0
+window_km = 40
+
+[passes]
+before = "2026-07-14"
+after = "2026-08-19"
+
+[granules]
+"2026-07-14" = "NISAR_L2_PR_GCOV_025_095_D_066_2005_DHDH_A_20260714T190817_20260714T190852_P05023_F_F_J_001"
+"2026-08-19" = "NISAR_L2_PR_GCOV_028_095_D_066_2005_DHDH_A_20260819T190815_20260819T190850_P05023_N_F_J_001"
+
+[image]
+block = 4                # this radar mode has 20 m pixels: 80 m, 500 x 500 px
+
+[zone]
+direction = "darker"
+full_km = 0
+zero_km = 8
+# The usual rule (HH and HV both 3 dB) finds only a few farm fields here. Losing needles and branches
+# weakens the HV echo over a wide area, by about 2 dB, and hardly moves HH. So the zone is measured in HV,
+# averaged over 1.2 km. Averaging over 0.7 or 1.7 km gives nearly the same area.
+channels = ["HV"]
+threshold_db = 1.5
+tested_db = [1.0, 1.5, 2.0]
+smooth_px = 15
+min_part_px = 400
+
+[boxes]
+size_px = 15           # 1.2 km
+average = "power"
+channel = "HV"
+[boxes.points]
+hs-1 = [52, 54]
+hs-2 = [40, 20]
+hs-3 = [85, 12]

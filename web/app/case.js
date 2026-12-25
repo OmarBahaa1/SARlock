@@ -35,6 +35,10 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
   const explanation = stage("explanation");
   const impact = stage("impact");
   const points = discovery.hotspots;
+  // The measured rule for this case, in words.
+  const zone = discovery.change_zone;
+  const moved = zone.channels || ["HH", "HV"];
+  const ruleText = `${moved.join(" and ")} ${moved.length > 1 ? "both " : ""}${zone.direction === "darker" ? "fell" : "rose"} by at least ${formatData(`${zone.area.threshold_db} dB`)}`;
   const saved = () => game.record(id);
   document.title = `SARlock: ${entry.title}`;
 
@@ -191,9 +195,8 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
     const hit = result.accuracy === 100;
     const found = result.inside
       ? "Your marker is inside the measured change zone."
-      : `Your marker was ${formatData(`${result.km.toFixed(1)} km`)} from the measured change zone.${hit ? " On a strip this narrow, that counts as a hit." : ""}`;
+      : `Your marker was ${formatData(`${result.km.toFixed(1)} km`)} from the measured change zone.${hit ? " That's close enough to count as a hit." : ""}`;
     const xp = Math.max(0, result.accuracy - (attempt - 1) * game.XP.retry);
-    const rule = discovery.change_zone.direction === "darker" ? "fell" : "rose";
     const finish = () => {
       radar.showZone(true, hit ? null : result.nearest);
       radar.setLayers(EVIDENCE, "compare");
@@ -203,7 +206,7 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
         <p class="eyebrow">Your accuracy</p>
         <p class="score num" data-count="${result.accuracy}">${result.accuracy}%</p>
         <p class="lead">${found}</p>
-        <p>The amber area is where HH and HV both ${rule} by at least ${formatData("3 dB")}.</p>
+        <p>The amber area is where ${ruleText}.</p>
         <div class="actions">${primary("Inspect the clues", "inspect")}</div>`, { inspect: () => { sfx("transition"); radar.clearMark(); inspect(); } });
       sar.say(hit ? "Direct hit. Now check what's inside the zone." : "There it is. Now check what's inside the zone.", hit ? "celebrating" : "missed");
     };
@@ -225,7 +228,7 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
     radar.showZone(true);
     render(`
       <h1>Inspect the clues</h1>
-      <p class="lead">Open the three numbered points, and check the change map${series ? " and the earlier passes" : ""}.</p>
+      <p class="lead">Open the three numbered points, and check the change map${series ? " and the other passes" : ""}.</p>
       <div class="clue" aria-live="polite" hidden></div>
       ${checks()}
       <div class="actions">${primary("Name the cause", "next")}</div>`, { next: advance });
@@ -322,7 +325,7 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
         <div><button type="button" class="btn" data-do="play" data-sound="click">Play the ${series.passes.length} passes</button></div>` : ""}
       <h2>Area of strong change</h2>
       ${areaChart(area)}
-      <p class="note">HH and HV both ${discovery.change_zone.direction === "darker" ? "fell" : "rose"} by at least ${formatData(`${area.threshold_db} dB`)}. Other reasonable rules, from ${area.tested_db.map((d) => formatData(`${d} dB`)).join(" to ")}, give ${formatData(km2(area.low_km2))} to ${formatData(km2(area.high_km2))}. ${formatData(e.area_limit)}</p>
+      <p class="note">In this area, ${ruleText}. Other reasonable rules, from ${area.tested_db.map((d) => formatData(`${d} dB`)).join(" to ")}, give ${formatData(km2(area.low_km2))} to ${formatData(km2(area.high_km2))}. ${formatData(e.area_limit)}</p>
       <div class="actions">${primary("Make the call", "next")}</div>
       ${more("Why it looks this way", list(e.points) + paragraphs(explanation.what_radar_sees, reveal.summary))}
       ${more("How HH and HV responded", list(e.detected) + paragraphs(how.polarization_expected.text, how.polarization_observed.text, how.polarization_note))}
@@ -342,7 +345,7 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
     drawSeries();
     // The event arrives on the board, then its strongest reading answers in the console.
     const [strongest] = e.readings;
-    radar.reveal(e.motion, points.find((p) => p.id === strongest.point)).then(() => {
+    radar.reveal(e.motion, e.from ? { x: e.from[0], y: e.from[1] } : points.find((p) => p.id === strongest.point)).then(() => {
       const row = body.querySelector(`.reading[data-id="${strongest.point}"]`);
       if (!row || current !== 3) return;
       pick(strongest.point);

@@ -1,0 +1,319 @@
+{
+  "schema_version": "5-experiences-v1",
+  "id": "case-03",
+  "title": "Landes de Gascogne, France",
+  "subtitle": "36 days of change in a coastal pine forest",
+  "event_type": "wildfire",
+  "location": {
+    "name": "Gironde, southwest France",
+    "lat": 44.82,
+    "lng": -1.0
+  },
+  "observation_period": {
+    "before_date": "2026-07-14",
+    "after_date": "2026-08-19",
+    "repeat_days": 36
+  },
+  "bbox": {
+    "west": -1.2582,
+    "south": 44.6355,
+    "east": -0.7401,
+    "north": 45.0042
+  },
+  "corners": [
+    [
+      -1.24729,
+      45.00419
+    ],
+    [
+      -0.74009,
+      44.99527
+    ],
+    [
+      -0.75411,
+      44.63546
+    ],
+    [
+      -1.25817,
+      44.64427
+    ]
+  ],
+  "data_level": "gcov",
+  "channels": [
+    "HH",
+    "HV"
+  ],
+  "processing": {
+    "product": "NISAR_L2_GCOV_PROVISIONAL_V1",
+    "mode_code": "DHDH",
+    "frequency": "frequencyA",
+    "channels": [
+      "HH",
+      "HV"
+    ],
+    "datasets": [
+      "HHHH",
+      "HVHV"
+    ],
+    "before_granule": "NISAR_L2_PR_GCOV_025_095_D_066_2005_DHDH_A_20260714T190817_20260714T190852_P05023_F_F_J_001",
+    "after_granule": "NISAR_L2_PR_GCOV_028_095_D_066_2005_DHDH_A_20260819T190815_20260819T190850_P05023_N_F_J_001",
+    "pass_direction": "DESCENDING",
+    "same_track_frame": true,
+    "same_grid_checked": true,
+    "source_ids": [
+      "s1"
+    ],
+    "window": "40 km × 40 km subset at 20 m spacing; output 500 × 500 pixels at 80 m posting, EPSG:32630, Easting 638130-678130 m, Northing 4944910-4984910 m",
+    "method": "Averaged linear power over 4×4 pixel blocks before converting to dB; 2nd-98th percentile stretch (-17.6 to -3.07 dB for HH; -23.97 to -9.04 dB for HV), the same on every date",
+    "access": "streamed from ASF Earthdata Cloud (earthaccess + fsspec + h5py), not fully downloaded"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "name": "NASA / ISRO via ASF DAAC",
+      "title": "NISAR L2 GCOV data, 2026-07-14 and 2026-08-19",
+      "url": "https://search.asf.alaska.edu/",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "s2",
+      "name": "WorldFires, citing Copernicus EFFIS",
+      "title": "Incendie de Saumos, juillet 2026",
+      "url": "https://worldfires.org/fr/incendie/saumos-2026-07",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "s3",
+      "name": "NASA Earthdata",
+      "title": "Intro to Synthetic Aperture Radar (SAR)",
+      "url": "https://www.earthdata.nasa.gov/learn/earth-observation-data-basics/sar",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "s4",
+      "name": "Feux de Forêt",
+      "title": "The massive Saumos fire has been officially extinguished after consuming 42,000 hectares",
+      "url": "https://feuxdeforet.fr/en/alerte-info/gironde-l-incendie-geant-de-saumos-officiellement-eteint-apres-42-000-hectares-parcourus-28-09-2026-7258/",
+      "accessed": "2026-12-25"
+    }
+  ],
+  "experiences": [
+    {
+      "step": 1,
+      "stage": "encounter",
+      "title": "The Encounter",
+      "hook_question": "Between July 14 and August 19, 2026, a wide area of this coastal forest sent back a weaker HV echo. What changed it?",
+      "context": "Planted maritime pines cover most of this flat, sandy land between the Atlantic and Bordeaux. The black shape in the lower left is Arcachon Bay. The dark patches among the trees are fields, clearings and marsh.",
+      "facts": [
+        {
+          "label": "Radar sensor",
+          "value": "NISAR L-band SAR (dual-polarization HH/HV)",
+          "source_id": "s1"
+        },
+        {
+          "label": "Analysis window",
+          "value": "40 km × 40 km (displayed at 500 × 500 px, 80 m posting)",
+          "source_id": "s1"
+        },
+        {
+          "label": "Observation window",
+          "value": "36-day interval (2026-07-14 to 2026-08-19, Track 95 Frame 66)",
+          "source_id": "s1"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "stage": "discovery",
+      "title": "The Discovery",
+      "default_channel": "HV",
+      "slider_comparison": {
+        "before": {
+          "date": "2026-07-14",
+          "granule_id": "NISAR_L2_PR_GCOV_025_095_D_066_2005_DHDH_A_20260714T190817_20260714T190852_P05023_F_F_J_001",
+          "caption": "Earlier pass, July 14, 2026. In HV, most of the forest is evenly bright.",
+          "images": {
+            "HH": "before_HH.png",
+            "HV": "before_HV.png"
+          }
+        },
+        "after": {
+          "date": "2026-08-19",
+          "granule_id": "NISAR_L2_PR_GCOV_028_095_D_066_2005_DHDH_A_20260819T190815_20260819T190850_P05023_N_F_J_001",
+          "caption": "Later pass, August 19, 2026. The forest west of center looks greyer and more broken up.",
+          "images": {
+            "HH": "after_HH.png",
+            "HV": "after_HV.png"
+          }
+        }
+      },
+      "change_map": {
+        "images": {
+          "HH": "change_HH.png",
+          "HV": "change_HV.png"
+        },
+        "alt": "Change composite comparing July 14 (red) and August 19 (cyan) over a coastal pine forest. A wide area west of center is tinted red."
+      },
+      "hotspots": [
+        {
+          "id": "hs-1",
+          "x": 52,
+          "y": 54,
+          "label": "Southern forest",
+          "description": "HV fell from -11.97 to -14.91 dB here, while HH fell by only 1.18 dB. The ground still has its shape, but something above it is missing."
+        },
+        {
+          "id": "hs-2",
+          "x": 40,
+          "y": 20,
+          "label": "Northern forest",
+          "description": "HV fell by 2.23 dB. This spot is about 14 km from the southern one, inside the same connected area."
+        },
+        {
+          "id": "hs-3",
+          "x": 85,
+          "y": 12,
+          "label": "Forest to the northeast",
+          "description": "The same kind of forest, on the same two dates. HV moved by only 0.10 dB, so the season alone doesn't explain the change."
+        }
+      ],
+      "change_zone": {
+        "image": "zone.png",
+        "direction": "darker",
+        "scene_km": 40.0,
+        "rule": "HV fell by at least 1.5 dB after 15×15-pixel averaging; parts under 400 pixels removed",
+        "score": {
+          "full_km": 0,
+          "zero_km": 8
+        },
+        "area": {
+          "km2": 146.39,
+          "low_km2": 13.27,
+          "high_km2": 268.49,
+          "threshold_db": 1.5,
+          "tested_db": [
+            1.0,
+            2.0
+          ],
+          "opposite_km2": 0.0,
+          "scene_median_change_db": {
+            "HH": 0.18,
+            "HV": -0.28
+          },
+          "method": "Pixels in the change zone × pixel area. The range repeats the count at 1, 1.5 and 2 dB, each with and without removing the scene's median change. It isn't a statistical confidence interval.",
+          "source_id": "s1"
+        },
+        "source_id": "s1",
+        "channels": [
+          "HV"
+        ]
+      },
+      "change_db": {
+        "images": {
+          "HH": "change-db_HH.webp",
+          "HV": "change-db_HV.webp"
+        },
+        "range_db": 10.0,
+        "method": "Later pass minus earlier pass in dB, after 3×3-pixel averaging. Changes under 1.5 dB stay grey; full colour is 10 dB or more.",
+        "source_id": "s1"
+      }
+    },
+    {
+      "step": 3,
+      "stage": "challenge",
+      "title": "The Challenge",
+      "question": "What weakened the HV echo across this forest?",
+      "options": [
+        "Rain that soaked the soil",
+        "Trees felled for timber, block by block",
+        "A wildfire through the pine forest",
+        "New buildings"
+      ],
+      "correct_index": 2,
+      "hints": [
+        "The area is wide and ragged. It ignores the straight edges of the planted blocks.",
+        "HV gets its strength from needles and branches. The ground below hardly changed."
+      ],
+      "responses": {
+        "correct": "A wide, ragged area lost HV brightness while forest nearby stayed the same.",
+        "wrong": "Look at the size and the ragged outline, and at which channel changed."
+      }
+    },
+    {
+      "step": 4,
+      "stage": "explanation",
+      "title": "The Explanation",
+      "reveal": {
+        "event_label": "Wildfire",
+        "summary": "A fire that started in Saumos in July 2026 crossed this forest. Copernicus mapped a burned perimeter of 37,363 hectares from satellite images, and press reports give an official total of 42,000 hectares. Most sources give July 22 as the start date, and one gives July 20.",
+        "metrics": [
+          {
+            "label": "Southern forest (hs-1, 1200 m box)",
+            "value": "HH went from -7.69 to -8.87 dB (-1.18 dB) and HV went from -11.97 to -14.91 dB (-2.94 dB) over a 1200 × 1200 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Northern forest (hs-2, 1200 m box)",
+            "value": "HH went from -6.35 to -7.57 dB (-1.22 dB) and HV went from -11.03 to -13.26 dB (-2.23 dB) over a 1200 × 1200 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Forest to the northeast (hs-3, 1200 m box)",
+            "value": "HH went from -6.05 to -6.00 dB (+0.05 dB) and HV went from -10.66 to -10.76 dB (-0.10 dB) over a 1200 × 1200 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Whole scene, median pixel change",
+            "value": "HH +0.18 dB and HV -0.28 dB",
+            "source_id": "s1"
+          }
+        ]
+      },
+      "what_radar_sees": "Needles and branches scatter the radar in many directions, and that returns a strong HV echo. Where the canopy is lost, there is less to scatter it, so HV falls. Trunks and ground still return HH, so HH changes much less.",
+      "how_nisar_detected_it": {
+        "polarization_expected": {
+          "text": "HV responds mostly to vegetation that scatters the signal many times, such as branches and needles. HH also responds to the ground and trunks.",
+          "source_id": "s3"
+        },
+        "polarization_observed": {
+          "text": "HV fell by 2.94 dB at the southern point and 2.23 dB at the northern one. HH fell by 1.18 and 1.22 dB. The unchanged forest moved by 0.10 dB or less in both channels.",
+          "source_id": "s1"
+        },
+        "polarization_note": "The usual rule in this game, HH and HV both changing by 3 dB, finds only a few farm fields here. This case is measured in HV alone, with a lower limit and wider averaging."
+      },
+      "limitations": "Radar brightness doesn't show how badly each tree was damaged. The measured area is far smaller than the mapped burned perimeter, because many burned stands kept enough branches to stay bright. Felling after the fire, or drier ground, could also lower HV in places."
+    },
+    {
+      "step": 5,
+      "stage": "impact",
+      "title": "The Impact",
+      "summary": {
+        "what_happened": "A fire crossed the pine forest north of Arcachon Bay in July 2026. It was under control by the end of the month, and declared out in September.",
+        "what_nisar_observed": "HV fell by 2 to 3 dB over a connected area, while similar forest to the northeast didn't change.",
+        "looking_forward": "Later passes can show which stands are felled and where new growth starts."
+      },
+      "take_action": {
+        "scenario": "It's August 19. Foresters in Gironde ask where to send their first survey teams.",
+        "choices": [
+          {
+            "text": "Start where HV fell most, and check the damage on the ground",
+            "feedback": "Right. The radar shows where the canopy changed most, and the ground check shows how badly.",
+            "best_choice": true
+          },
+          {
+            "text": "Skip every stand that still looks bright, since it didn't burn",
+            "feedback": "The bright stands may have burned too. Copernicus mapped a perimeter more than twice as large as this zone.",
+            "best_choice": false
+          },
+          {
+            "text": "Declare the ground safe, since the change map shows no heat",
+            "feedback": "This radar measures an echo, not heat. It can't show whether the ground has cooled.",
+            "best_choice": false
+          }
+        ]
+      }
+    }
+  ],
+  "credit": "NISAR (NASA/ISRO), distributed by ASF DAAC",
+  "caveat": "This is PROVISIONAL NISAR data: calibrated, but only partly validated. The change was measured in brightness, not in trees lost."
+}

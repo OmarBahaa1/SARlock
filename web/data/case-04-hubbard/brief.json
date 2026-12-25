@@ -1,0 +1,106 @@
+{
+  "place": "Hubbard Glacier, Yukon, Canada",
+  "encounter": {
+    "question": "What spilled onto this glacier in 12 days?"
+  },
+  "discovery": {
+    "instruction": "Drag the slider and switch channels. Then mark the spot.",
+    "legend": {
+      "before": "Brighter on November 26",
+      "after": "Brighter on December 8",
+      "same": "Little change"
+    },
+    "mark": "Where did the smooth ice get brighter in both channels?"
+  },
+  "challenge": {
+    "question": "What left these bright tongues on the ice?",
+    "hints": [
+      "Each tongue starts on a steep slope and spreads out at the bottom.",
+      "A rough surface looks bright on radar. Smooth ice looks dark."
+    ]
+  },
+  "explanation": {
+    "motion": "slide",
+    "headline": "An earthquake shook the slopes loose, and the debris landed on the ice.",
+    "points": [
+      "A magnitude 7.0 earthquake struck on December 6, two days before the second pass.",
+      "Broken rock, snow and ice cover the smooth glacier. Rough ground looks bright.",
+      "Open ice in the middle of the glacier hardly changed."
+    ],
+    "readings_label": "HV brightness change, 450 × 450 m boxes",
+    "readings": [
+      {
+        "label": "Western tongue",
+        "point": "hs-1",
+        "before": "-20.51",
+        "after": "-11.00",
+        "change": "+9.51"
+      },
+      {
+        "label": "Eastern fan",
+        "point": "hs-2",
+        "before": "-17.09",
+        "after": "-8.25",
+        "change": "+8.84"
+      },
+      {
+        "label": "Open glacier ice",
+        "point": "hs-3",
+        "before": "-19.04",
+        "after": "-18.30",
+        "change": "+0.74"
+      }
+    ],
+    "readings_note": "The open ice rose by 0.74 dB, close to the 0.67 dB median of the whole scene. The tongues rose more than ten times as much.",
+    "detected": [
+      "Rough debris raises both HH and HV.",
+      "The tongues stand out because the ice below them was so dark.",
+      "On ground that was already rough, the same debris would be hard to see."
+    ],
+    "limits": [
+      "This is BETA data and not fully calibrated.",
+      "It can't tell rock from snow. Some tongues may be avalanches.",
+      "Changes on the steep ridge are less reliable than changes on the flat ice."
+    ],
+    "area_limit": "It's ground that got rougher on radar, not a landslide count.",
+    "from": [
+      57,
+      37
+    ]
+  },
+  "impact": {
+    "scenario": "It's December 8. The days are short, cloud is common, and a team can make only a few survey flights.",
+    "choices": [
+      "Report the volume of rock, from the size of the bright areas",
+      "Fly to the largest bright tongues first, and check whether they're rock or snow",
+      "Call the slopes stable, since the shaking has stopped"
+    ],
+    "takeaways": [
+      "Shape is evidence. These tongues start on slopes and end on flat ice.",
+      "Rough looks bright. Smooth looks dark.",
+      "Radar shows where to look. A flight shows what's there."
+    ]
+  },
+  "voice": {
+    "encounter": [
+      "The Saint Elias Mountains, above Hubbard Glacier.",
+      "In twelve days, something reached the ice. Let's find out what."
+    ],
+    "discovery": [
+      "The ice is smooth, so it looks dark.",
+      "Look for bright shapes that weren't there before."
+    ],
+    "challenge": [
+      "Each bright shape starts high and ends low.",
+      "What moves like that?"
+    ],
+    "explanation": [
+      "These are landslides, set off by an earthquake.",
+      "Broken rock and ice are rough, so they look bright on radar."
+    ],
+    "impact": [
+      "You have a map and only a few flights.",
+      "Where do they go first?"
+    ]
+  }
+}

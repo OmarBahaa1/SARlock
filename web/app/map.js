@@ -12,6 +12,33 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const FLIGHT = 2400; // ms
 const TURN = 3; // degrees a second
 const DAY = 86400000;
+const RAD = Math.PI / 180;
+const count = (n) => ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][n] || String(n);
+
+/** The side of the globe that shows the most targets, and shows them best. */
+function bestSide(places) {
+  let best = null;
+  for (let lat = 0; lat <= 60; lat += 5) {
+    for (let lng = -180; lng < 180; lng += 5) {
+      // 1 is the middle of the disc, 0 is its edge.
+      const depth = places.map((p) => Math.sin(lat * RAD) * Math.sin(p.lat * RAD) + Math.cos(lat * RAD) * Math.cos(p.lat * RAD) * Math.cos((p.lng - lng) * RAD));
+      const seen = depth.filter((d) => d > 0.22);
+      const score = seen.length + Math.min(...seen, 1) - lat / 400;
+      if (!best || score > best.score) best = { score, center: [lng, lat] };
+    }
+  }
+  return best.center;
+}
+
+/** The narrowest band of longitudes that holds every target: [middle, width]. It may cross the 180 degree line. */
+function band(places) {
+  const lngs = places.map((p) => p.lng).sort((a, b) => a - b);
+  const gaps = lngs.map((lng, i) => (i + 1 < lngs.length ? lngs[i + 1] : lngs[0] + 360) - lng);
+  const widest = gaps.indexOf(Math.max(...gaps));
+  const width = 360 - gaps[widest];
+  const middle = lngs[(widest + 1) % lngs.length] + width / 2;
+  return [((middle + 540) % 360) - 180, width];
+}
 
 export async function mountMap(host, { cases, bonus, getMapMode }) {
   const status = (c) => {
@@ -32,7 +59,7 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
           <a class="target-title" href="#bonus" data-sound="none">${escapeHtml(bonus.title)}</a>
           <p class="target-status">${solved
             ? `<span class="status is-solved">Solved</span> <span class="num">${xp} / ${game.BONUS_MAX} XP</span>`
-            : `<span class="status">Bonus</span> ${open ? `<span class="num">Up to ${game.BONUS_MAX} XP</span>` : "Opens after the Kamchatka case"}`}</p>
+            : `<span class="status">Bonus</span> ${open ? `<span class="num">Up to ${game.BONUS_MAX} XP</span>` : `Opens after ${escapeHtml(cases.find((c) => c.id === bonus.needs).title)}`}`}</p>
         </div>
       </li>`;
   }
@@ -74,7 +101,7 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
   const sar = createSar(q(".map-sar"));
   sar.say(allSolved
     ? ["Every case solved. Good work, detective."]
-    : ["Two places changed between radar passes.", "Pick a target and find out why."], allSolved ? "celebrating" : "idle");
+    : [`${count(cases.length)} places changed between radar passes.`, "Pick a target and find out why."], allSolved ? "celebrating" : "idle");
 
   let map = null;
   let selected = null;
@@ -153,15 +180,16 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
   function wholeEarth() {
     const { width, height, padding } = room();
     if (getMapMode() === "flat") {
-      const zoom = Math.log2(Math.max((width * 360) / (512 * 165), (height * 1.2) / 512));
-      return { center: [98, 22], zoom, padding };
+      const [middle, span] = band(cases);
+      const zoom = Math.log2(Math.max((width * 360) / (512 * Math.min(360, span + 70)), (height * 1.05) / 512));
+      return { center: [middle, 25], zoom, padding };
     }
     // Zoom that draws the globe with this radius, allowing for perspective.
-    const lat = 16;
+    const [lng, lat] = bestSide(cases);
     const far = height * 1.5;
     const angle = Math.sin(Math.atan((Math.min(width, height) * 0.45) / far));
     const radius = (far * angle) / (1 - angle);
-    return { center: [80, lat], zoom: Math.log2((2 * Math.PI * radius * Math.cos((lat * Math.PI) / 180)) / 512), padding };
+    return { center: [lng, lat], zoom: Math.log2((2 * Math.PI * radius * Math.cos(lat * RAD)) / 512), padding };
   }
 
   function closeUp(id) {
@@ -257,7 +285,7 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
     const [engine] = await Promise.all([import(`${ENGINE}.mjs`), scenesReady]);
     if (gone) return;
     map = new engine.Map({
-      container: q(".map-earth"), style: basemap(), ...wholeEarth(), minZoom: 0, maxZoom: 13, maxPitch: 0,
+      container: q(".map-earth"), style: basemap(), ...wholeEarth(), minZoom: -1, maxZoom: 13, maxPitch: 0,
       dragRotate: false, pitchWithRotate: false, attributionControl: false,
     });
     map.touchZoomRotate.disableRotation();
@@ -269,23 +297,37 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
       holder.innerHTML = `
         <button type="button" class="pin${game.solved(c.id) ? " is-solved" : ""}" data-case="${c.id}" data-sound="case-select" aria-label="${escapeHtml(c.title)}, ${game.solved(c.id) ? "solved" : "unsolved"}">
           <span class="pin-label">${escapeHtml(country(c))}<small class="num">${coordinates(c)}</small></span></button>`;
-      new engine.Marker({ element: holder, opacityWhenCovered: "0" }).setLngLat([c.lng, c.lat]).addTo(map);
+      const marker = new engine.Marker({ element: holder, opacityWhenCovered: "0" }).setLngLat([c.lng, c.lat]).addTo(map);
       const pin = holder.firstElementChild;
       pin.addEventListener("click", () => {
         select(c.id);
         cards.find((card) => card.dataset.case === c.id).querySelector("[data-pick]").focus({ preventScroll: true });
       });
-      return { c, holder, pin };
+      return { c, holder, pin, marker, label: pin.firstElementChild };
     });
 
     let flips = "";
     function tidy() {
       const width = stage.clientWidth;
+      const start = room().padding.left; // the list covers everything left of this
       const flipped = new Set();
-      pins.forEach(({ c, holder, pin }) => {
+      const seen = pins.filter(({ holder, pin }) => {
         pin.inert = holder.style.opacity === "0"; // behind the globe
-        if (map.project([c.lng, c.lat]).x > width - 200) flipped.add(c.id);
+        return !pin.inert;
+      }).map((p) => ({ ...p, at: map.project(p.marker.getLngLat()) }));
+      // A label goes right of its pin, or left, wherever it is clear of the edges, the other pins and the other
+      // labels. With no room on either side it stays hidden until its pin is pointed at.
+      const taken = seen.map(({ c, at }) => ({ id: c.id, left: at.x - 22, right: at.x + 22, top: at.y - 22, bottom: at.y + 22 }));
+      seen.forEach(({ c, pin, label, at }) => {
+        const box = (left) => ({ id: c.id, left, right: left + label.offsetWidth, top: at.y - 26, bottom: at.y + 26 });
+        const clear = (b) => b.left > start + 4 && b.right < width - 4 && !taken.some((t) => t.id !== c.id && t.left < b.right && t.right > b.left && t.top < b.bottom && t.bottom > b.top);
+        const right = box(at.x + 22);
+        const left = box(at.x - 22 - label.offsetWidth);
+        const place = clear(right) ? right : clear(left) ? left : null;
+        if (place === left || (!place && right.right > width - 4)) flipped.add(c.id);
+        if (place) taken.push(place);
         pin.classList.toggle("is-right", flipped.has(c.id));
+        pin.classList.toggle("is-bare", !place);
       });
       root.classList.toggle("is-close", map.getZoom() > 6.5); // the scene itself is in view, so its pin steps aside
       const now = [...flipped].join();

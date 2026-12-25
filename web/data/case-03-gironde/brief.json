@@ -1,0 +1,106 @@
+{
+  "place": "Gironde, southwest France",
+  "encounter": {
+    "question": "What thinned this forest in 36 days?"
+  },
+  "discovery": {
+    "instruction": "Stay in HV and drag the slider. The change is wide but faint. Then mark the spot.",
+    "legend": {
+      "before": "Brighter on July 14",
+      "after": "Brighter on August 19",
+      "same": "Little change"
+    },
+    "mark": "Where did the forest get darker in HV?"
+  },
+  "challenge": {
+    "question": "What weakened the HV echo across this forest?",
+    "hints": [
+      "The area is wide and ragged. It ignores the straight edges of the planted blocks.",
+      "HV gets its strength from needles and branches. The ground below hardly changed."
+    ]
+  },
+  "explanation": {
+    "motion": "front",
+    "headline": "Fire stripped the canopy, and the HV echo went with it.",
+    "points": [
+      "Needles and branches scatter radar in every direction, which makes a healthy forest bright in HV.",
+      "The fire removed much of that, so HV fell by 2 to 3 dB.",
+      "Forest to the northeast didn't burn, and it hardly changed."
+    ],
+    "readings_label": "HV brightness change, 1200 × 1200 m boxes",
+    "readings": [
+      {
+        "label": "Southern forest",
+        "point": "hs-1",
+        "before": "-11.97",
+        "after": "-14.91",
+        "change": "-2.94"
+      },
+      {
+        "label": "Northern forest",
+        "point": "hs-2",
+        "before": "-11.03",
+        "after": "-13.26",
+        "change": "-2.23"
+      },
+      {
+        "label": "Forest to the northeast",
+        "point": "hs-3",
+        "before": "-10.66",
+        "after": "-10.76",
+        "change": "-0.10"
+      }
+    ],
+    "readings_note": "HH fell by only about 1 dB at the first two points. The trunks and the ground still return it.",
+    "detected": [
+      "HV falls when needles and branches are lost.",
+      "HH changes less, because trunks and ground still send it back.",
+      "A drop in HV alone is a sign of lost canopy, not of water."
+    ],
+    "limits": [
+      "This is PROVISIONAL data: calibrated, but only partly validated.",
+      "The zone is smaller than the burned area. Copernicus mapped 37,363 hectares, or about 374 km².",
+      "It shows lost canopy, not how badly each tree burned."
+    ],
+    "area_limit": "It's ground that changed on radar, not the size of the fire.",
+    "from": [
+      49,
+      23
+    ]
+  },
+  "impact": {
+    "scenario": "It's August 19. Foresters in Gironde ask where to send their first survey teams.",
+    "choices": [
+      "Start where HV fell most, and check the damage on the ground",
+      "Skip every stand that still looks bright, since it didn't burn",
+      "Declare the ground safe, since the change map shows no heat"
+    ],
+    "takeaways": [
+      "HV shows the canopy. HH shows more of what's below it.",
+      "A faint change over a wide area can matter more than a strong one in a small field.",
+      "Bright on radar doesn't mean unharmed."
+    ]
+  },
+  "voice": {
+    "encounter": [
+      "Gironde, on the Atlantic coast of France.",
+      "This pine forest got thinner on radar in thirty-six days. Let's find out why."
+    ],
+    "discovery": [
+      "This one is faint. Stay in HV and compare the two dates.",
+      "Look for a wide area that turned greyer."
+    ],
+    "challenge": [
+      "The change is wide and ragged, and it's mostly in HV.",
+      "What takes the branches and leaves the ground?"
+    ],
+    "explanation": [
+      "It was a wildfire.",
+      "Needles and branches make a forest bright in HV. The fire took them away."
+    ],
+    "impact": [
+      "The foresters need a starting point.",
+      "Where do you send them?"
+    ]
+  }
+}

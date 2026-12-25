@@ -191,9 +191,9 @@ def write_images(scene, arrays, folder):
 
 def suggest_boxes(scene, arrays, size_px):
     """Two points well inside the change zone and one unchanged, bright reference. A person must check them."""
-    zone = change_zone(arrays, scene["sign"])
+    zone = change_zone(arrays, scene["sign"], scene["rule"])
     if not zone.any():
-        raise SystemExit("Nothing changed by 3 dB in both channels in that direction. Check the site, the dates and [zone] direction.")
+        raise SystemExit("Nothing passed the change rule in that direction. Look at both channels, then check the site, the dates and [zone] direction.")
     width, margin = zone.shape[0], size_px
     inner = np.zeros_like(zone)
     inner[margin:-margin, margin:-margin] = True
@@ -258,7 +258,7 @@ def draft_case(scene):
                      "url": "https://search.asf.alaska.edu/", "accessed": str(datetime.date.today())},
                     {"id": "s2", "name": TODO, "title": "TODO: an independent source that confirms the event", "url": TODO, "accessed": str(datetime.date.today())}],
         "experiences": [
-            {"step": 1, "stage": "encounter", "title": "The Encounter", "hook_question": TODO, "context": TODO},
+            {"step": 1, "stage": "encounter", "title": "The Encounter", "hook_question": TODO, "context": TODO, "facts": []},
             {"step": 2, "stage": "discovery", "title": "The Discovery", "default_channel": scene.get("boxes", {}).get("channel", "HV"),
              "slider_comparison": {"before": side("before", before), "after": side("after", after)},
              "change_map": {"images": {pol: f"change_{pol}.png" for pol in POLS}, "alt": TODO},
@@ -270,6 +270,7 @@ def draft_case(scene):
                                                                "polarization_observed": {"text": TODO, "source_id": "s1"}, "polarization_note": TODO},
              "limitations": TODO},
             {"step": 5, "stage": "impact", "title": "The Impact",
+             "summary": {"what_happened": TODO, "what_nisar_observed": TODO, "looking_forward": TODO},
              "take_action": {"scenario": TODO, "choices": [{"text": TODO, "feedback": TODO, "best_choice": i == 1} for i in range(3)]}}],
         "credit": "NISAR (NASA/ISRO), distributed by ASF DAAC", "caveat": TODO}
 
@@ -277,14 +278,17 @@ def draft_case(scene):
 def draft_brief(scene):
     before, after = long_date(scene["passes"]["before"]), long_date(scene["passes"]["after"])
     direction = scene["zone"]["direction"]
+    channels = scene["rule"]["channels"]
+    series = {"series": {"title": TODO, "channel": "HV", "text": TODO, "rows": [{"label": TODO, "point": p, "trend": "flat"} for p in POINTS]}}
     return {
         "place": scene["place"], "encounter": {"question": TODO},
         "discovery": {"instruction": "Drag the slider and switch channels. Then mark the spot.",
                       "legend": {"before": f"Brighter on {before}", "after": f"Brighter on {after}", "same": "Little change"},
-                      "mark": f"Where did the ground get {direction} in both channels?"},
+                      "mark": f"Where did the ground get {direction} in {'both channels' if len(channels) > 1 else channels[0]}?"},
         "challenge": {"question": TODO, "hints": [TODO, TODO]},
         "explanation": {"motion": "none", "headline": TODO, "points": [TODO] * 3, "readings_label": "",
-                        "readings": [{"label": TODO, "point": p} for p in POINTS], "readings_note": TODO, "detected": [TODO] * 2, "limits": [TODO] * 3},
+                        "readings": [{"label": TODO, "point": p} for p in POINTS], "readings_note": TODO, "detected": [TODO] * 2, "limits": [TODO] * 3,
+                        "area_limit": TODO} | (series if scene["passes"].get("extra") else {}),
         "impact": {"scenario": TODO, "choices": [TODO] * 3, "takeaways": [TODO] * 3},
         "voice": {name: [TODO] for name in STAGES}}
 
@@ -314,6 +318,13 @@ def write_measurements(scene, arrays, scale, folder):
         "method": f"Averaged linear power over {average} pixel blocks before converting to dB; 2nd-98th percentile stretch "
                   f"({scale['HH'][0]} to {scale['HH'][1]} dB for HH; {scale['HV'][0]} to {scale['HV'][1]} dB for HV), the same on every date",
         "access": "streamed from ASF Earthdata Cloud (earthaccess + fsspec + h5py), not fully downloaded"}
+
+    days = case["observation_period"]["repeat_days"]
+    n = parse_granule(scene["granules"][before])
+    stage(case, "encounter")["facts"] = [
+        {"label": "Radar sensor", "value": "NISAR L-band SAR (dual-polarization HH/HV)", "source_id": "s1"},
+        {"label": "Analysis window", "value": f"{km:g} km \u00d7 {km:g} km (displayed at {size} \u00d7 {size} px, {scene['pixel_m']:g} m posting)", "source_id": "s1"},
+        {"label": "Observation window", "value": f"{days}-day interval ({before} to {after}, Track {n['track']} Frame {n['frame']})", "source_id": "s1"}]
 
     values = measure_boxes(arrays, {p: boxes["points"][p] for p in POINTS}, boxes["size_px"], boxes["average"])
     spots = {h["id"]: h for h in stage(case, "discovery")["hotspots"]}
@@ -444,7 +455,8 @@ def problems(case_id):
 
     sign = scene["sign"]
     changes = {r["point"]: float(r.get("change", "nan")) for r in brief["explanation"]["readings"]}
-    need(changes["hs-1"] * sign >= 3, f"hs-1 changed by {changes['hs-1']} dB, not at least 3 dB {scene['zone']['direction']}")
+    least = scene["rule"]["threshold_db"]
+    need(changes["hs-1"] * sign >= least, f"hs-1 changed by {changes['hs-1']} dB, not at least {least:g} dB {scene['zone']['direction']}")
     need(abs(changes["hs-3"]) <= 1, f"hs-3 is the unchanged reference but moved {changes['hs-3']} dB")
     if scene["grid"]:
         need(case["corners"] == true_corners(scene), "The corners don't match the grid")

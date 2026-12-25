@@ -1,0 +1,39 @@
+# Mount King George, above Hubbard Glacier. The same two passes NASA Earth Observatory used:
+# 10 days before and 2 days after the magnitude 7.0 earthquake of December 6, 2025.
+id = "case-04"
+folder = "case-04-hubbard"
+event_type = "landslide"
+title = "Saint Elias Mountains, Canada"
+place = "Hubbard Glacier, Yukon, Canada"
+description = "Bright streaks appeared on smooth ice below these peaks within 12 days. Compare two radar passes to find out why."
+spoilers = ["landslide", "rockslide", "avalanche", "quake", "earthquake", "seismic", "debris", "collapse"]
+
+[site]
+lat = 60.52
+lng = -139.72
+window_km = 30
+
+[passes]
+before = "2025-11-26"
+after = "2025-12-08"
+
+[granules]
+"2025-11-26" = "NISAR_L2_PR_GCOV_006_063_A_032_4005_DHDH_A_20251126T133227_20251126T133303_X05009_N_F_J_001"
+"2025-12-08" = "NISAR_L2_PR_GCOV_007_063_A_032_4005_DHDH_A_20251208T133228_20251208T133304_X05009_N_F_J_001"
+
+[image]
+block = 5
+
+[zone]
+direction = "brighter"
+full_km = 0.4
+zero_km = 5
+
+[boxes]
+size_px = 9            # 450 m
+average = "power"
+channel = "HV"
+[boxes.points]
+hs-1 = [31.2, 35.8]
+hs-2 = [80.5, 31]
+hs-3 = [40, 13]

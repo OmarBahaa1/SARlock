@@ -28,6 +28,9 @@ THRESHOLD_DB = 3.0   # a halving or doubling of returned power
 SMOOTH_PX = 5        # boxcar, to suppress speckle
 MIN_PART_PX = 40     # drop isolated specks
 AREA_THRESHOLDS_DB = (2.0, 3.0, 4.0)  # how far the area moves with the choice of threshold
+# A case can set any of these under [zone] when its change is of another kind, for example a wide, weak drop
+# in HV only. The rule is written into the case file and shown to the player.
+RULE = dict(channels=list(POLS), threshold_db=THRESHOLD_DB, tested_db=list(AREA_THRESHOLDS_DB), smooth_px=SMOOTH_PX, min_part_px=MIN_PART_PX)
 
 
 def read_scene(path):
@@ -44,6 +47,7 @@ def read_scene(path):
         grid=grid, step=step, pixel_m=case["image"]["block"] * step,
         source=source, before=source(case["passes"]["before"]), after=source(case["passes"]["after"]),
         crop=tuple(case["image"].get("crop", (0, native))), block=case["image"]["block"],
+        rule={key: case["zone"].get(key, default) for key, default in RULE.items()},
         sign={"darker": -1, "brighter": 1}[case["zone"]["direction"]],
         # full_km / zero_km: distance from the zone that still scores 100%, and that scores 0%
         full_km=case["zone"]["full_km"], zero_km=case["zone"]["zero_km"])
@@ -118,40 +122,42 @@ def median_change(scene, pol):
     return round(float(np.nanmedian(to_db(scene[("after", pol)]) - to_db(scene[("before", pol)]))), 2)
 
 
-def change_zone(scene, sign, threshold=THRESHOLD_DB, shift=None):
-    """Pixels where HH and HV both moved at least `threshold` dB in the given direction.
+def change_zone(scene, sign, rule=RULE, threshold=None, shift=None):
+    """Pixels where every channel of the rule (HH and HV by default) moved at least `threshold` dB in the given direction.
 
     shift: {pol: dB} removed first, to test the effect of a scene-wide change.
     """
+    threshold = rule["threshold_db"] if threshold is None else threshold
     mask = None
-    for pol in POLS:
-        level = [to_db(smooth(scene[(key, pol)], SMOOTH_PX)) for key in ("before", "after")]
+    for pol in rule["channels"]:
+        level = [to_db(smooth(scene[(key, pol)], rule["smooth_px"])) for key in ("before", "after")]
         moved = sign * (level[1] - level[0] - (shift or {}).get(pol, 0)) >= threshold
         mask = moved if mask is None else mask & moved
     parts, count = ndimage.label(mask)
     sizes = ndimage.sum(mask, parts, range(1, count + 1))
-    return np.isin(parts, np.flatnonzero(sizes >= MIN_PART_PX) + 1)
+    return np.isin(parts, np.flatnonzero(sizes >= rule["min_part_px"]) + 1)
 
 
 def strong_change_area(arrays, scene):
-    """Area in km\u00b2 at THRESHOLD_DB, and its range over other reasonable choices."""
+    """Area in km\u00b2 at the case's threshold, and its range over other reasonable choices."""
+    rule, tested = scene["rule"], scene["rule"]["tested_db"]
     pixel_km2 = (scene["pixel_m"] / 1000) ** 2
     shift = {pol: median_change(arrays, pol) for pol in POLS}
 
     def area(sign, threshold, removed=None):
-        return round(float(change_zone(arrays, sign, threshold, removed).sum() * pixel_km2), 2)
+        return round(float(change_zone(arrays, sign, rule, threshold, removed).sum() * pixel_km2), 2)
 
-    tests = [area(scene["sign"], t, s) for t in AREA_THRESHOLDS_DB for s in (None, shift)]
+    tests = [area(scene["sign"], t, s) for t in tested for s in (None, shift)]
     return {
-        "km2": area(scene["sign"], THRESHOLD_DB),
+        "km2": area(scene["sign"], rule["threshold_db"]),
         "low_km2": min(tests),
         "high_km2": max(tests),
-        "threshold_db": THRESHOLD_DB,
-        "tested_db": [min(AREA_THRESHOLDS_DB), max(AREA_THRESHOLDS_DB)],
-        "opposite_km2": area(-scene["sign"], THRESHOLD_DB),
+        "threshold_db": rule["threshold_db"],
+        "tested_db": [min(tested), max(tested)],
+        "opposite_km2": area(-scene["sign"], rule["threshold_db"]),
         "scene_median_change_db": shift,
         "method": f"Pixels in the change zone \u00d7 pixel area. The range repeats the count at "
-                  f"{AREA_THRESHOLDS_DB[0]:g}, {AREA_THRESHOLDS_DB[1]:g} and {AREA_THRESHOLDS_DB[2]:g} dB, each with and "
+                  f"{', '.join(f'{t:g}' for t in tested[:-1])} and {tested[-1]:g} dB, each with and "
                   f"without removing the scene's median change. It isn't a statistical confidence interval.",
         "source_id": "s1",
     }
@@ -161,7 +167,8 @@ def write_zone(case_id, folder=None):
     scene = SCENES[case_id]
     folder = folder or DATA / scene["folder"]
     arrays = load_scene(case_id)
-    mask = change_zone(arrays, scene["sign"])
+    rule = scene["rule"]
+    mask = change_zone(arrays, scene["sign"], rule)
 
     # Amber overlay: solid edge, light fill. Any pixel with alpha > 0 is inside the zone.
     rgba = np.zeros((*mask.shape, 4), "uint8")
@@ -177,12 +184,14 @@ def write_zone(case_id, folder=None):
         "image": "zone.png",
         "direction": "darker" if scene["sign"] < 0 else "brighter",
         "scene_km": (hi - lo) * scene["step"] / 1000,
-        "rule": f"HH and HV both {'fell' if scene['sign'] < 0 else 'rose'} by at least {THRESHOLD_DB:g} dB "
-                f"after {SMOOTH_PX}\u00d7{SMOOTH_PX}-pixel averaging; parts under {MIN_PART_PX} pixels removed",
+        "rule": f"{' and '.join(rule['channels'])} {'both ' if len(rule['channels']) > 1 else ''}{'fell' if scene['sign'] < 0 else 'rose'} by at least "
+                f"{rule['threshold_db']:g} dB after {rule['smooth_px']}\u00d7{rule['smooth_px']}-pixel averaging; parts under {rule['min_part_px']} pixels removed",
         "score": {"full_km": scene["full_km"], "zero_km": scene["zero_km"]},
         "area": strong_change_area(arrays, scene),
         "source_id": "s1",
     }
+    if rule["channels"] != list(POLS):
+        discovery["change_zone"]["channels"] = rule["channels"]
     path.write_text(json.dumps(case, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
     print(json.dumps(discovery["change_zone"]["area"], indent=1))
     print(f"{case_id}: zone covers {mask.mean() * 100:.2f}% of the scene")

@@ -10,11 +10,14 @@ export const BONUS_XP = { test: 10, verdict: [80, 40, 10], next: [40, 20, 5] };
 export const BONUS_MAX = 150; // 3 × 10 + 80 + 40
 export const BONUS_ID = "bonus";
 
-export const RANKS = [
-  { name: "Cadet", from: 0 },
-  { name: "Analyst", from: 200 },
-  { name: "Lead Detective", from: 450 },
-];
+// Each rank starts at a share of all the XP there is, so the ladder grows with the number of cases.
+const LADDER = [["Cadet", 0], ["Analyst", 0.12], ["Detective", 0.3], ["Senior Detective", 0.55], ["Lead Detective", 0.8]];
+export let RANKS = [];
+/** Call once the number of cases is known, before anything reads a rank. */
+export function setCases(count) {
+  const all = count * CASE_MAX + BONUS_MAX;
+  RANKS = LADDER.map(([name, share]) => ({ name, from: Math.round((share * all) / 50) * 50 }));
+}
 
 export const BADGES = [
   { id: "dates", icon: "fa-clock-rotate-left", name: "Two-pass check", how: "Compare both dates", has: (c) => "dates" in c.xp },

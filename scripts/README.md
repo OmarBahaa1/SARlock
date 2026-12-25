@@ -25,22 +25,25 @@ After changing any script here, run `python scripts/case_pipeline.py verify`. It
 | `before_`, `after_` `HH`, `HV` `.png` | Linear power averaged over `block` × `block` pixels, then dB, then one 2nd to 98th percentile stretch for both dates |
 | `change_*.png` | Red: earlier pass. Cyan: later pass |
 | `change-db_*.webp` | Later minus earlier in dB, after 3 × 3 averaging. Grey under 1.5 dB, full colour at 10 dB |
-| `zone.png` | Where HH and HV both moved at least 3 dB the same way, after 5 × 5 averaging. Parts under 40 pixels are dropped |
+| `zone.png` | Where HH and HV both moved at least 3 dB the same way, after 5 × 5 averaging. Parts under 40 pixels are dropped. A case can set its own rule (below) |
 | `pass-<date>_*.webp` | Extra dates, same stretch |
-| `<id>.json` | Corners from the UTM grid, area with its range at 2, 3 and 4 dB, box readings, processing record, full text |
+| `<id>.json` | Corners from the UTM grid, area with its range at 2, 3 and 4 dB (or the case's own thresholds), box readings, processing record, full text |
 | `brief.json` | The short text on screen, Sar's lines and the readings |
 
 Pixels with no data stay black and never count as change. The pixel spacing is read from the file, because it depends on the radar mode.
 
+## When the usual rule doesn't fit
+
+The usual rule is HH and HV both changing by 3 dB. Some events don't do that: losing a forest canopy lowers HV by about 2 dB over a wide area and hardly moves HH. A case can then set its own rule under `[zone]`: `channels`, `threshold_db`, `tested_db`, `smooth_px` and `min_part_px`. `cases/case-03.toml` is the example.
+
+Set a rule for a physical reason, and write the reason in the settings file. Try nearby values first: if the zone changes a lot with the averaging, it isn't solid. The game shows the player the rule that was used, and the area at every threshold in `tested_db`.
+
 ## What a new kind of event still needs in the app
 
-The data side is automatic. These parts are design decisions and are still written for the first two cases:
+The mission map, ranks, progress and case strip count the cases in `web/data/index.json`. Two things are design decisions:
 
-- **Colour:** `--flood` and `--volcano`, set per case id in `web/app/base.css`.
-- **Reveal:** `explanation.motion` in the brief can be `waterline`, `seismic` or `none`. New ones go in `reveal()` in `web/app/radar.js`.
-- **Bonus case:** `bonus.js` and `map.js` name the Kamchatka case.
-- **Map:** the opening view and Sar's line in `map.js` are written for two targets.
-- **Ranks:** the XP limits in `game.js` are set for two cases and the bonus.
+- **Colour:** add a token such as `--flood` in `web/app/base.css`, and the line that gives it to the case id.
+- **Reveal:** `explanation.motion` in the brief can be `waterline`, `seismic`, `front`, `slide`, `drawdown` or `none`. `explanation.from` sets where a `front` or `slide` starts, in percent of the board. New ones go in `REVEALS` in `web/app/radar.js`.
 
 ## Other scripts
 

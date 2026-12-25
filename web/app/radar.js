@@ -10,8 +10,8 @@ const COMPASS = ["east", "southeast", "south", "southwest", "west", "northwest",
 const PLAY_STEP = 1100; // ms each pass stays on screen
 const DAY = 86400000;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-/** "2026-06-23" -> "Jun 23" */
-const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+/** "2026-06-23" -> "Jun 23", or "Jun 2026" in a series that spans two years */
+const shortDate = (iso, years) => new Date(iso).toLocaleDateString("en-US", { month: "short", ...(years ? { year: "numeric" } : { day: "numeric" }), timeZone: "UTC" });
 
 export function createRadar(host, { entry, data, brief, stage }, { onCompared = () => {}, onChannels = () => {}, onPass = () => {} } = {}) {
   const discovery = stage("discovery");
@@ -60,7 +60,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
         <button type="button" class="btn time-play" data-sound="none"></button>
         <div class="time-track">
           <input type="range" min="0" max="${days.at(-1)}" step="1" value="0" aria-label="Radar pass">
-          <div class="time-ticks num" aria-hidden="true">${passes.map((p, i) => `<span style="--at:${days[i] / days.at(-1)}">${shortDate(p.date)}</span>`).join("")}</div>
+          <div class="time-ticks num${passes.length > 4 ? " is-many" : ""}" aria-hidden="true">${passes.map((p, i) => `<span style="--at:${days[i] / days.at(-1)}">${shortDate(p.date, passes[0].date.slice(0, 4) !== passes.at(-1).date.slice(0, 4))}</span>`).join("")}</div>
         </div>
       </div>` : ""}
     <p class="radar-legend"></p>`;
@@ -428,36 +428,61 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
 
   // ---------- the reveal: how each event arrives (brief.explanation.motion) ----------
 
-  /** A waterline rises over the first pass and leaves the second one behind it. Only the real images are used. */
-  async function waterline() {
+  /**
+   * The second pass takes over from the first behind a moving edge. Only the real images are used.
+   * outline(t, now) gives the edge as points in percent; `t` runs from 0 to 1. `closed` is a shape
+   * that holds the second pass, otherwise the second pass lies on `side` ("below" or "above") of the edge.
+   */
+  async function wash(outline, { ms = 1300, side = "closed" } = {}) {
     if (reduced.matches) return;
-    const wash = document.createElement("div");
-    wash.className = "radar-wash";
-    wash.innerHTML = `<img alt="" src="${images.before.src}"><img alt="" src="${images.after.src}">
+    const layer = document.createElement("div");
+    layer.className = "radar-wash";
+    layer.innerHTML = `<img alt="" src="${images.before.src}"><img alt="" src="${images.after.src}">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline></polyline></svg><span class="radar-tag num"></span>`;
-    view.append(wash);
-    const [, water] = wash.querySelectorAll("img");
-    const edge = wash.querySelector("polyline");
-    const tag = wash.querySelector(".radar-tag");
-    await Promise.all([...wash.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+    view.append(layer);
+    const [, later] = layer.querySelectorAll("img");
+    const edge = layer.querySelector("polyline");
+    const tag = layer.querySelector(".radar-tag");
+    const rest = { closed: "", below: ", 100% 101%, 0% 101%", above: ", 100% -1%, 0% -1%" }[side];
+    await Promise.all([...layer.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
     const started = performance.now();
     await new Promise((done) => {
       const step = (now) => {
-        const t = clamp((now - started - 250) / 1300, 0, 1);
-        const level = 104 - 110 * (t * t * (3 - 2 * t));
-        const points = Array.from({ length: 41 }, (_, i) => {
-          const x = i * 2.5;
-          return [x, level + 1.5 * Math.sin(x * 0.16 + now * 0.007) + 0.8 * Math.sin(x * 0.37 - now * 0.011)];
-        });
-        water.style.clipPath = `polygon(${points.map(([x, y]) => `${x}% ${y}%`).join(",")}, 100% 101%, 0% 101%)`;
-        edge.setAttribute("points", points.map((p) => p.join(",")).join(" "));
+        const t = clamp((now - started - 250) / ms, 0, 1);
+        const points = outline(t, now);
+        later.style.clipPath = `polygon(${points.map(([x, y]) => `${x}% ${y}%`).join(",")}${rest})`;
+        edge.setAttribute("points", [...points, ...(side === "closed" ? [points[0]] : [])].map((p) => p.join(",")).join(" "));
         tag.textContent = t < 0.5 ? before.date : after.date;
-        if (t < 1 && wash.isConnected) { requestAnimationFrame(step); return; }
+        if (t < 1 && layer.isConnected) { requestAnimationFrame(step); return; }
         done();
-        wash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 350, fill: "forwards" }).finished.then(() => wash.remove(), () => {});
+        layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 350, fill: "forwards" }).finished.then(() => layer.remove(), () => {});
       };
       requestAnimationFrame(step);
     });
+  }
+  const ease = (t) => t * t * (3 - 2 * t);
+  const across = (level, now) => Array.from({ length: 41 }, (_, i) => {
+    const x = i * 2.5;
+    return [x, level + 1.5 * Math.sin(x * 0.16 + now * 0.007) + 0.8 * Math.sin(x * 0.37 - now * 0.011)];
+  });
+  /** An edge around a point. reach(angle) is its distance, in percent of the board. */
+  const around = (from, reach) => Array.from({ length: 120 }, (_, i) => {
+    const angle = (i / 120) * Math.PI * 2;
+    const r = reach(angle);
+    return [from.x + r * Math.cos(angle), from.y + r * Math.sin(angle)];
+  });
+
+  /** Water rises from the bottom of the board. */
+  const waterline = () => wash((t, now) => across(104 - 110 * ease(t), now), { side: "below" });
+  /** Water sinks away, and leaves the later shore above it. */
+  const drawdown = () => wash((t, now) => across(-4 + 110 * ease(t), now), { side: "above", ms: 1700 });
+  /** A ragged front spreads from where it started, slowly and then fast. */
+  const front = (from) => wash((t, now) => around(from, (a) => 200 * t ** 1.8 * (1
+    + 0.16 * Math.sin(a * 3 + 1 + now * 0.0011) + 0.09 * Math.sin(a * 7 - now * 0.0017) + 0.05 * Math.sin(a * 17 + now * 0.004))), { ms: 1700 });
+  /** The ground shakes, then long tongues run out from the ridge. */
+  async function slide(from) {
+    await seismic(from);
+    await wash((t) => around(from, (a) => 170 * (t ** (1.3 + 0.55 * (0.5 + 0.5 * Math.sin(a * 6 + 1.4 * Math.sin(a * 2)))))), { ms: 900 });
   }
 
   /** One short shake, and a ring from the point that changed most. */
@@ -468,7 +493,8 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     pulse(from, 70, 760);
     return view.animate(kicks.map((x, i) => ({ transform: `translate(${x}px, ${i % 2 ? 3 : -2}px)` })), { duration: 380 }).finished;
   }
-  const reveal = (motion, from) => (motion === "waterline" ? waterline() : motion === "seismic" ? seismic(from) : Promise.resolve());
+  const REVEALS = { waterline, drawdown, front, seismic, slide };
+  const reveal = (motion, from) => (REVEALS[motion] ? REVEALS[motion](from) : Promise.resolve());
 
   function showZone(on, target = null) {
     // The zone opens outward from the point the echo came back from.

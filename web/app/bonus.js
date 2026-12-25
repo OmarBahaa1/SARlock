@@ -176,10 +176,10 @@ function gate(host, context) {
   let inner = () => {};
   host.innerHTML = `
     <section class="message">
-      <h1>Solve the Kamchatka case first</h1>
+      <h1>Solve this case first: ${escapeHtml(context.needed.title)}</h1>
       <p>This bonus picks up where that case ends, so it gives the answer away.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="#case/${context.needed.id}" data-sound="none">Open the Kamchatka case</a>
+        <a class="btn btn-primary" href="#case/${context.needed.id}" data-sound="none">Open that case</a>
         <button type="button" class="btn" data-anyway data-sound="none">Open it anyway</button>
       </div>
     </section>`;

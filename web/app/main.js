@@ -15,6 +15,7 @@ import { mountMap } from "./map.js";
 import { mountCase } from "./case.js";
 import { mountBonus } from "./bonus.js";
 import { sfx } from "./sound.js";
+import "./guide.js";
 
 const view = document.getElementById("view");
 let mapMode = "globe";

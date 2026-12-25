@@ -74,6 +74,8 @@ const scored = (id) => ({ ...record(id).xp, ...(record(id).kept || {}).xp });
 export const solved = (id) => record(id).solved || Boolean((record(id).kept || {}).solved);
 /** The change map stays closed until then. */
 export const marked = (id) => "mark" in scored(id);
+/** How close the scored marker was in the first run, in percent. Null for a case marked before this was saved. */
+export const accuracy = (id) => ("kept" in record(id) && "mark" in record(id).kept.xp ? record(id).kept.accuracy : record(id).accuracy) ?? null;
 export const isReplay = (id) => Boolean((record(id).kept || {}).solved);
 
 /** Start a case again from the top. XP, badges and the solved mark stay. */
@@ -86,7 +88,7 @@ export function replay(id) {
     wrong: deduced ? [] : old.wrong,
     hints: deduced ? 0 : old.hints,
     missed: old.solved ? undefined : old.missed,
-    kept: { xp: scored(id), solved: solved(id) },
+    kept: { xp: scored(id), solved: solved(id), accuracy: accuracy(id) },
   };
   save();
   emit();

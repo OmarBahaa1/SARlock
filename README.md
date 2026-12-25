@@ -22,6 +22,10 @@ Two cases have extra radar passes that you can play or step through: Kamchatka (
 
 Short on time? Choose **60-second tour** on that radar scene, or open `index.html#tour`.
 
+**Share report**, on a solved case or in the mission log, makes a picture (1200 × 1500 PNG) and a short text with the place, pass dates, measured change, your score and why radar caught it. Both are made in your browser and nothing is uploaded.
+
+**Radar guide**, on the mission map and in every case, explains how to read a radar image in four looks.
+
 The strip under each case replays it or opens the one before or after. A replay keeps your first score.
 
 To start again from zero, open the mission log from the rank bar and choose **Reset Mission**.

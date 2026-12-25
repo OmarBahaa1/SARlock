@@ -5,6 +5,7 @@ import { loadCase } from "./data.js";
 import { badgeList, countUp } from "./hud.js";
 import { escapeHtml, formatData } from "./format.js";
 import { createRadar } from "./radar.js";
+import { openReport } from "./report.js";
 import { createSar } from "./sar.js";
 import { haptic, sfx } from "./sound.js";
 import { mountStrip } from "./strip.js";
@@ -200,6 +201,7 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
     const finish = () => {
       radar.showZone(true, hit ? null : result.nearest);
       radar.setLayers(EVIDENCE, "compare");
+      if (!("mark" in saved().xp)) game.update(id, { accuracy: result.accuracy });
       game.award(id, "mark", xp, "Marked the change");
       syncTrack();
       render(`
@@ -421,6 +423,7 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
             <span>${formatData(text)}</span>${tried.has(i) ? "<em>Not supported</em>" : ""}</button>`).join("")}</div>
         ${last !== null && !choices[last].best_choice ? `<p class="feedback">${formatData(choices[last].feedback)}</p>` : ""}`;
       const handlers = {
+        report: () => openReport(entry),
         choose: (button) => {
           last = Number(button.dataset.index);
           if (choices[last].best_choice) {
@@ -450,6 +453,7 @@ export async function mountCase(host, { cases, bonus, id, reload }) {
       return `
         <p class="score num">${game.caseXp(id)}<small> / ${game.CASE_MAX} XP</small></p>
         <p>${formatData(choices[last].feedback)}</p>
+        <div><button type="button" class="btn" data-do="report" data-sound="click"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Share report</button></div>
         ${badgeList(id)}
         <h2>What to remember</h2>
         ${list(brief.impact.takeaways)}

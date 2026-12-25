@@ -290,6 +290,7 @@ def draft_brief(scene):
                         "readings": [{"label": TODO, "point": p} for p in POINTS], "readings_note": TODO, "detected": [TODO] * 2, "limits": [TODO] * 3,
                         "area_limit": TODO} | (series if scene["passes"].get("extra") else {}),
         "impact": {"scenario": TODO, "choices": [TODO] * 3, "takeaways": [TODO] * 3},
+        "report": {"takeaway": TODO},
         "voice": {name: [TODO] for name in STAGES}}
 
 
@@ -441,6 +442,7 @@ def problems(case_id):
     sizes = {Image.open(folder / f).size for f in images if f not in missing}
     need(len(sizes) == 1 and all(w == h for w, h in sizes), f"Images differ in size or aren't square: {sizes}")
 
+    need(brief.get("report", {}).get("takeaway"), "The brief needs report.takeaway: one sentence on why radar caught it")
     need([h["id"] for h in discovery["hotspots"]] == list(POINTS), "Clue points must be hs-1, hs-2 and hs-3")
     need(len(challenge["options"]) == 4 and len(set(challenge["options"])) == 4, "The challenge needs four different options")
     need(challenge["correct_index"] in range(4), "correct_index is out of range")

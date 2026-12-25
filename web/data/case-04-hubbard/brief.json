@@ -102,5 +102,8 @@
       "You have a map and only a few flights.",
       "Where do they go first?"
     ]
+  },
+  "report": {
+    "takeaway": "Broken rock, snow and ice are rough, so the debris looks bright against the smooth, dark glacier."
   }
 }

@@ -28,7 +28,7 @@ After changing any script here, run `python scripts/case_pipeline.py verify`. It
 | `zone.png` | Where HH and HV both moved at least 3 dB the same way, after 5 × 5 averaging. Parts under 40 pixels are dropped. A case can set its own rule (below) |
 | `pass-<date>_*.webp` | Extra dates, same stretch |
 | `<id>.json` | Corners from the UTM grid, area with its range at 2, 3 and 4 dB (or the case's own thresholds), box readings, processing record, full text |
-| `brief.json` | The short text on screen, Sar's lines and the readings |
+| `brief.json` | The short text on screen, Sar's lines, the readings and the report's one-sentence takeaway |
 
 Pixels with no data stay black and never count as change. The pixel spacing is read from the file, because it depends on the radar mode.
 
@@ -47,6 +47,6 @@ The mission map, ranks, progress and case strip count the cases in `web/data/ind
 
 ## Other scripts
 
-`change_zones.py`, `change_db.py`, `scene_corners.py` and `time_series.py` do the measuring. The pipeline calls them, and each can be run alone to refresh the published cases. `make_home_images.py` makes the intro and lens images.
+`change_zones.py`, `change_db.py`, `scene_corners.py` and `time_series.py` do the measuring. The pipeline calls them, and each can be run alone to refresh the published cases. `make_home_images.py` makes the intro and lens images, and `make_guide_images.py` the radar guide's.
 
 `build_case01.py`, `build_case02.py` and the `search_`, `check_`, `locate_` and `make_images_` scripts are how the first two cases were made. The pipeline replaces them. They're kept as a record: don't run them, because `build_case01.py` would drop newer fields from its case file.

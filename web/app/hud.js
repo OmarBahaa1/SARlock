@@ -1,6 +1,7 @@
 // Mission bar: rank, XP, solved cases, map switch. Also toasts and the mission log.
 import * as game from "./game.js";
 import { escapeHtml } from "./format.js";
+import { openReport } from "./report.js";
 import { sfx } from "./sound.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -132,7 +133,8 @@ function openLog(cases) {
       </div>
       ${cases.map((c) => `
         <h3>${escapeHtml(c.title)} <span class="num">${game.caseXp(c.id)} / ${game.maxXp(c.id)} XP</span></h3>
-        ${badgeList(c.id)}`).join("")}
+        ${badgeList(c.id)}
+        ${c.folder && game.solved(c.id) ? `<button type="button" class="btn log-report" data-report="${c.id}" data-sound="click">Share report</button>` : ""}`).join("")}
       <div class="sheet-foot">
         <button type="button" class="tool-btn" data-about>About and credits</button>
         <a class="tool-btn" href="https://github.com/OmarBahaa1/SARlock" target="_blank" rel="noopener">GitHub</a>
@@ -142,6 +144,8 @@ function openLog(cases) {
   dialog.addEventListener("close", () => dialog.remove());
   dialog.addEventListener("click", (event) => {
     const reset = event.target.closest("[data-reset]");
+    const report = event.target.closest("[data-report]");
+    if (report) { dialog.close(); openReport(cases.find((c) => c.id === report.dataset.report)); return; }
     if (reset && reset.dataset.reset !== "sure") {
       reset.dataset.reset = "sure";
       reset.textContent = "Yes, erase everything";

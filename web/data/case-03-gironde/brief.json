@@ -102,5 +102,8 @@
       "The foresters need a starting point.",
       "Where do you send them?"
     ]
+  },
+  "report": {
+    "takeaway": "Needles and branches make a forest bright in HV, so the echo weakened where the fire stripped them away."
   }
 }

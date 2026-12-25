@@ -4,6 +4,7 @@ import * as game from "./game.js";
 import { FONT, basemap, plateImage, token } from "./basemap.js";
 import { asset, coordinates, loadCase } from "./data.js";
 import { escapeHtml } from "./format.js";
+import { guideButton } from "./guide.js";
 import { createSar } from "./sar.js";
 import { sfx } from "./sound.js";
 
@@ -77,7 +78,7 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
         </div>
       </div>
       <div class="targets">
-        <h1>Choose a target</h1>
+        <div class="targets-head"><h1>Choose a target</h1>${guideButton()}</div>
         <ul>${cases.map((c) => `
           <li class="target${game.solved(c.id) ? " is-solved" : ""}" data-case="${c.id}">
             <img src="${asset(c, "before_HH.png")}" alt="" loading="lazy">

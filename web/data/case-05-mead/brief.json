@@ -119,5 +119,8 @@
       "A boat ramp needs water at the end of it.",
       "What do you tell the team?"
     ]
+  },
+  "report": {
+    "takeaway": "Still water reflects radar away and bare ground sends some back, so the uncovered lake bed got brighter."
   }
 }

@@ -61,6 +61,7 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 - Nothing covers Sar's face. The XP badge sits above their hair.
 - Sar says one or two short sentences. Lines live in each case's `brief.json`, or in the stage code when they react to the player.
 - The voice is **off by default**. All speech goes through `web/voice/voice.js`, and every spoken line is also a caption. Recorded clips go in `web/voice/clips/` and are listed in `web/voice/clips.js`.
+- The radar guide (`guide.js`) opens before a case is solved. Each look lists several causes, and no picture shows a marked change. `scripts/make_guide_images.py` cuts the pictures.
 - A stage shows a heading, one line and one action. Full scientific text goes in a `.more` disclosure, never deleted.
 - Buttons say what happens: "Mark the change", not "Continue".
 
@@ -74,6 +75,7 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 - Give an area with its dB threshold and the range other reasonable thresholds produce. Call it ground that changed, never flood extent or lava area.
 - A time series shows only real passes, all with the same stretch. Never blend or invent a date in between.
 - Separate what was measured from what it may mean, and state the limits.
+- The case report (`report.js`) is offered only for a solved case. It always carries the area's range, what the area isn't, the data's calibration state and "not endorsed by NASA or ISRO".
 - Pass visible case text through `formatData()` in `web/app/format.js`. It escapes the text and sets measurements in tabular numerals with a real minus sign.
 
 ## 7. Code

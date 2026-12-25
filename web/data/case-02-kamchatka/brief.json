@@ -126,5 +126,8 @@
       "You're advising the volcano response team.",
       "What does this map let you say?"
     ]
+  },
+  "report": {
+    "takeaway": "Rough new lava scatters radar back to the satellite, so the edge of the flow lit up."
   }
 }

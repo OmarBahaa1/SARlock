@@ -42,7 +42,8 @@
 .pin.is-bare:not(:hover, :focus-visible, .is-active) .pin-label { visibility: hidden; }
 
 .targets { position: relative; width: 400px; max-height: 100%; margin-left: var(--edge); padding: 34px 0 20px; overflow-y: auto; scrollbar-width: none; animation: rise 420ms var(--settle); }
-.targets h1 { margin-bottom: 18px; font-size: clamp(28px, 2.6vw, 38px); }
+.targets h1 { margin-bottom: 18px; font-size: 32px; white-space: nowrap; }
+.targets-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .targets ul { list-style: none; }
 .target { position: relative; display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: center; padding: 10px 14px; border: 1px solid transparent; border-bottom-color: var(--line); background: var(--panel); transition: background-color var(--fast), border-color var(--fast); }
 .target:first-child { border-radius: 0; }

@@ -98,5 +98,8 @@
       "You have the map. Responders are waiting.",
       "Where do you send them?"
     ]
+  },
+  "report": {
+    "takeaway": "Calm water reflects radar away from the satellite, so the flooded valley went dark in both channels."
   }
 }

@@ -1,38 +1,25 @@
-/* Mission map: globe or flat chart behind, target list in front. */
+/* Mission map: the Earth behind, the target list in front. */
 .map { position: relative; height: 100dvh; padding-top: var(--hud); overflow: hidden; }
-.map-stage { position: absolute; inset: var(--hud) 0 0; }
-.globe, .flat { position: absolute; inset: 0; transition: opacity 200ms, visibility 200ms; }
-/* Fades out under the list, so the close view has no hard edge. */
-.globe { left: 380px; mask-image: linear-gradient(90deg, transparent, #000 170px); }
-.globe model-viewer { width: 100%; height: 100%; --poster-color: transparent; --min-hotspot-opacity: 0; }
-.globe-status { position: absolute; inset: 45% 0 auto; text-align: center; }
-.globe[data-ready] .globe-status { display: none; }
-.globe:not([data-ready]) .pin, .globe .pin:not([data-visible]) { visibility: hidden; }
-
-/* The chart is swept in from the west, like a swath being recorded. */
-.flat { clip-path: inset(0 100% 0 0); background: var(--bg); transition: clip-path 620ms var(--settle); }
-.flat::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--action); opacity: 0; }
-.map[data-mode="flat"] .flat { clip-path: inset(0); }
-.map[data-mode="flat"] .flat::after { animation: swath 620ms var(--settle); }
-@keyframes swath { from { left: 0; opacity: 1; } 90% { opacity: 1; } to { left: 100%; opacity: 0; } }
-.map[data-mode="flat"] .globe { visibility: hidden; opacity: 0; }
-.map[data-mode="globe"] .flat { visibility: hidden; transition: clip-path 300ms ease-in, visibility 0s 300ms; }
-.flat svg { width: 100%; height: 100%; }
-/* Neighbours. Quiet, so the targets stay on top. */
-.place { color: var(--body); font-size: 11.5px; pointer-events: none; opacity: 0; transition: opacity var(--move); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); }
-.place.is-sea { color: var(--muted); }
-.flat .place { position: absolute; padding: 0 4px; background: var(--scrim); transform: translate(-50%, -50%); }
-.place.is-on { opacity: 1; }
-.flat-grid.is-fine { opacity: 0; transition: opacity var(--move); }
-.flat.is-near .is-fine { opacity: 0.6; }
-.flat-ticks span { position: absolute; bottom: 10px; padding: 0 5px; transform: translateX(-50%); background: var(--bg); color: var(--muted); font-size: 12px; }
-.flat-grid { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.flat-land { fill: url(#dots); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
-#dots circle { fill: var(--metal-mid); }
+.map-stage { position: absolute; inset: var(--hud) 0 0; background: var(--bg); }
+.map-earth { width: 100%; height: 100%; opacity: 0; transition: opacity 500ms; font: inherit; }
+.map[data-ready] .map-earth { opacity: 1; }
+.map-status { position: absolute; inset: 45% 0 auto; text-align: center; pointer-events: none; }
+/* What is on the ground, and where the pointer is. */
+.map-read { position: absolute; right: var(--edge); top: 14px; display: grid; justify-items: end; gap: 6px; color: var(--text); font-size: 13px; pointer-events: none; }
+.map-read span:not(:empty) { padding: 3px 9px; background: var(--scrim); }
+.map-at { color: var(--body); }
+.map-tools { position: absolute; right: var(--edge); bottom: 48px; display: grid; gap: 6px; }
+.map-tools .tool-btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; background: var(--panel-solid); }
+.map .maplibregl-ctrl-attrib { background: var(--scrim); color: var(--muted); font: 400 12px/1.6 var(--font); }
+.map .maplibregl-ctrl-attrib a { color: var(--body); }
+.map .maplibregl-ctrl-attrib-button { background-color: var(--body); }
+.map .maplibregl-ctrl-scale { border-color: var(--text); background: var(--scrim); color: var(--text); font: 400 12px/1.5 var(--font-mono); }
+.map .maplibregl-ctrl-bottom-left { left: calc(var(--edge) + 410px); }
+.map:not(.is-close) .maplibregl-ctrl-scale { visibility: hidden; }
+.map.is-close .pin { visibility: hidden; }
 
 /* Targets */
 .pin { position: relative; width: 44px; height: 44px; border: none; background: none; }
-.flat .pin { position: absolute; transform: translate(-50%, -50%); }
 /* A target reticle: four corners that close in when it is picked. */
 .pin::before { content: ""; position: absolute; inset: 17px; background: var(--action); rotate: 45deg; outline: 4px solid var(--scrim); }
 .pin::after {
@@ -51,7 +38,6 @@
 .pin-label { position: absolute; left: 44px; top: 50%; z-index: 1; transform: translateY(-50%); padding: 4px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-small); background: var(--panel-solid); color: var(--text); font-size: 14px; white-space: nowrap; }
 .pin-label { text-align: left; line-height: 1.45; }
 .pin-label small { display: block; color: var(--body); font-size: 12.5px; }
-.pin-label small .num { margin-left: 5px; }
 .pin.is-right .pin-label { left: auto; right: 44px; }
 
 .targets { position: relative; width: 400px; max-height: 100%; margin-left: var(--edge); padding: 34px 0 20px; overflow-y: auto; scrollbar-width: none; animation: rise 420ms var(--settle); }
@@ -62,9 +48,8 @@
 .target:last-child { border-radius: 0; border-bottom-color: transparent; }
 .target.is-active { border-color: var(--line-strong); background: var(--panel-solid); }
 .target img { width: 96px; height: 96px; border-radius: var(--radius); object-fit: cover; }
-.target a { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; text-decoration: none; }
-.target a:hover { color: var(--text); }
-.target a::after { content: ""; position: absolute; inset: 0; }
+.target-title { display: block; padding: 0; border: none; background: none; color: var(--text); text-align: left; font-size: 17px; font-weight: 500; line-height: 1.3; text-decoration: none; }
+.target-title::after { content: ""; position: absolute; inset: 0; }
 .target .num { font-size: 13px; }
 .target > div > .num { margin: 4px 0 6px; color: var(--muted); }
 .status.is-solved { color: var(--action); }
@@ -76,23 +61,39 @@
 .target.is-bonus p { font-size: 14px; }
 .map-sar { margin-top: 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--panel); }
 
-/* The chart fades out under the target list. */
-@media (min-width: 861px), (orientation: landscape) { .flat svg { mask-image: linear-gradient(90deg, transparent 120px, #000 440px); } }
+
+/* Site panel: what the selected scene is, which pass is on the ground, and the way in. */
+.site { position: relative; z-index: 1; grid-column: 1 / -1; display: grid; gap: 12px; animation: rise 300ms var(--settle); }
+.site dl { display: flex; gap: 22px; }
+.site dt { color: var(--muted); font-size: 13px; }
+.site dd { color: var(--text); font-size: 14px; }
+.site .seg { display: flex; }
+.site .seg button { flex: 1; min-height: 44px; padding: 0 6px; font-size: 13px; white-space: nowrap; }
+.site-key { font-size: 14px; }
+
 @media (max-width: 860px) and (orientation: portrait) {
-  .map { height: auto; min-height: 100dvh; }
-  .map-stage { position: relative; inset: 0; height: 41dvh; }
-  .globe { left: 0; mask-image: linear-gradient(0deg, transparent, #000 36px); }
+  /* The map stays put while the list scrolls under it. */
+  .map { height: auto; min-height: 100dvh; overflow: visible; }
+  .map-stage { position: sticky; z-index: 2; top: var(--hud); inset-inline: 0; bottom: auto; height: 41dvh; }
+  .map-read { top: 10px; right: 10px; font-size: 12px; }
+  .map-tools { right: 10px; bottom: 44px; }
+  /* Pinch to zoom. The cards already give the coordinates. */
+  .map-tools [data-zoom], .map-at { display: none; }
+  .map .maplibregl-ctrl-bottom-left { left: 0; }
   .targets { width: auto; margin: 0 var(--edge); padding: 14px 0 16px; overflow: visible; }
   .targets h1 { margin-bottom: 10px; font-size: 24px; }
-  .target { grid-template-columns: 72px 1fr; padding: 10px; gap: 14px; }
+  .target { grid-template-columns: 72px 1fr; padding: 10px; gap: 14px; scroll-margin: calc(var(--hud) + 41dvh + 8px) 0 8px; }
   .target img { width: 72px; height: 72px; }
   .target.is-bonus { grid-template-columns: 72px 1fr; }
-  .target a { font-size: 16px; }
+  .target-title { font-size: 16px; }
 }
 @media (max-height: 520px) {
   .targets { width: 330px; padding-top: 10px; }
-  .globe { left: 330px; }
+  .map .maplibregl-ctrl-bottom-left { left: calc(var(--edge) + 338px); }
+  .map-tools { bottom: 44px; }
+  .map-at { display: none; }
   .targets h1 { margin-bottom: 8px; font-size: 22px; }
   .target { padding: 8px; }
   .target img { width: 72px; height: 72px; }
+  .site .seg button { font-size: 12px; }
 }

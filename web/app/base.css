@@ -27,6 +27,15 @@
   --case: var(--action);
   --flood: #22d3ee;
   --volcano: #f97316;
+  /* The Earth on the mission map */
+  --map-land: #18304f;
+  --map-sea: #071326;
+  --map-wood: #1a3754;
+  --map-ice: #2b4466;
+  --map-town: #2a4a6d;
+  --map-road: #45658b;
+  --map-border: #6b8db8;
+  --map-relief: #4f79ad;
   /* XP and uncertainty, in small amounts */
   --amber: #f5a623;
   /* Signal lost: misses and wrong answers, always with a word */

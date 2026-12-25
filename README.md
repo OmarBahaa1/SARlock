@@ -6,7 +6,7 @@ Built for the **NASA Space Apps Challenge 2026**, challenge *Dancing with the SA
 
 ## What you do
 
-You're an orbital radar detective, and **Sar** is your guide. Pick a target on the 3D globe or the 2D map, then work through five stages:
+You're an orbital radar detective, and **Sar** is your guide. Pick a target on the mission map, a real map of the Earth you can turn (3D) or lay flat (2D). It flies to the site and lays the NISAR scene on the ground. Then work through five stages:
 
 1. **Encounter**: the place and the question.
 2. **Discovery**: compare two radar passes in HH and HV, then **mark the change** on the image. Your marker is scored against the change zone measured from the data. Then a slider sets a map of the change in dB against the raw HH or HV image it came from.
@@ -43,7 +43,7 @@ python -m http.server 8000 --directory web
 
 Then open <http://localhost:8000/>.
 
-Opening the HTML files directly won't work, because the pages load their data with `fetch()`. You also need an internet connection for the fonts, icons and globe viewer.
+Opening the HTML files directly won't work, because the pages load their data with `fetch()`. You also need an internet connection for the fonts, icons and mission map.
 
 ## Deployment
 
@@ -63,13 +63,13 @@ The site is static and runs on Vercel. `vercel.json` serves the `web/` folder as
 | `web/data/` | Case text, radar images and sources |
 | `scripts/` | Python scripts that made the radar images and case data |
 
-The scripts that download radar data need a free [NASA Earthdata Login](https://urs.earthdata.nasa.gov/), set as `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD`. The downloaded arrays are kept in `cache/`, which isn't in the repository. With them, `scripts/build_case01.py` rebuilds the Mozambique case, `scripts/change_zones.py` rebuilds the change zones, their areas and the scoring distances, `scripts/change_db.py` rebuilds the maps of change in dB, `scripts/time_series.py` rebuilds the four-pass series, and `scripts/make_home_images.py` rebuilds the full-screen images for the intro and the lens. The other scripts still use the old `data/` path.
+The scripts that download radar data need a free [NASA Earthdata Login](https://urs.earthdata.nasa.gov/), set as `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD`. The downloaded arrays are kept in `cache/`, which isn't in the repository. With them, `scripts/build_case01.py` rebuilds the Mozambique case, `scripts/change_zones.py` rebuilds the change zones, their areas and the scoring distances, `scripts/change_db.py` rebuilds the maps of change in dB, `scripts/scene_corners.py` rebuilds the corners that place each scene on the mission map, `scripts/time_series.py` rebuilds the four-pass series, and `scripts/make_home_images.py` rebuilds the full-screen images for the intro and the lens. The other scripts still use the old `data/` path.
 
 ## Data and credits
 
 - **Radar data:** NISAR L2 GCOV, NASA/ISRO, distributed by the ASF DAAC. Each story lists its granule IDs, sources and limitations.
-- **Globe model:** [Solar Impulse Flight Path](https://sketchfab.com/3d-models/solar-impulse-flight-path-298e1ac1fdb048e892d036d588d4322c) by [Solar Impulse](https://sketchfab.com/solarimpulse), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), compressed for the web.
-- **Globe viewer:** Google [model-viewer](https://modelviewer.dev/) (Apache 2.0).
+- **Mission map:** [MapLibre GL JS](https://maplibre.org/) (BSD 3-Clause) with [OpenFreeMap](https://openfreemap.org/) tiles, © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Relief from [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- **Globe model** (in `web/models/`, no longer shown): [Solar Impulse Flight Path](https://sketchfab.com/3d-models/solar-impulse-flight-path-298e1ac1fdb048e892d036d588d4322c) by [Solar Impulse](https://sketchfab.com/solarimpulse), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), compressed for the web.
 - **Fonts and icons:** Plus Jakarta Sans and JetBrains Mono (SIL Open Font License), Font Awesome Free.
 - **Sound effects:** original, made by `scripts/audio/generate_ui_sounds.py`.
 

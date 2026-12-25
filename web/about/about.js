@@ -29,11 +29,10 @@
         We cropped, averaged and contrast-stretched it to make the radar images and change maps.
         Each story lists its exact granule IDs, sources and limitations.</p>
 
-      <h3>3D globe</h3>
-      <p>${link("https://sketchfab.com/3d-models/solar-impulse-flight-path-298e1ac1fdb048e892d036d588d4322c", "Solar Impulse Flight Path")}
-        by ${link("https://sketchfab.com/solarimpulse", "Solar Impulse")}, licensed under
-        ${link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")}. Changed: geometry and texture compressed for the web, with our markers added.
-        Displayed with Google ${link("https://modelviewer.dev/", "model-viewer")} (Apache 2.0).</p>
+      <h3>Mission map</h3>
+      <p>Drawn with ${link("https://maplibre.org/", "MapLibre GL JS")} (BSD 3-Clause) from ${link("https://openfreemap.org/", "OpenFreeMap")} tiles,
+        © ${link("https://www.openmaptiles.org/", "OpenMapTiles")}, data from ${link("https://www.openstreetmap.org/copyright", "OpenStreetMap")} (ODbL).
+        Relief: ${link("https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "Terrain Tiles")}.</p>
 
       <h3>Fonts, icons and sound</h3>
       <p>Plus Jakarta Sans and JetBrains Mono (SIL Open Font License). Icons by

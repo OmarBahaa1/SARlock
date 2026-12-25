@@ -69,6 +69,8 @@ export function update(id, changes) {
 /** First-run results win: a replay is practice, though it can still collect what was missed. */
 const scored = (id) => ({ ...record(id).xp, ...(record(id).kept || {}).xp });
 export const solved = (id) => record(id).solved || Boolean((record(id).kept || {}).solved);
+/** The change map stays closed until then. */
+export const marked = (id) => "mark" in scored(id);
 export const isReplay = (id) => Boolean((record(id).kept || {}).solved);
 
 /** Start a case again from the top. XP, badges and the solved mark stay. */

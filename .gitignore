@@ -5,3 +5,13 @@ out_test/
 cache/
 out_test/
 __pycache__/
+
+# Vercel local settings
+.vercel/
+
+# Python environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example

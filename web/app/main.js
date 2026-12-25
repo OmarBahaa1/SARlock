@@ -1,11 +1,15 @@
-// SARlock app: one page, three views. The mission bar stays while views change.
-//   #            home        #tour   home with the guided tour open
+// SARlock app: one page, several views. The mission bar stays while views change.
+//   #            first screen
+//   #intro       the 20-second story
+//   #lens        the radar scene with the lens     #tour   the same, with the guided tour open
 //   #map         mission map
 //   #case/<id>   a case
 //   #bonus       the bonus case, "Radar can't tell"
 import { loadIndex } from "./data.js";
 import { createHud } from "./hud.js";
 import { mountHome } from "./home.js";
+import { mountIntro } from "./intro.js";
+import { mountLens } from "./lens.js";
 import { mountMap } from "./map.js";
 import { mountCase } from "./case.js";
 import { mountBonus } from "./bonus.js";
@@ -37,7 +41,8 @@ async function start() {
 
   async function route(event) {
     const [name, id] = location.hash.slice(1).split("/");
-    const mount = { map: mountMap, case: mountCase, bonus: mountBonus }[name] || mountHome;
+    const views = { intro: mountIntro, lens: mountLens, tour: mountLens, map: mountMap, case: mountCase, bonus: mountBonus };
+    const mount = views[name] || mountHome;
     const mine = ++turn;
     document.querySelectorAll("dialog[open]").forEach((d) => d.close());
     if (event) sfx("transition");
@@ -45,7 +50,7 @@ async function start() {
     const swap = async () => {
       unmount();
       unmount = () => {};
-      view.className = `view-${name || "home"}`;
+      view.className = `view-${views[name] ? name : "home"}`;
       view.replaceChildren();
       document.title = "SARlock";
       const done = await mount(view, { ...context, id, tour: name === "tour" });

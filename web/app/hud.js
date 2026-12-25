@@ -126,13 +126,16 @@ function openLog(cases) {
       <ol class="ranks">${game.RANKS.map((r, i) => `
         <li class="${i <= current.index ? "is-reached" : ""}"${i === current.index ? ' aria-current="step"' : ""}>
           <strong>${r.name}</strong> <span class="num">${r.from} XP</span></li>`).join("")}</ol>
+      <div class="log-reset">
+        <p>Playing again, or handing over to someone else?</p>
+        <button type="button" class="btn" data-reset>Reset Mission</button>
+      </div>
       ${cases.map((c) => `
         <h3>${escapeHtml(c.title)} <span class="num">${game.caseXp(c.id)} / ${game.maxXp(c.id)} XP</span></h3>
         ${badgeList(c.id)}`).join("")}
       <div class="sheet-foot">
         <button type="button" class="tool-btn" data-about>About and credits</button>
         <a class="tool-btn" href="https://github.com/OmarBahaa1/SARlock" target="_blank" rel="noopener">GitHub</a>
-        <button type="button" class="tool-btn" data-reset>Reset progress</button>
       </div>
     </div>`;
   document.body.append(dialog);
@@ -141,7 +144,8 @@ function openLog(cases) {
     const reset = event.target.closest("[data-reset]");
     if (reset && reset.dataset.reset !== "sure") {
       reset.dataset.reset = "sure";
-      reset.textContent = "Erase all XP and badges?";
+      reset.textContent = "Yes, erase everything";
+      reset.previousElementSibling.textContent = "This clears all XP, badges and solved cases in this browser.";
     } else if (reset) {
       game.reset();
       dialog.close();

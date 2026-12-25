@@ -342,11 +342,13 @@ export function createCaption(el, { single = false } = {}) {
 
 /**
  * Play / Pause and Voice on / off buttons. The tour passes its own transport,
- * because it also has pauses between scenes. Returns a function that updates the
- * buttons (tour) or removes them (everywhere else).
+ * because it also has pauses between scenes, and so does the intro. Returns a function
+ * that updates the buttons (tour, intro; call .remove() to let go of them) or removes
+ * them (everywhere else).
  */
 export function mountControls(host, transport = {}) {
   const isPlaying = transport.isPlaying || (() => state === "playing");
+  const subject = transport.label || "Sar";
   const toggle = transport.toggle || (() => (isPlaying() ? pause() : play()));
   host.classList.add("voice-controls");
   host.setAttribute("role", "group");
@@ -360,8 +362,8 @@ export function mountControls(host, transport = {}) {
     const playing = isPlaying();
     playBtn.lastElementChild.textContent = playing ? "Pause" : "Play";
     playBtn.firstElementChild.className = `fa-solid ${playing ? "fa-pause" : "fa-play"}`;
-    playBtn.setAttribute("aria-label", playing ? "Pause Sar" : "Play Sar");
-    playBtn.title = playing ? "Pause Sar" : "Play Sar";
+    playBtn.title = `${playing ? "Pause" : "Play"} ${subject}`;
+    playBtn.setAttribute("aria-label", playBtn.title);
     const on = audible();
     // Without a voice there is nothing to pause, except in the tour.
     playBtn.hidden = !on && !transport.toggle;
@@ -376,6 +378,6 @@ export function mountControls(host, transport = {}) {
   voiceBtn.addEventListener("click", () => setVoice(!audible()));
   listeners.add(sync);
   sync();
-  if (transport.toggle) return sync;
-  return () => listeners.delete(sync);
+  sync.remove = () => listeners.delete(sync);
+  return transport.toggle ? sync : sync.remove;
 }

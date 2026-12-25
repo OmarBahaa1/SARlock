@@ -14,11 +14,15 @@ You're an orbital radar detective, and **Sar** is your guide. Pick a target on t
 4. **Explanation**: what happened, the measured brightness changes, and what they can't prove.
 5. **Impact**: decide what to do with the evidence.
 
-Each case is worth up to 300 XP. XP raises your rank from Cadet to Analyst to Lead Detective, and good work earns badges. Progress is saved in your browser and can be reset in the mission log.
+Each case is worth up to 300 XP. XP raises your rank from Cadet to Analyst to Lead Detective, and good work earns badges. Progress is saved in your browser.
 
 The Kamchatka case also has four radar passes, June to October 2026, that you can play or step through. Solving it opens a bonus case, **Radar can't tell**, where the evidence fits two causes and the best answer is "Not enough evidence" (up to 150 XP).
 
-Short on time? Choose **60-second tour** on the first page, or open `index.html#tour`.
+**Start Mission** plays a 20-second story first: why cloud stops ordinary satellites, how NISAR sees through it, and the real change map. You can pause it, jump between its three parts or skip it. It ends on the radar scene, where you move a lens over the ground to see it 12 days later.
+
+Short on time? Choose **60-second tour** on that radar scene, or open `index.html#tour`.
+
+To start again from zero, open the mission log from the rank bar and choose **Reset Mission**.
 
 Sar's voice is off by default, and captions show every line. To add recorded audio, list the files in `web/voice/clips.js`.
 
@@ -47,7 +51,7 @@ The site is static and runs on Vercel. `vercel.json` serves the `web/` folder as
 
 | Path | What it is |
 |---|---|
-| `web/index.html` | The app: home (`#`), mission map (`#map`), cases (`#case/case-01`) and the bonus case (`#bonus`) |
+| `web/index.html` | The app: first screen (`#`), intro (`#intro`), lens (`#lens`), mission map (`#map`), cases (`#case/case-01`) and the bonus case (`#bonus`) |
 | `web/app/` | Views, radar board, game state and styles |
 | `web/tour/` | The 60-second tour |
 | `web/voice/` | Captions, voice and the folder for recorded clips |
@@ -57,7 +61,7 @@ The site is static and runs on Vercel. `vercel.json` serves the `web/` folder as
 | `web/data/` | Case text, radar images and sources |
 | `scripts/` | Python scripts that made the radar images and case data |
 
-The scripts that download radar data need a free [NASA Earthdata Login](https://urs.earthdata.nasa.gov/), set as `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD`. The downloaded arrays are kept in `cache/`, which isn't in the repository. With them, `scripts/build_case01.py` rebuilds the Mozambique case, `scripts/change_zones.py` rebuilds the change zones, their areas and the scoring distances, `scripts/time_series.py` rebuilds the four-pass series, and `scripts/make_home_images.py` rebuilds the home images. The other scripts still use the old `data/` path.
+The scripts that download radar data need a free [NASA Earthdata Login](https://urs.earthdata.nasa.gov/), set as `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD`. The downloaded arrays are kept in `cache/`, which isn't in the repository. With them, `scripts/build_case01.py` rebuilds the Mozambique case, `scripts/change_zones.py` rebuilds the change zones, their areas and the scoring distances, `scripts/time_series.py` rebuilds the four-pass series, and `scripts/make_home_images.py` rebuilds the full-screen images for the intro and the lens. The other scripts still use the old `data/` path.
 
 ## Data and credits
 

@@ -9,20 +9,12 @@
     <link rel="icon" type="image/png" href="assets/images/logo_nobg_circular.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Fetch the home scene early, but not when the link opens the map or a case. -->
-    <script>
-      if (!location.hash || location.hash === "#") {
-        const size = matchMedia("(max-width: 860px)").matches ? "small" : "large";
-        ["before", "after"].forEach((pass) => {
-          const link = document.createElement("link");
-          Object.assign(link, { rel: "preload", as: "image", href: `assets/home/${pass}-${size}.webp` });
-          document.head.append(link);
-        });
-      }
-    </script>
     <link rel="modulepreload" href="app/data.js">
     <link rel="modulepreload" href="app/hud.js">
     <link rel="modulepreload" href="app/home.js">
+    <link rel="modulepreload" href="app/globe.js">
+    <link rel="modulepreload" href="app/intro.js">
+    <link rel="modulepreload" href="app/lens.js">
     <link rel="modulepreload" href="app/map.js">
     <link rel="modulepreload" href="app/case.js">
     <link rel="modulepreload" href="app/bonus.js">
@@ -42,6 +34,8 @@
     <link rel="stylesheet" href="audio/sound-control.css">
     <link rel="stylesheet" href="app/base.css">
     <link rel="stylesheet" href="app/home.css">
+    <link rel="stylesheet" href="app/intro.css">
+    <link rel="stylesheet" href="app/lens.css">
     <link rel="stylesheet" href="app/map.css">
     <link rel="stylesheet" href="app/case.css">
     <link rel="stylesheet" href="tour/tour.css">

@@ -1,0 +1,88 @@
+/* Lens screen: the radar scene is the page. The lens shows the same ground 12 days later. */
+.lens-view {
+  --lens-size: clamp(96px, 16vw, 250px);
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: calc(var(--hud) + 24px) var(--edge) 22px;
+  overflow: hidden;
+  cursor: crosshair;
+}
+.lens-view button, .lens-view a { cursor: pointer; }
+.lens { position: absolute; inset: 0; z-index: -2; background: var(--image-bg); }
+.lens:focus-visible { outline-offset: -4px; }
+.lens img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; user-select: none; }
+.lens .lens-after { clip-path: circle(var(--lens-size) at var(--x) var(--y)); }
+/* Darkens the ground outside the lens, so the lens reads as the lit part and text stays legible. */
+.lens-view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--bg) 4%, rgba(4, 7, 13, 0.86) 34%, transparent 66%),
+    linear-gradient(0deg, var(--bg), transparent 26%),
+    rgba(4, 7, 13, 0.42);
+  mask-image: radial-gradient(circle var(--lens-size) at var(--x) var(--y), transparent 99%, #000 100%);
+}
+.lens-ring {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--lens-size) * 2);
+  aspect-ratio: 1;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.lens-ring span {
+  position: absolute;
+  bottom: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: var(--radius-small);
+  background: var(--amber);
+  color: var(--on-accent);
+  font-size: 13px;
+}
+.lens-copy { position: relative; align-self: center; max-width: 560px; }
+.lens-view h1 { font-size: clamp(40px, 5.4vw, 78px); font-weight: 500; line-height: 1.04; letter-spacing: -0.042em; }
+.lens-view .lead { margin: 22px 0 30px; font-size: clamp(17px, 1.35vw, 20px); color: var(--text); }
+.lens-view .btn { min-height: 54px; padding: 0 26px; }
+.lens-sar { max-width: 470px; margin-top: 34px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.lens-copy > * { animation: rise 520ms var(--settle) backwards; }
+.lens-copy > :nth-child(2) { animation-delay: 80ms; }
+.lens-copy > :nth-child(3) { animation-delay: 160ms; }
+.lens-copy > :nth-child(4) { animation-delay: 300ms; }
+.loop { display: flex; gap: clamp(18px, 3.4vw, 56px); list-style: none; margin-top: 26px; }
+.loop strong { display: block; font-weight: 500; }
+.loop span { font-size: 14px; }
+.lens-credit { position: absolute; right: var(--edge); bottom: 22px; max-width: 300px; font-size: 13px; text-align: right; }
+
+@media (max-width: 860px) and (orientation: portrait) {
+  .lens-view { --lens-size: 104px; padding-bottom: 16px; }
+  .lens-view::before {
+    background: linear-gradient(0deg, var(--bg) 46%, rgba(4, 7, 13, 0.72) 62%, transparent 82%), rgba(4, 7, 13, 0.3);
+  }
+  .lens img { object-position: 62% 0; }
+  .lens-copy { align-self: end; }
+  .lens-view h1 { font-size: clamp(36px, 10.6vw, 52px); }
+  .lens-view .lead { margin: 14px 0 18px; }
+  .lens-view .actions .btn { flex: 1 1 45%; min-height: 50px; padding: 0 12px; }
+  .lens-sar { margin-top: 14px; }
+  .loop { justify-content: space-between; gap: 8px; margin-top: 16px; }
+  .loop span, .lens-credit { display: none; }
+}
+@media (max-height: 520px) {
+  .lens-view { padding-top: calc(var(--hud) + 8px); }
+  .lens-copy { max-width: 47vw; }
+  .lens-view h1 { font-size: 34px; }
+  .lens-view .lead { margin: 8px 0 12px; font-size: 15px; }
+  .lens-view .btn { min-height: 44px; padding: 0 16px; }
+  .lens-sar .tool-btn span { display: none; }
+  .lens-sar { margin-top: 10px; padding: 4px 12px; }
+  .loop, .lens-credit { display: none; }
+}

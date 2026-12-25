@@ -159,6 +159,27 @@
         "direction": "darker",
         "scene_km": 30.0,
         "rule": "HH and HV both fell by at least 3 dB after 5×5-pixel averaging; parts under 40 pixels removed",
+        "score": {
+          "full_km": 0,
+          "zero_km": 6
+        },
+        "area": {
+          "km2": 111.19,
+          "low_km2": 76.38,
+          "high_km2": 230.61,
+          "threshold_db": 3.0,
+          "tested_db": [
+            2.0,
+            4.0
+          ],
+          "opposite_km2": 106.48,
+          "scene_median_change_db": {
+            "HH": 2.66,
+            "HV": 1.32
+          },
+          "method": "Pixels in the change zone × pixel area. The range repeats the count at 2, 3 and 4 dB, each with and without removing the scene's median change. It isn't a statistical confidence interval.",
+          "source_id": "s1"
+        },
         "source_id": "s1"
       }
     },

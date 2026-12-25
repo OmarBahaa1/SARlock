@@ -73,7 +73,7 @@ button:disabled { cursor: default; }
 .sky div { position: absolute; inset: 0 -1024px 0 0; }
 .sky div:last-child { animation: sky-drift 220s linear infinite; }
 @keyframes sky-drift { to { transform: translate3d(-1024px, 0, 0); } }
-body:has(.view-case) .sky { opacity: 0.45; }
+body:has(.view-case, .view-bonus) .sky { opacity: 0.45; }
 
 /* ---------- Buttons ---------- */
 .btn, .btn-primary, .btn-secondary, .tool-btn {

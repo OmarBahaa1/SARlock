@@ -6,6 +6,10 @@ const STORAGE_KEY = "sarlock.game.v1";
 export const XP = { dates: 10, channels: 10, point: 10, mark: 100, deduce: [100, 60, 30, 10], hint: 10, decide: [50, 25, 10], retry: 15 };
 export const CASE_MAX = 300; // 10 + 10 + 3 × 10 + 100 + 100 + 50
 
+export const BONUS_XP = { test: 10, verdict: [80, 40, 10], next: [40, 20, 5] };
+export const BONUS_MAX = 150; // 3 × 10 + 80 + 40
+export const BONUS_ID = "bonus";
+
 export const RANKS = [
   { name: "Cadet", from: 0 },
   { name: "Analyst", from: 200 },
@@ -20,6 +24,11 @@ export const BADGES = [
   { id: "deduce", icon: "fa-lightbulb", name: "First call", how: "Right first time, no hints", has: (c) => c.xp.deduce === XP.deduce[0] },
   { id: "decide", icon: "fa-scale-balanced", name: "Sound judgement", how: "Best decision first time", has: (c) => c.xp.decide === XP.decide[0] },
 ];
+
+const BONUS_BADGES = [
+  { id: "honest", icon: "fa-circle-question", name: "Honest call", how: "Say when radar can't tell, first time", has: (c) => c.xp.verdict === BONUS_XP.verdict[0] },
+];
+const badgeSet = (id) => (id === BONUS_ID ? BONUS_BADGES : BADGES);
 
 let state = read();
 
@@ -59,8 +68,9 @@ export function update(id, changes) {
 
 export const caseXp = (id) => Object.values(record(id).xp).reduce((sum, n) => sum + n, 0);
 export const totalXp = () => Object.keys(state.cases).reduce((sum, id) => sum + caseXp(id), 0);
-export const solvedCount = () => Object.values(state.cases).filter((c) => c.solved).length;
-export const badges = (id) => BADGES.map((b) => ({ ...b, earned: b.has(record(id)) }));
+export const solvedCount = () => Object.entries(state.cases).filter(([id, c]) => id !== BONUS_ID && c.solved).length;
+export const maxXp = (id) => (id === BONUS_ID ? BONUS_MAX : CASE_MAX);
+export const badges = (id) => badgeSet(id).map((b) => ({ ...b, earned: b.has(record(id)) }));
 
 export function rank(xp = totalXp()) {
   const index = RANKS.findLastIndex((r) => xp >= r.from);

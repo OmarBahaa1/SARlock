@@ -59,8 +59,37 @@
     "limits": [
       "NISAR has no image from before the eruption. Both dates are mid-eruption.",
       "This is PROVISIONAL data: calibrated, but only partly validated.",
-      "It shows a change in brightness, not lava area, thickness or volume."
-    ]
+      "It shows a change in brightness, not lava area, thickness or volume.",
+      "June 23 was darker almost everywhere. The season may explain that, so compare each point with the unchanged lava."
+    ],
+    "area_limit": "It's ground that got much brighter in 48 days, not the size of the lava flow.",
+    "series": {
+      "title": "Four passes, June to October",
+      "channel": "HV",
+      "text": "The southwest, lower left, brightened first, between June 23 and August 22. The eastern strip followed by October 9. HV brightness at each point:",
+      "rows": [
+        {
+          "label": "Southwest flow",
+          "point": "southwest",
+          "trend": "up"
+        },
+        {
+          "label": "New flow, east",
+          "point": "hs-1",
+          "trend": "up"
+        },
+        {
+          "label": "Slope, west",
+          "point": "hs-2",
+          "trend": "down"
+        },
+        {
+          "label": "Unchanged lava",
+          "point": "hs-3",
+          "trend": "flat"
+        }
+      ]
+    }
   },
   "impact": {
     "scenario": "It's October 9. You advise the Kamchatka volcano response team, and cloud hides the ground.",

@@ -16,6 +16,8 @@ You're an orbital radar detective, and **Sar** is your guide. Pick a target on t
 
 Each case is worth up to 300 XP. XP raises your rank from Cadet to Analyst to Lead Detective, and good work earns badges. Progress is saved in your browser and can be reset in the mission log.
 
+The Kamchatka case also has four radar passes, June to October 2026, that you can play or step through. Solving it opens a bonus case, **Radar can't tell**, where the evidence fits two causes and the best answer is "Not enough evidence" (up to 150 XP).
+
 Short on time? Choose **60-second tour** on the first page, or open `index.html#tour`.
 
 Sar's voice is off by default, and captions show every line. To add recorded audio, list the files in `web/voice/clips.js`.
@@ -45,7 +47,7 @@ The site is static and runs on Vercel. `vercel.json` serves the `web/` folder as
 
 | Path | What it is |
 |---|---|
-| `web/index.html` | The app: home (`#`), mission map (`#map`) and cases (`#case/case-01`) |
+| `web/index.html` | The app: home (`#`), mission map (`#map`), cases (`#case/case-01`) and the bonus case (`#bonus`) |
 | `web/app/` | Views, radar board, game state and styles |
 | `web/tour/` | The 60-second tour |
 | `web/voice/` | Captions, voice and the folder for recorded clips |
@@ -55,7 +57,7 @@ The site is static and runs on Vercel. `vercel.json` serves the `web/` folder as
 | `web/data/` | Case text, radar images and sources |
 | `scripts/` | Python scripts that made the radar images and case data |
 
-The scripts that download radar data need a free [NASA Earthdata Login](https://urs.earthdata.nasa.gov/), set as `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD`. The downloaded arrays are kept in `cache/`, which isn't in the repository. With them, `scripts/build_case01.py` rebuilds the Mozambique case, `scripts/change_zones.py` rebuilds the change zones and `scripts/make_home_images.py` rebuilds the home images. The other scripts still use the old `data/` path.
+The scripts that download radar data need a free [NASA Earthdata Login](https://urs.earthdata.nasa.gov/), set as `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD`. The downloaded arrays are kept in `cache/`, which isn't in the repository. With them, `scripts/build_case01.py` rebuilds the Mozambique case, `scripts/change_zones.py` rebuilds the change zones, their areas and the scoring distances, `scripts/time_series.py` rebuilds the four-pass series, and `scripts/make_home_images.py` rebuilds the home images. The other scripts still use the old `data/` path.
 
 ## Data and credits
 

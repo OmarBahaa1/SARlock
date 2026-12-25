@@ -1,0 +1,108 @@
+{
+  "id": "bonus",
+  "title": "Radar can't tell",
+  "case": "case-02",
+  "channel": "HV",
+  "point": "hs-2",
+  "reference": "hs-3",
+  "question": "What made this slope go dark?",
+  "instruction": "Point 1 is the slope. Run three tests, and cross out what the radar rules out.",
+  "theories": [
+    {
+      "id": "lava",
+      "label": "New rough lava",
+      "out": "both"
+    },
+    {
+      "id": "calibration",
+      "label": "A calibration error",
+      "out": "reference"
+    },
+    {
+      "id": "ash",
+      "label": "Fresh ash"
+    },
+    {
+      "id": "snow",
+      "label": "Wet snow"
+    }
+  ],
+  "tests": [
+    {
+      "id": "both",
+      "label": "Compare both channels",
+      "found": "Between August 22 and October 9, HH changed by {point.HH.change} and HV by {point.HV.change}. Rough new lava gets brighter, so it isn't that. Smooth ash and wet snow can both look darker."
+    },
+    {
+      "id": "reference",
+      "label": "Check the unchanged lava",
+      "found": "Nearby lava changed by only {reference.HV.change} in HV. A calibration error would shift it too, so it isn't that."
+    },
+    {
+      "id": "june",
+      "label": "Go back to June 23",
+      "found": "The slope was just as dark on June 23: {point.HV.june}, against {point.HV.october} on October 9. Snow comes and goes with the season, so it fits. That doesn't rule out new ash."
+    }
+  ],
+  "verdict": {
+    "question": "Two theories are left. What do you report?",
+    "options": [
+      "Fresh ash covered the slope",
+      "Wet snow covered the slope",
+      "Not enough evidence to say"
+    ],
+    "correct_index": 2,
+    "responses": [
+      "Ash fits, but so does wet snow. No test you ran separates them.",
+      "Snow fits, but so does fresh ash. No test you ran separates them.",
+      "Right. Radar measured the darkening. It can't say which material caused it."
+    ]
+  },
+  "next": {
+    "question": "What would settle it?",
+    "options": [
+      "Zoom in on the same radar image",
+      "A cloud-free optical image or a ground sample",
+      "A lower change threshold"
+    ],
+    "correct_index": 1,
+    "responses": [
+      "A closer look at the same pixels adds no new kind of evidence.",
+      "Yes. Snow is white and ash is dark in an optical image, and a sample is direct proof.",
+      "A lower threshold marks more pixels. It doesn't say what covers them."
+    ]
+  },
+  "remember": [
+    "Radar measures how strongly the ground sends the signal back. It doesn't identify the material.",
+    "Different materials can look the same.",
+    "\"Not enough evidence\" is a finding. It tells you what to collect next."
+  ],
+  "limits": [
+    "No weather, snow or ground records were checked for this case.",
+    "The ash study used C-band radar on a glacier. NISAR's case data is L-band, which reacts less to thin cover.",
+    "The points are 90 × 90 m boxes, not the whole slope."
+  ],
+  "sources": [
+    {
+      "title": "Wet snow weakens the radar signal",
+      "name": "The Cryosphere 17, 1997 (2023)",
+      "url": "https://tc.copernicus.org/articles/17/1997/2023/"
+    },
+    {
+      "title": "Ash from the 2004 Grímsvötn eruption lowered radar brightness",
+      "name": "Annals of Glaciology",
+      "url": "https://www.cambridge.org/core/product/4B4EC39BCFD37508EAED122BA73B15B6/core-reader"
+    },
+    {
+      "title": "NISAR L2 GCOV, Track 132, Frame 61, four dates",
+      "name": "NASA / ISRO via ASF DAAC",
+      "url": "https://search.asf.alaska.edu/"
+    }
+  ],
+  "voice": {
+    "start": [
+      "One slope went dark, and we never proved why.",
+      "Run the tests. See what's left."
+    ]
+  }
+}

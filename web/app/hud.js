@@ -21,7 +21,7 @@ export function countUp(el, to, unit = "", from = 0) {
 let lastPoint = null;
 document.addEventListener("pointerdown", (event) => { lastPoint = [event.clientX, event.clientY]; }, true);
 
-export function createHud(host, { cases, getMapMode, setMapMode }) {
+export function createHud(host, { cases, bonus, getMapMode, setMapMode }) {
   host.innerHTML = `
     <a class="hud-logo" href="#" aria-label="SARlock home"><img src="assets/images/logo_nobg_circular.png" alt=""><span>SARlock</span></a>
     <button type="button" class="hud-rank" data-log data-sound="click" aria-haspopup="dialog">
@@ -60,7 +60,7 @@ export function createHud(host, { cases, getMapMode, setMapMode }) {
   host.addEventListener("click", (event) => {
     const button = event.target.closest("[data-map]");
     if (button) { setMapMode(button.dataset.map); syncMap(); }
-    if (event.target.closest("[data-log]")) openLog(cases);
+    if (event.target.closest("[data-log]")) openLog([...cases, bonus]);
   });
 
   /** A spark carries the XP from the action to the rank bar, then the bar answers. */
@@ -127,7 +127,7 @@ function openLog(cases) {
         <li class="${i <= current.index ? "is-reached" : ""}"${i === current.index ? ' aria-current="step"' : ""}>
           <strong>${r.name}</strong> <span class="num">${r.from} XP</span></li>`).join("")}</ol>
       ${cases.map((c) => `
-        <h3>${escapeHtml(c.title)} <span class="num">${game.caseXp(c.id)} / ${game.CASE_MAX} XP</span></h3>
+        <h3>${escapeHtml(c.title)} <span class="num">${game.caseXp(c.id)} / ${game.maxXp(c.id)} XP</span></h3>
         ${badgeList(c.id)}`).join("")}
       <div class="sheet-foot">
         <button type="button" class="tool-btn" data-about>About and credits</button>

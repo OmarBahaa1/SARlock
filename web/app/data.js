@@ -26,9 +26,9 @@ export function loadCase(entry) {
   return cache.get(entry.id);
 }
 
-export async function loadIndex() {
-  return (await json("index.json")).cases;
-}
+/** { cases, bonus } */
+export const loadIndex = () => json("index.json");
+export const loadBonus = (bonus) => json(bonus.json_file);
 
 /** "24.53° S, 32.98° E" */
 export function coordinates({ lat, lng }) {

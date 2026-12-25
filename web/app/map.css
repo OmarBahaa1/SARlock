@@ -50,6 +50,11 @@
 .target > div > .num { margin: 4px 0 6px; color: var(--muted); }
 .status { margin-right: 8px; color: var(--amber); font-size: 14px; }
 .status.is-solved { color: var(--ok); }
+.target.is-bonus { grid-template-columns: 96px 1fr; min-height: 64px; padding: 10px 14px; }
+.target.is-bonus:hover { border-color: var(--amber); }
+.target.is-bonus > i { justify-self: center; color: var(--muted); font-size: 20px; }
+.target.is-bonus .status { margin-right: 4px; }
+.target.is-bonus p { font-size: 14px; }
 .map-sar { margin-top: 14px; padding: 10px 14px; border-radius: 16px; background: var(--panel); }
 
 /* The chart fades out under the target list. */
@@ -62,6 +67,7 @@
   .targets h1 { margin-bottom: 10px; font-size: 24px; }
   .target { grid-template-columns: 72px 1fr; padding: 10px; gap: 14px; }
   .target img { width: 72px; height: 72px; }
+  .target.is-bonus { grid-template-columns: 72px 1fr; }
   .target a { font-size: 16px; }
 }
 @media (max-height: 520px) {

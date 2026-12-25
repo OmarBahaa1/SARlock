@@ -10,7 +10,7 @@ export function escapeHtml(value) {
 }
 
 const SIZE = String.raw`\d+(?:\.\d+)?(?: ?(?:km|m))? ?× ?\d+(?:\.\d+)?(?: ?(?:km|px|m)\b)?`;
-const VALUE = String.raw`[-+]?\d+(?:\.\d+)? ?(?:dB|km²|km|px|cm|m)\b`;
+const VALUE = String.raw`[-+]?\d+(?:\.\d+)? ?(?:dB|km|px|cm|m)\b²?`;
 const SIGNED = String.raw`[-+]\d+\.\d+`;
 const ISO_DATE = String.raw`\d{4}-\d{2}-\d{2}`;
 const MEASUREMENT = new RegExp(`(?<![\\w.-])(?:${ISO_DATE}|${SIZE}|${VALUE}|${SIGNED})`, "g");

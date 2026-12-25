@@ -7,16 +7,20 @@ import { sfx } from "./sound.js";
 
 const clamp = (n, lo = 0, hi = 100) => Math.min(hi, Math.max(lo, n));
 const COMPASS = ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"];
-// Accuracy falls from 100% at the edge of the zone to 0% at this share of the scene width.
-const MISS_LIMIT = 0.2;
+const PLAY_STEP = 1100; // ms each pass stays on screen
+const DAY = 86400000;
+/** "2026-06-23" -> "Jun 23" */
+const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-export function createRadar(host, { entry, data, brief, stage }, { onCompared, onChannels }) {
+export function createRadar(host, { entry, data, brief, stage }, { onCompared = () => {}, onChannels = () => {}, onPass = () => {} } = {}) {
   const discovery = stage("discovery");
   const { before, after } = discovery.slider_comparison;
   const change = discovery.change_map;
   const zone = discovery.change_zone;
   const scaleKm = zone.scene_km >= 25 ? 5 : 3;
   const key = brief.discovery.legend;
+  const passes = discovery.time_series ? discovery.time_series.passes : [];
+  const days = passes.map((p) => (new Date(p.date) - new Date(passes[0].date)) / DAY);
 
   host.innerHTML = `
     <div class="radar-bar">
@@ -29,16 +33,26 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared, o
       <img data-img="before" alt="" draggable="false">
       <img data-img="after" alt="" draggable="false">
       <img data-img="change" alt="" draggable="false">
+      ${passes.map((p, i) => `<img data-pass="${i}" alt="" draggable="false">`).join("")}
       <img data-img="zone" src="${asset(entry, zone.image)}" alt="" draggable="false">
       <div class="radar-handle" aria-hidden="true"><i class="fa-solid fa-left-right"></i></div>
       <span class="radar-tag is-before">${formatData(before.date)}</span>
       <span class="radar-tag is-after">${formatData(after.date)}</span>
+      <span class="radar-tag is-pass num"></span>
       <svg class="radar-line" viewBox="0 0 100 100" aria-hidden="true"><line></line></svg>
       <div class="radar-points"></div>
       <div class="radar-ping" aria-hidden="true"></div>
       <div class="radar-marker" hidden aria-hidden="true"></div>
       <div class="radar-scale num" style="width:${(scaleKm / zone.scene_km) * 100}%">${scaleKm} km</div>
     </div>
+    ${passes.length ? `
+      <div class="radar-time">
+        <button type="button" class="btn time-play" data-sound="none"></button>
+        <div class="time-track">
+          <input type="range" min="0" max="${days.at(-1)}" step="1" value="0" aria-label="Radar pass">
+          <div class="time-ticks num" aria-hidden="true">${passes.map((p, i) => `<span style="--at:${days[i] / days.at(-1)}">${shortDate(p.date)}</span>`).join("")}</div>
+        </div>
+      </div>` : ""}
     <p class="radar-legend"></p>`;
 
   const view = host.querySelector(".radar-view");
@@ -56,6 +70,8 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared, o
   let mark = null; // { x, y } in percent while marking
   let onMark = null;
   let frame = 0;
+  let pass = Math.max(0, passes.length - 1);
+  let playing = 0; // timer id, or -1 while the images load
   const seen = new Set();
 
   // ---------- layers and channels ----------
@@ -69,6 +85,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared, o
     images.before.alt = `Radar image, ${before.date}, ${channel}`;
     images.after.alt = `Radar image, ${after.date}, ${channel}`;
     images.change.alt = change.alt;
+    if (layer === "passes") loadPasses();
     host.querySelectorAll("[data-channel]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.channel === channel)));
     if (seen.size === data.channels.length) onChannels();
   }
@@ -77,12 +94,13 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared, o
   function setLayers(layers, active) {
     layerSeg.innerHTML = layers.map((l) => `
       <button type="button" data-layer="${l.key}"${l.locked ? " disabled" : ""}>
-        ${l.locked ? '<i class="fa-solid fa-lock" aria-hidden="true"></i> ' : ""}${escapeHtml(l.label)}</button>`).join("");
+        ${l.locked ? '<i class="fa-solid fa-lock" aria-hidden="true"></i> ' : ""}${escapeHtml(l.label).replace(" map", '<span class="wide"> map</span>')}</button>`).join("");
     setLayer(active);
   }
 
   function setLayer(next) {
     layer = next;
+    if (layer === "passes") { loadPasses(); showPass(pass); } else stopPlay();
     host.dataset.layer = layer;
     layerSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === layer)));
     legend.innerHTML = layer === "change"
@@ -101,6 +119,74 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared, o
       view.setAttribute("aria-label", onMark ? "Radar image. Use the arrow keys to move your marker." : "Radar image");
       ["aria-valuenow", "aria-valuemin", "aria-valuemax"].forEach((a) => view.removeAttribute(a));
     }
+  }
+
+  // ---------- passes over time ----------
+
+  const passImages = [...view.querySelectorAll("[data-pass]")];
+  const passInput = host.querySelector(".time-track input");
+  const playButton = host.querySelector(".time-play");
+
+  function loadPasses() {
+    passImages.forEach((img, i) => {
+      img.src = asset(entry, passes[i].images[channel]);
+      img.alt = i === pass ? `Radar image, ${passes[i].date}, ${channel}` : "";
+    });
+  }
+
+  /** Only real passes are shown. The slider snaps to them; nothing is filled in between. */
+  function showPass(index) {
+    pass = index;
+    // Each pass covers the ones before it, so a change of date fades straight across.
+    passImages.forEach((img, i) => {
+      img.classList.toggle("is-now", i <= pass);
+      img.alt = i === pass ? `Radar image, ${passes[i].date}, ${channel}` : "";
+    });
+    view.querySelector(".is-pass").textContent = passes[pass].date;
+    passInput.value = days[pass];
+    passInput.setAttribute("aria-valuetext", passes[pass].date);
+    host.querySelectorAll(".time-ticks span").forEach((el, i) => el.classList.toggle("is-now", i === pass));
+    onPass(pass);
+  }
+
+  function drawPlay() {
+    if (playButton) playButton.innerHTML = playing
+      ? '<i class="fa-solid fa-pause" aria-hidden="true"></i><span class="time-word">Pause</span>'
+      : '<i class="fa-solid fa-play" aria-hidden="true"></i><span class="time-word">Play</span>';
+  }
+  function stopPlay() {
+    clearTimeout(playing);
+    playing = 0;
+    drawPlay();
+  }
+  async function playPasses() {
+    stopPlay();
+    if (layer !== "passes") setLayer("passes");
+    showPass(0);
+    playing = -1;
+    drawPlay();
+    await Promise.all(passImages.map((img) => img.decode().catch(() => {})));
+    if (playing !== -1) return; // paused or left meanwhile
+    const next = () => {
+      if (pass === passes.length - 1) { stopPlay(); return; }
+      sfx("slider");
+      showPass(pass + 1);
+      playing = setTimeout(next, PLAY_STEP);
+    };
+    playing = setTimeout(next, PLAY_STEP);
+  }
+  if (passes.length) {
+    drawPlay();
+    playButton.addEventListener("click", () => { if (playing) stopPlay(); else playPasses(); });
+    const pick = (index) => { stopPlay(); if (index !== pass) sfx("slider"); showPass(clamp(index, 0, passes.length - 1)); };
+    passInput.addEventListener("input", () => {
+      const day = Number(passInput.value);
+      pick(days.reduce((best, d, i) => (Math.abs(d - day) < Math.abs(days[best] - day) ? i : best), 0));
+    });
+    passInput.addEventListener("keydown", (event) => {
+      const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+      if (step) { event.preventDefault(); pick(pass + step); }
+    });
   }
 
   // ---------- compare slider ----------
@@ -246,9 +332,12 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared, o
     }
     const distance = Math.sqrt(best) <= reach ? 0 : Math.sqrt(best);
     const angle = Math.atan2(nearest[1] - mark.y, nearest[0] - mark.x);
+    const km = (distance / 100) * zone.scene_km;
+    const { full_km: full, zero_km: zero } = zone.score; // set per case in scripts/change_zones.py
     return {
-      accuracy: Math.round(100 * (1 - Math.min(1, distance / 100 / MISS_LIMIT))),
-      km: (distance / 100) * zone.scene_km,
+      accuracy: Math.round(100 * (1 - clamp((km - full) / (zero - full), 0, 1))),
+      inside: distance === 0,
+      km,
       direction: COMPASS[(Math.round(angle / (Math.PI / 4)) + 8) % 8],
       nearest: { x: nearest[0], y: nearest[1] },
     };
@@ -286,8 +375,8 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared, o
   setPosition(position);
 
   return {
-    setLayers, setLayer, sweep, showPoints, selectPoint, startMark, stopMark, clearMark, scoreMark, ping, showZone,
+    setLayers, setLayer, setChannel, sweep, playPasses, showPass, getPass: () => pass, showPoints, selectPoint, startMark, stopMark, clearMark, scoreMark, ping, showZone,
     clearPoints: () => { pointLayer.innerHTML = ""; },
-    destroy: () => cancelAnimationFrame(frame),
+    destroy: () => { cancelAnimationFrame(frame); stopPlay(); },
   };
 }

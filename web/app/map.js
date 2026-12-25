@@ -13,7 +13,7 @@ const onGlobe = ({ lat, lng }) => [
   -Math.cos(rad(lat)) * Math.sin(rad(lng)), Math.sin(rad(lat)), -Math.cos(rad(lat)) * Math.cos(rad(lng)),
 ];
 
-export async function mountMap(host, { cases, getMapMode }) {
+export async function mountMap(host, { cases, bonus, getMapMode }) {
   const status = (c) => {
     const { solved, stage } = game.record(c.id);
     const xp = game.caseXp(c.id);
@@ -24,6 +24,22 @@ export async function mountMap(host, { cases, getMapMode }) {
     <button type="button" class="pin${game.record(c.id).solved ? " is-solved" : ""}" data-case="${c.id}" data-sound="case-select" ${attributes}
       aria-label="${escapeHtml(c.title)}, ${game.record(c.id).solved ? "solved" : "unsolved"}">
       <span class="pin-label">${escapeHtml(c.title.split(",").pop().trim())}${detail}</span></button>`;
+
+  function bonusRow() {
+    const { solved } = game.record(bonus.id);
+    const open = game.record(bonus.needs).solved || solved;
+    const xp = game.caseXp(bonus.id);
+    return `
+      <li class="target is-bonus${solved ? " is-solved" : ""}">
+        <i class="fa-solid ${open ? "fa-circle-question" : "fa-lock"}" aria-hidden="true"></i>
+        <div>
+          <a href="#bonus" data-sound="none">${escapeHtml(bonus.title)}</a>
+          <p class="target-status">${solved
+            ? `<span class="status is-solved">Solved</span> <span class="num">${xp} / ${game.BONUS_MAX} XP</span>`
+            : `<span class="status">Bonus</span> ${open ? `<span class="num">Up to ${game.BONUS_MAX} XP</span>` : "Opens after the Kamchatka case"}`}</p>
+        </div>
+      </li>`;
+  }
 
   host.innerHTML = `
     <section class="map">
@@ -58,7 +74,8 @@ export async function mountMap(host, { cases, getMapMode }) {
               <p class="num">${coordinates(c)}</p>
               <p class="target-status">${status(c)}</p>
             </div>
-          </li>`).join("")}</ul>
+          </li>`).join("")}
+          ${bonusRow()}</ul>
         <div class="map-sar"></div>
       </div>
     </section>`;
@@ -151,7 +168,7 @@ export async function mountMap(host, { cases, getMapMode }) {
     card.scrollIntoView({ block: "nearest" });
     card.querySelector("a").focus({ preventScroll: true });
   }));
-  root.querySelectorAll(".target").forEach((el) => {
+  root.querySelectorAll(".target[data-case]").forEach((el) => {
     el.addEventListener("pointerenter", () => { selected = null; highlight(el.dataset.case); });
     el.addEventListener("focusin", () => highlight(el.dataset.case));
     el.addEventListener("pointerleave", () => { selected = null; highlight(null); });

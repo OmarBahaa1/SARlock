@@ -33,6 +33,20 @@
 [data-layer="compare"] .radar-view { cursor: ew-resize; }
 .radar-view > [data-img="zone"] { clip-path: circle(0 at var(--from, 50% 50%)); opacity: 1; }
 .has-zone .radar-view > [data-img="zone"] { clip-path: circle(150% at var(--from, 50% 50%)); transition: clip-path 900ms var(--settle); }
+/* Passes over time: later ones fade in over earlier ones. */
+[data-layer="passes"] [data-pass].is-now { opacity: 1; }
+[data-layer="passes"] [data-pass] { transition: opacity 320ms linear; }
+[data-layer="passes"] [data-img="zone"], [data-layer="passes"] .radar-tag:not(.is-pass), .case-radar:not([data-layer="passes"]) .is-pass { display: none; }
+.radar-tag.is-pass { left: 10px; }
+.radar-time { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 10px; }
+.case-radar:not([data-layer="passes"]) .radar-time, [data-layer="passes"] .radar-legend { display: none; }
+.time-play { min-width: 104px; min-height: 44px; padding: 0 14px; }
+.time-track input { display: block; width: 100%; height: 26px; margin: 0; accent-color: var(--amber); cursor: pointer; }
+.time-ticks { position: relative; height: 20px; margin: 0 8px; font-size: 12.5px; }
+.time-ticks span { position: absolute; left: calc(var(--at) * 100%); transform: translateX(calc(var(--at) * -100%)); }
+.time-ticks span::before { content: ""; position: absolute; top: -5px; left: calc(var(--at) * 100%); width: 1px; height: 5px; background: var(--body); }
+.time-ticks .is-now { color: var(--text); }
+
 .radar-handle { position: absolute; inset: 0 auto 0 var(--split); width: 2px; background: var(--text); transform: translateX(-50%); pointer-events: none; }
 .radar-handle i { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--text); color: var(--on-accent); transform: translate(-50%, -50%); }
 .case-radar:not([data-layer="compare"]) .radar-handle { display: none; }
@@ -93,6 +107,18 @@
 .option.is-wrong em { color: var(--bad); }
 @keyframes refuse { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
 .hints { padding-left: 20px; }
+
+/* Bonus case: theories get crossed out as the tests run. */
+.theories { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.theories li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.theories span { color: var(--text); background: linear-gradient(var(--bad), var(--bad)) left center / 0 1px no-repeat; transition: background-size 420ms var(--settle); }
+.theories em { font-size: 14px; font-style: normal; white-space: nowrap; }
+.theories .is-out span { color: var(--muted); background-size: 100% 1px; }
+.theories .is-out em { color: var(--bad); }
+.tests { display: flex; flex-wrap: wrap; gap: 8px; }
+.tests .btn { min-height: 44px; padding: 0 14px; font-size: 15px; }
+.tests [aria-pressed="true"] { border-color: var(--amber); }
+.feedback.is-right { border-color: var(--ok); }
 .feedback { padding-left: 14px; border-left: 3px solid var(--bad); }
 
 /* Each bar grows from the centre: left is darker, right is brighter. */
@@ -108,6 +134,26 @@
 .is-up i { left: 50%; background: var(--data-after); transform-origin: left; }
 @keyframes grow { from { transform: scaleX(0); } }
 .note { font-size: 15px; }
+
+/* The same boxes on every pass. One scale for all rows; the line marks the pass on the board. */
+.series { list-style: none; }
+.series li { display: grid; grid-template-columns: 1fr 1.1fr 5.4em; gap: 0 16px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.series span { color: var(--text); }
+.series strong { font-size: 16px; font-weight: 400; text-align: right; }
+.series svg { display: block; width: 100%; height: 46px; overflow: visible; cursor: pointer; }
+.series polyline { fill: none; stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.series .now { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.series .dot { fill: none; stroke: var(--text); stroke-width: 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.series .is-up polyline { stroke: var(--data-after); }
+.series .is-down polyline { stroke: var(--data-before); }
+
+/* Strong-change area: the range other thresholds give, and the 3 dB result on it. */
+.area { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 20px; align-items: center; }
+.area strong { font-size: 28px; font-weight: 400; letter-spacing: -0.04em; }
+.area-range { position: relative; height: 40px; font-size: 13px; }
+.area-range i { position: absolute; top: 6px; left: var(--low); right: calc(100% - var(--high)); height: 8px; border-radius: 4px; background: var(--line-strong); }
+.area-range b { position: absolute; top: 1px; left: var(--mid); width: 3px; height: 18px; border-radius: 2px; background: var(--amber); transform: translateX(-50%); }
+.area-range span { position: absolute; top: 20px; transform: translateX(-50%); }
 
 .points { padding-left: 30px; }
 .points li { padding-left: 4px; color: var(--text); }
@@ -127,7 +173,13 @@
   .case { height: 100dvh; min-height: 0; }
   .case-console { overflow-y: auto; scrollbar-width: thin; padding-right: 8px; min-height: 0; }
 }
+@media (max-width: 860px) {
+  /* The first two dates sit too close for both labels: show the one on the board. */
+  .time-ticks span:nth-child(2):not(.is-now), .time-ticks:has(:nth-child(2).is-now) span:first-child { color: transparent; }
+}
 @media (max-width: 860px) and (orientation: portrait) {
+  .theories { grid-template-columns: 1fr; }
+  .radar-bar .seg button { min-width: 40px; padding: 0 9px; font-size: 13px; }
   .case { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; }
   .track { min-height: 44px; gap: 12px; }
   .track ol { gap: 4px; }
@@ -146,10 +198,16 @@
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .case { --board: max(calc(100dvh - var(--hud) - 90px), 264px); column-gap: 22px; }
-  .radar-bar .seg button { min-width: 40px; padding: 0 8px; font-size: 13px; }
+  .radar-bar .seg button { min-width: 30px; padding: 0 5px; font-size: 12px; letter-spacing: -0.02em; }
   .track { min-height: 44px; }
-  .case-radar { position: sticky; top: calc(var(--hud) + 4px); align-self: start; }
+  .case-radar { position: sticky; width: var(--board); top: calc(var(--hud) + 4px); align-self: start; }
   .radar-legend { display: none; }
+  /* No room below the board, so the time control sits on it. */
+  .radar-time { position: absolute; inset: auto 0 0; gap: 8px; padding: 4px 8px; border-radius: 0 0 var(--radius) var(--radius); background: var(--scrim); }
+  .time-play { min-width: 44px; padding: 0; }
+  .time-word, .radar-bar .wide { display: none; }
+  .time-ticks { font-size: 11px; height: 16px; margin: 0 4px; }
+  [data-layer="passes"] .radar-scale { bottom: 60px; }
   .radar-bar { margin-bottom: 6px; gap: 4px; }
   .case-body h1 { font-size: 24px; }
 }

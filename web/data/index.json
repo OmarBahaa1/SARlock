@@ -24,6 +24,12 @@
       "json_file": "case-02-kamchatka/case-02.json"
     }
   ],
+  "bonus": {
+    "id": "bonus",
+    "title": "Radar can't tell",
+    "needs": "case-02",
+    "json_file": "bonus/radar-cant-tell.json"
+  },
   "nasa_resources": [
     {
       "name": "ASF Data Search Vertex",

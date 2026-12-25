@@ -24,13 +24,17 @@ POLS = ("HH", "HV")
 THRESHOLD_DB = 3.0   # a halving or doubling of returned power
 SMOOTH_PX = 5        # boxcar, to suppress speckle
 MIN_PART_PX = 40     # drop isolated specks
+AREA_THRESHOLDS_DB = (2.0, 3.0, 4.0)  # how far the area moves with the choice of threshold
 
 # crop: native rows/cols kept; block: native pixels averaged per image pixel (10 m each)
+# full_km / zero_km: distance from the zone that still scores 100%, and that scores 0%
 SCENES = {
     "case-01": dict(folder="case-01-chokwe", before="before_{pol}.npy", after="event_{pol}.npy",
-                    crop=(0, 3000), block=6, sign=-1),
+                    crop=(0, 3000), block=6, sign=-1, full_km=0, zero_km=6),
     "case-02": dict(folder="case-02-kamchatka", before="volcano/2026-08-22_{pol}.npy",
-                    after="volcano/2026-10-09_{pol}.npy", crop=(600, 2400), block=3, sign=1),
+                    after="volcano/2026-10-09_{pol}.npy", crop=(600, 2400), block=3, sign=1,
+                    # The strip is narrower than the marker, so close counts as a hit.
+                    full_km=0.4, zero_km=4.5),
 }
 
 
@@ -74,22 +78,50 @@ def median_change(scene, pol):
     return round(float(np.nanmedian(to_db(scene[("after", pol)]) - to_db(scene[("before", pol)]))), 2)
 
 
-def change_zone(scene, sign):
-    """Pixels where HH and HV both moved at least THRESHOLD_DB in the given direction."""
+def change_zone(scene, sign, threshold=THRESHOLD_DB, shift=None):
+    """Pixels where HH and HV both moved at least `threshold` dB in the given direction.
+
+    shift: {pol: dB} removed first, to test the effect of a scene-wide change.
+    """
     mask = None
     for pol in POLS:
         smooth = [to_db(ndimage.uniform_filter(scene[(key, pol)], SMOOTH_PX)) for key in ("before", "after")]
-        moved = sign * (smooth[1] - smooth[0]) >= THRESHOLD_DB
+        moved = sign * (smooth[1] - smooth[0] - (shift or {}).get(pol, 0)) >= threshold
         mask = moved if mask is None else mask & moved
     parts, count = ndimage.label(mask)
     sizes = ndimage.sum(mask, parts, range(1, count + 1))
     return np.isin(parts, np.flatnonzero(sizes >= MIN_PART_PX) + 1)
 
 
+def strong_change_area(arrays, scene):
+    """Area in km\u00b2 at THRESHOLD_DB, and its range over other reasonable choices."""
+    pixel_km2 = (scene["block"] * 10 / 1000) ** 2
+    shift = {pol: median_change(arrays, pol) for pol in POLS}
+
+    def area(sign, threshold, removed=None):
+        return round(float(change_zone(arrays, sign, threshold, removed).sum() * pixel_km2), 2)
+
+    tests = [area(scene["sign"], t, s) for t in AREA_THRESHOLDS_DB for s in (None, shift)]
+    return {
+        "km2": area(scene["sign"], THRESHOLD_DB),
+        "low_km2": min(tests),
+        "high_km2": max(tests),
+        "threshold_db": THRESHOLD_DB,
+        "tested_db": [min(AREA_THRESHOLDS_DB), max(AREA_THRESHOLDS_DB)],
+        "opposite_km2": area(-scene["sign"], THRESHOLD_DB),
+        "scene_median_change_db": shift,
+        "method": f"Pixels in the change zone \u00d7 pixel area. The range repeats the count at "
+                  f"{AREA_THRESHOLDS_DB[0]:g}, {AREA_THRESHOLDS_DB[1]:g} and {AREA_THRESHOLDS_DB[2]:g} dB, each with and "
+                  f"without removing the scene's median change. It isn't a statistical confidence interval.",
+        "source_id": "s1",
+    }
+
+
 def write_zone(case_id):
     scene = SCENES[case_id]
     folder = DATA / scene["folder"]
-    mask = change_zone(load_scene(case_id), scene["sign"])
+    arrays = load_scene(case_id)
+    mask = change_zone(arrays, scene["sign"])
 
     # Amber overlay: solid edge, light fill. Any pixel with alpha > 0 is inside the zone.
     rgba = np.zeros((*mask.shape, 4), "uint8")
@@ -107,9 +139,12 @@ def write_zone(case_id):
         "scene_km": (hi - lo) * 10 / 1000,
         "rule": f"HH and HV both {'fell' if scene['sign'] < 0 else 'rose'} by at least {THRESHOLD_DB:g} dB "
                 f"after {SMOOTH_PX}\u00d7{SMOOTH_PX}-pixel averaging; parts under {MIN_PART_PX} pixels removed",
+        "score": {"full_km": scene["full_km"], "zero_km": scene["zero_km"]},
+        "area": strong_change_area(arrays, scene),
         "source_id": "s1",
     }
     path.write_text(json.dumps(case, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
+    print(json.dumps(discovery["change_zone"]["area"], indent=1))
     print(f"{case_id}: zone covers {mask.mean() * 100:.2f}% of the scene")
 
 

@@ -2,11 +2,13 @@
 //   #            home        #tour   home with the guided tour open
 //   #map         mission map
 //   #case/<id>   a case
+//   #bonus       the bonus case, "Radar can't tell"
 import { loadIndex } from "./data.js";
 import { createHud } from "./hud.js";
 import { mountHome } from "./home.js";
 import { mountMap } from "./map.js";
 import { mountCase } from "./case.js";
+import { mountBonus } from "./bonus.js";
 import { sfx } from "./sound.js";
 
 const view = document.getElementById("view");
@@ -22,19 +24,20 @@ function setMapMode(mode) {
 
 async function start() {
   let cases;
+  let bonus;
   try {
-    cases = await loadIndex();
+    ({ cases, bonus } = await loadIndex());
   } catch (err) {
     view.innerHTML = `<section class="message"><h1>The cases couldn't load</h1><p>Check your connection, then reload the page.</p></section>`;
     return;
   }
-  const context = { cases, getMapMode: () => mapMode, setMapMode };
+  const context = { cases, bonus, getMapMode: () => mapMode, setMapMode };
   const hud = createHud(document.querySelector(".hud"), context);
   if (window.AudioManager) window.AudioManager.mountControl(document.getElementById("sound-control"));
 
   async function route(event) {
     const [name, id] = location.hash.slice(1).split("/");
-    const mount = { map: mountMap, case: mountCase }[name] || mountHome;
+    const mount = { map: mountMap, case: mountCase, bonus: mountBonus }[name] || mountHome;
     const mine = ++turn;
     document.querySelectorAll("dialog[open]").forEach((d) => d.close());
     if (event) sfx("transition");
@@ -50,7 +53,13 @@ async function start() {
       else done();
     };
     // Cross-fade where the browser supports it.
-    if (event && document.startViewTransition) await document.startViewTransition(swap).updateCallbackDone;
+    if (event && document.startViewTransition) {
+      const change = document.startViewTransition(swap);
+      // Turning the phone mid-fade cancels the fade. The new view still opens.
+      change.ready.catch(() => {});
+      change.finished.catch(() => {});
+      await change.updateCallbackDone;
+    }
     else await swap();
     hud.syncMap();
     window.scrollTo(0, 0);

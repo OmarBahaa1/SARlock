@@ -25,10 +25,11 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 
 ## 3. Game rules
 
-- The loop is Inspect, Mark, Deduce, Decide. XP, ranks and badges live in `web/app/game.js`. A case is worth 300 XP and each award counts once.
+- The loop is Inspect, Mark, Deduce, Decide. XP, ranks and badges live in `web/app/game.js`. A case is worth 300 XP, the bonus case 150, and each award counts once.
 - XP rewards reasoning: comparing, marking, deducing, deciding. Never reward clicking for its own sake.
-- "Mark the change" scores against `zone.png`, which `scripts/change_zones.py` measures from the data. Never hand-draw a zone.
-- Clue points and the change map stay closed until the visitor has marked the change, because they give it away.
+- "Mark the change" scores against `zone.png`, which `scripts/change_zones.py` measures from the data. Never hand-draw a zone. How forgiving the score is belongs in that script too, set per case.
+- "Not enough evidence" can be the right answer. In the bonus case, a theory is crossed out only when a measurement rules it out.
+- Clue points, the change map and the extra passes stay closed until the visitor has marked the change, because they give it away.
 - A miss teaches: give the distance and direction. Wrong answers cost XP but never block progress.
 - Don't name the event before the Explanation stage, in text, alt text, labels or the page title.
 
@@ -40,6 +41,7 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 - Things arrive with `--settle` and leave faster than they came. Use `--spring` only for things that land: a marker, a pin, a badge.
 - Motion must explain a change. Animate transform, opacity and clip-path, not layout.
 - Only the star drift and the globe's rotation may loop. The globe stops on hover, drag, focus and selection.
+- The opening sweep plays once per visit, lasts under 2.5 seconds, ends on any press, and never delays the text or buttons.
 - Respect `prefers-reduced-motion`. Everything must work without animation.
 
 ## 5. Sar and words
@@ -53,6 +55,8 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 
 - Every number comes from `web/data/` with its source. Never invent or round up a result.
 - Report changes from measured boxes, with an unchanged reference, not from the average of a whole scene.
+- Give an area with its dB threshold and the range other reasonable thresholds produce. Call it ground that changed, never flood extent or lava area.
+- A time series shows only real passes, all with the same stretch. Never blend or invent a date in between.
 - Separate what was measured from what it may mean, and state the limits.
 - Pass visible case text through `formatData()` in `web/app/format.js`. It escapes the text and sets measurements in tabular numerals with a real minus sign.
 

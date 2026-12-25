@@ -60,7 +60,8 @@
       "This is BETA data and not fully calibrated.",
       "It shows a change in brightness, not water depth or damage.",
       "Flood extent needs checking on the ground."
-    ]
+    ],
+    "area_limit": "It's ground that changed on radar, not the flood's exact extent."
   },
   "impact": {
     "scenario": "It's January 17. You support emergency coordination in Gaza Province, and this change map is what you have.",

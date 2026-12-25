@@ -13,10 +13,12 @@ const MARK_TRIES = 3;
 
 const list = (items) => `<ol class="points">${items.map((t) => `<li>${formatData(t)}</li>`).join("")}</ol>`;
 const more = (label, html) => `<details class="more"><summary>${label}</summary>${html}</details>`;
+/** Area in km², one decimal from 10 km² up. */
+const km2 = (n) => `${n >= 10 ? n.toFixed(1) : n.toFixed(2)} km²`;
 const paragraphs = (...texts) => texts.filter(Boolean).map((t) => `<p>${formatData(t)}</p>`).join("");
 const primary = (label, action) => `<button type="button" class="btn btn-primary" data-do="${action}" data-sound="none">${label}</button>`;
 
-export async function mountCase(host, { cases, id }) {
+export async function mountCase(host, { cases, bonus, id }) {
   const entry = cases.find((c) => c.id === id);
   let loaded;
   try {
@@ -51,6 +53,7 @@ export async function mountCase(host, { cases, id }) {
   const radar = createRadar(host.querySelector(".case-radar"), loaded, {
     onCompared: () => clue("dates", game.XP.dates, "Compared both dates"),
     onChannels: () => clue("channels", game.XP.channels, "Checked HH and HV"),
+    onPass: () => drawSeries(),
   });
 
   // A finished case starts again from the top; an open one resumes.
@@ -108,6 +111,9 @@ export async function mountCase(host, { cases, id }) {
 
   const COMPARE = { key: "compare", label: "Compare" };
   const CHANGE = { key: "change", label: "Change map" };
+  const series = discovery.time_series;
+  // The other passes open with the change map: both give the marked spot away.
+  const EVIDENCE = [COMPARE, CHANGE, ...(series ? [{ key: "passes", label: `${series.passes.length} passes` }] : [])];
 
   // ---------- 1 Encounter ----------
 
@@ -178,17 +184,20 @@ export async function mountCase(host, { cases, id }) {
     await radar.ping(result);
     if (!host.contains(body)) return; // left the case during the ping
     const hit = result.accuracy === 100;
+    const found = result.inside
+      ? "Your marker is inside the measured change zone."
+      : `Your marker was ${formatData(`${result.km.toFixed(1)} km`)} from the measured change zone.${hit ? " On a strip this narrow, that counts as a hit." : ""}`;
     const xp = Math.max(0, result.accuracy - (attempt - 1) * game.XP.retry);
     const rule = discovery.change_zone.direction === "darker" ? "fell" : "rose";
     const finish = () => {
       radar.showZone(true, hit ? null : result.nearest);
-      radar.setLayers([COMPARE, CHANGE], "compare");
+      radar.setLayers(EVIDENCE, "compare");
       game.award(id, "mark", xp, "Marked the change");
       syncTrack();
       render(`
         <p class="eyebrow">Your accuracy</p>
         <p class="score num" data-count="${result.accuracy}">${result.accuracy}%</p>
-        <p class="lead">${hit ? "Your marker is inside the measured change zone." : `Your marker was ${formatData(`${result.km.toFixed(1)} km`)} from the measured change zone.`}</p>
+        <p class="lead">${found}</p>
         <p>The amber area is where HH and HV both ${rule} by at least ${formatData("3 dB")}.</p>
         <div class="actions">${primary("Inspect the clues", "inspect")}</div>`, { inspect: () => { sfx("transition"); radar.clearMark(); inspect(); } });
       sar.say(hit ? "Direct hit. Now check what's inside the zone." : "There it is. Now check what's inside the zone.", hit ? "celebrating" : "explaining");
@@ -207,11 +216,11 @@ export async function mountCase(host, { cases, id }) {
   }
 
   function inspect() {
-    radar.setLayers([COMPARE, CHANGE], "compare");
+    radar.setLayers(EVIDENCE, "compare");
     radar.showZone(true);
     render(`
       <h1>Inspect the clues</h1>
-      <p class="lead">Open the three numbered points, and check the change map.</p>
+      <p class="lead">Open the three numbered points, and check the change map${series ? " and the earlier passes" : ""}.</p>
       <div class="clue" aria-live="polite" hidden></div>
       ${checks()}
       <div class="actions">${primary("Name the cause", "next")}</div>`, { next: advance });
@@ -229,7 +238,7 @@ export async function mountCase(host, { cases, id }) {
   // ---------- 3 Challenge ----------
 
   function deduce() {
-    radar.setLayers([COMPARE, CHANGE], "change");
+    radar.setLayers(EVIDENCE, "change");
     const solved = () => "deduce" in saved().xp;
     const worth = () => Math.max(0, game.XP.deduce[saved().wrong.length] - saved().hints * game.XP.hint);
     const hints = brief.challenge.hints;
@@ -285,7 +294,8 @@ export async function mountCase(host, { cases, id }) {
     const { reveal, how_nisar_detected_it: how } = explanation;
     const e = brief.explanation;
     const widest = Math.max(...e.readings.map((r) => Math.abs(r.change)));
-    radar.setLayers([COMPARE, CHANGE], "change");
+    const area = discovery.change_zone.area;
+    radar.setLayers(EVIDENCE, "change");
     radar.showPoints(points, () => true, (p) => pick(p.id));
     render(`
       <h1 class="reveal">${escapeHtml(reveal.event_label)}</h1>
@@ -299,20 +309,78 @@ export async function mountCase(host, { cases, id }) {
           <small>${formatData(`${r.before} dB`)} to ${formatData(`${r.after} dB`)}</small>
         </button>`).join("")}</div>
       <p class="note">${formatData(e.readings_note)}</p>
+      ${series ? `
+        <h2>${escapeHtml(e.series.title)}</h2>
+        <p>${formatData(e.series.text)}</p>
+        <ul class="series"></ul>
+        <div><button type="button" class="btn" data-do="play" data-sound="click">Play the ${series.passes.length} passes</button></div>` : ""}
+      <h2>Area of strong change</h2>
+      ${areaChart(area)}
+      <p class="note">HH and HV both ${discovery.change_zone.direction === "darker" ? "fell" : "rose"} by at least ${formatData(`${area.threshold_db} dB`)}. Other reasonable rules, from ${area.tested_db.map((d) => formatData(`${d} dB`)).join(" to ")}, give ${formatData(km2(area.low_km2))} to ${formatData(km2(area.high_km2))}. ${formatData(e.area_limit)}</p>
       <div class="actions">${primary("Make the call", "next")}</div>
       ${more("Why it looks this way", list(e.points) + paragraphs(explanation.what_radar_sees, reveal.summary))}
       ${more("How HH and HV responded", list(e.detected) + paragraphs(how.polarization_expected.text, how.polarization_observed.text, how.polarization_note))}
       ${more("What this can't prove", list(e.limits) + paragraphs(explanation.limitations, data.caveat))}
       ${more("Measurements and sources", `<dl>${reveal.metrics.map((m) => `<dt>${escapeHtml(m.label)}</dt><dd>${formatData(m.value)}</dd>`).join("")}</dl>
         <p>Change zone: ${formatData(discovery.change_zone.rule)}.</p>
+        <p>Area: ${formatData(area.method)} By the same ${formatData(`${area.threshold_db} dB`)} rule, ${formatData(km2(area.opposite_km2))} changed the other way.</p>
+        ${series ? `<p>Series: ${formatData(series.method)}</p>` : ""}
         <ul class="sources">${data.sources.map((s) => `<li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a> ${escapeHtml(s.name)}</li>`).join("")}</ul>
-        <p class="granule">${escapeHtml(discovery.slider_comparison.before.granule_id)}<br>${escapeHtml(discovery.slider_comparison.after.granule_id)}</p>`)}`,
-    { next: advance, reading: (button) => pick(button.dataset.id) });
+        <p class="granule">${(series ? series.passes : [discovery.slider_comparison.before, discovery.slider_comparison.after]).map((p) => escapeHtml(p.granule_id)).join("<br>")}</p>`)}`,
+    { next: advance,
+      reading: (button) => pick(button.dataset.id),
+      play: () => {
+        radar.playPasses();
+        host.querySelector(".radar-view").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      } });
+    drawSeries();
     function pick(pointId) {
       radar.selectPoint(pointId);
       body.querySelectorAll(".reading").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === pointId)));
     }
     sar.say(brief.voice.explanation, "explaining");
+  }
+
+  /** One small line per box, all on the same dB scale, with the value on the pass shown. */
+  function drawSeries() {
+    const box = body && body.querySelector(".series");
+    if (!box) return;
+    const now = radar.getPass();
+    const { rows, channel } = brief.explanation.series;
+    const start = new Date(series.passes[0].date);
+    const span = new Date(series.passes.at(-1).date) - start;
+    const xs = series.passes.map((p) => ((new Date(p.date) - start) / span) * 100);
+    const all = rows.flatMap((r) => series.box_db[r.point][channel]);
+    const [lo, hi] = [Math.min(...all), Math.max(...all)];
+    const y = (v) => 36 - ((v - lo) / (hi - lo)) * 32;
+    box.innerHTML = rows.map((r) => {
+      const values = series.box_db[r.point][channel];
+      return `<li class="is-${r.trend}">
+        <span>${escapeHtml(r.label)}</span>
+        <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="${series.passes.map((p, i) => `${p.date}: ${values[i]} dB`).join(", ")}">
+          <line class="now" x1="${xs[now]}" x2="${xs[now]}" y1="0" y2="40"/>
+          <polyline points="${values.map((v, i) => `${xs[i]},${y(v)}`).join(" ")}"/>
+          <path class="dot" d="M${xs[now]},${y(values[now])}h0"/>
+        </svg>
+        <strong>${formatData(`${values[now].toFixed(2)} dB`)}</strong></li>`;
+    }).join("");
+    box.onclick = (event) => {
+      const svg = event.target.closest("svg");
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      const at = ((event.clientX - rect.left) / rect.width) * 100;
+      radar.setLayer("passes");
+      radar.showPass(xs.reduce((best, x, i) => (Math.abs(x - at) < Math.abs(xs[best] - at) ? i : best), 0));
+    };
+  }
+
+  function areaChart({ km2: value, low_km2: low, high_km2: high }) {
+    const at = (n) => `${(n / (high * 1.12)) * 100}%`;
+    return `<div class="area">
+      <strong>${formatData(km2(value))}</strong>
+      <div class="area-range num" aria-hidden="true" style="--low:${at(low)};--mid:${at(value)};--high:${at(high)}">
+        <i></i><b></b><span style="left:var(--low)">${low.toFixed(low >= 10 ? 1 : 2)}</span><span style="left:var(--high)">${high.toFixed(high >= 10 ? 1 : 2)}</span></div>
+    </div>`;
   }
 
   // ---------- 5 Impact ----------
@@ -321,7 +389,7 @@ export async function mountCase(host, { cases, id }) {
     const choices = impact.take_action.choices;
     const tried = new Set();
     let last = null;
-    radar.setLayers([COMPARE, CHANGE], "change");
+    radar.setLayers(EVIDENCE, "change");
 
     function draw(first) {
       const done = saved().solved && (last === null || choices[last].best_choice);
@@ -360,6 +428,7 @@ export async function mountCase(host, { cases, id }) {
     function debrief() {
       const next = cases.find((c) => !game.record(c.id).solved);
       const { summary } = impact;
+      const bonusOpen = bonus.needs === id && !game.record(bonus.id).solved;
       return `
         <p class="score num">${game.caseXp(id)}<small> / ${game.CASE_MAX} XP</small></p>
         <p>${formatData(choices[last].feedback)}</p>
@@ -368,7 +437,8 @@ export async function mountCase(host, { cases, id }) {
         ${list(brief.impact.takeaways)}
         <div class="actions">
           ${next ? `<a class="btn btn-primary" href="#case/${next.id}" data-sound="none">Next case</a>` : ""}
-          <a class="btn${next ? "" : " btn-primary"}" href="#map" data-sound="none">Mission map</a>
+          ${bonusOpen ? `<a class="btn${next ? "" : " btn-primary"}" href="#bonus" data-sound="none">Bonus case</a>` : ""}
+          ${next && bonusOpen ? "" : `<a class="btn${next || bonusOpen ? "" : " btn-primary"}" href="#map" data-sound="none">Mission map</a>`}
         </div>
         ${more("Full case summary", paragraphs(summary.what_happened, summary.what_nisar_observed, summary.looking_forward))}`;
     }

@@ -1,49 +1,70 @@
 # SARlock
 
-An interactive, story-driven web experience that turns **NASA–ISRO NISAR** radar observations into guided stories about how Earth's surface changes.
+**Every disaster leaves a trace.** SARlock turns real NASA–ISRO NISAR radar observations into cases you solve yourself: look at the evidence, decide what happened, then see what the radar can and can't prove.
 
-Built for the **NASA Space Apps Challenge 2026 (NISAR challenge)**. The visitor meets **Sar**, a guide who represents the NISAR satellite, explores real radar evidence, makes a prediction, and then learns what happened.
+Built for the **NASA Space Apps Challenge 2026**, challenge *Dancing with the SARs*.
 
----
-# the live demo:
-https://sarlock.h7asons21.workers.dev/
-## Features
+## What you do
 
-- **Earth Explorer**: a 3D globe with case markers. Each marker is a real event location.
-- **Case stories** with five stages:
-  1. **Encounter**: the place, the date, and the question.
-  2. **Discovery**: a before/after radar comparison (HH and HV polarizations), a change map, and hotspots.
-  3. **Challenge**: a multiple-choice question with hints. The event is not named here.
-  4. **Explanation**: what was observed, how NISAR detected it, and the limitations and sources.
-  5. **Impact**: a decision to make, a summary, and the key takeaways.
-- **Case completion**: a completed case turns green on the globe and in the case list.
-- **Sound design**: subtle UI sounds with a mute and volume control on every page.
-- **Clear data provenance**: the story separates actual NISAR observations from general radar physics and from notes that apply to one event only.
+Your guide is **Sar**, a character who represents the NISAR satellite. Pick a case on the 3D globe and work through five stages:
 
-## Live pages
+1. **Encounter**: the place, the dates and the question.
+2. **Discovery**: compare radar images from two dates, switch between HH and HV polarization, and study the change map.
+3. **Challenge**: decide what caused the change, with hints if you need them.
+4. **Explanation**: what happened, how NISAR detected it, and the limitations and sources.
+5. **Impact**: use the evidence to make a decision.
 
-| Page | File | Purpose |
+Solved cases turn green on the globe and in the case list. Progress and sound settings are saved in your browser.
+
+| Case | Location | Radar dates |
 |---|---|---|
-| Landing | `web/index.html` | Sar's introduction, then "Start Mission" |
-| Earth Explorer | `web/map.html` | 3D globe and the case list |
-| Case story | `web/story.html?case=case-01` | The five-stage story for one case |
+| `case-01` | Limpopo River Valley, Mozambique | January 5 and 17, 2026 |
+| `case-02` | Eastern Kamchatka, Russia | August 22 and October 9, 2026 |
 
-The Slides prototype (`web/slides.html`) is not linked from the main flow.
+## Run it locally
 
-## Running locally
-
-The story loads its data with `fetch()`, so the site must be served over HTTP. Opening the HTML files directly with `file://` will not work.
+You need Python 3. There is nothing to install or build. From the repository root:
 
 ```bash
-# from the repository root
-python3 -m http.server 8000
+python -m http.server 8000 --directory web
 ```
 
-Then open <http://localhost:8000/web/index.html>.
+Then open <http://localhost:8000/>.
 
-The page loads two resources from CDNs, so it needs an internet connection the first time:
+Opening the HTML files directly won't work, because the pages load their data with `fetch()`. You also need an internet connection for the fonts, icons and globe viewer.
 
-- Font Awesome icons (`cdnjs.cloudflare.com`)
-- Google `model-viewer` for the 3D globe (`cdn.jsdelivr.net`)
+## Deployment
+
+The site is static and runs on Vercel. `vercel.json` serves the `web/` folder as the site root, so keep Vercel's Root Directory set to the repository root. No environment variables are needed.
 
 ## Project structure
+
+| Path | What it is |
+|---|---|
+| `web/index.html` | Landing page |
+| `web/map.html` | Earth Explorer: the globe and case list |
+| `web/story.html?case=case-01` | The five-stage story for one case |
+| `web/style.css` | Shared theme, landing page and Earth Explorer styles |
+| `web/story/`, `web/story.css` | Story stages and their styles |
+| `web/about/` | About and credits dialog |
+| `web/audio/`, `web/progress/` | Sound manager and saved progress |
+| `web/data/` | Case text, radar images and sources |
+| `scripts/` | Python scripts that made the radar images and case data |
+
+The scripts that download radar data need a free [NASA Earthdata Login](https://urs.earthdata.nasa.gov/), set as `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD`. The case scripts still use the old `data/` path and need updating to `web/data/` before you rerun them.
+
+## Data and credits
+
+- **Radar data:** NISAR L2 GCOV, NASA/ISRO, distributed by the ASF DAAC. Each story lists its granule IDs, sources and limitations.
+- **Globe model:** [Solar Impulse Flight Path](https://sketchfab.com/3d-models/solar-impulse-flight-path-298e1ac1fdb048e892d036d588d4322c) by [Solar Impulse](https://sketchfab.com/solarimpulse), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), compressed for the web.
+- **Globe viewer:** Google [model-viewer](https://modelviewer.dev/) (Apache 2.0).
+- **Fonts and icons:** Chakra Petch and IBM Plex (SIL Open Font License), Font Awesome Free.
+- **Sound effects:** original, made by `scripts/audio/generate_ui_sounds.py`.
+
+**Use of AI:** AI coding assistants, including Anthropic's Claude, helped write and review code, interface text and documentation. The radar images and measurements were not generated by AI: Python scripts computed them from NISAR data.
+
+SARlock is an independent project. It is not affiliated with, sponsored by or endorsed by NASA or ISRO.
+
+## Licence
+
+The code is released under the [MIT License](LICENSE). Radar data, the globe model, fonts, icons and other third-party material keep their own licences.

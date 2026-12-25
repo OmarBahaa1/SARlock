@@ -1,32 +1,31 @@
-/* Story Page styles. Builds on style.css (nav, background, buttons).
-   Visual language matches the Earth Explorer page: translucent black panels,
-   steel-blue borders, light-blue headings, rounded friendly type. */
-
-@import url("https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap");
+/* Story page styles. Builds on the tokens in style.css. */
 
 :root {
-  --st-panel: rgba(0, 0, 0, 0.4);
-  --st-panel-strong: rgba(0, 0, 0, 0.75);
-  --st-border: rgba(74, 137, 176, 0.5);
-  --st-border-strong: rgba(74, 137, 176, 0.8);
-  --st-text: #ffffff;
-  --st-body: #e6eef3;
-  --st-muted: #aab7c8;
-  --st-accent: #115352;
-  --st-accent-light: #95c9de;
-  --st-danger: #b61515;
-  --st-ok: #3a8f6b;
-  --st-font: "Comic Neue", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+  --st-panel: var(--panel);
+  --st-border: var(--line);
+  --st-text: var(--text);
+  --st-body: var(--body);
+  --st-muted: var(--muted);
+  --st-accent: var(--teal);
+  --st-accent-light: var(--ice);
+  --st-ok: var(--ok);
 }
 
+/* The page is a column: a scrolling stage, then the console in its own row. */
 .story-body {
-  min-height: 100vh;
-  color: var(--st-text);
-  font-family: var(--st-font);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.story-body button,
-.story-body input {
-  font-family: var(--st-font);
+.story-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.story-scroll:focus {
+  outline: none;
 }
 
 /* ---------- Layout ---------- */
@@ -34,9 +33,7 @@
 .story-root {
   width: min(1100px, 92%);
   margin: 0 auto;
-  padding: 10px 0 190px;
-  position: relative;
-  
+  padding: 0 0 24px;
 }
 
 .stage-view {
@@ -54,11 +51,6 @@
 
 .stage {
   padding: 20px 0 40px;
-  /* backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(3px);
-  background-color: rgba(0, 0, 0, 0.271);
-  border: 2px solid #0e8e8cb5;
-  border-radius: 20px; */
 }
 
 .stage-head {
@@ -74,15 +66,15 @@
   width: fit-content;
   margin-bottom: 8px;
   margin: 0 auto 20px;
-  background-color: #09535091;
-  border: 1px solid #23c9c6db;
+  background-color: var(--panel);
+  border: 1px solid var(--teal-bright);
   padding: 5px 15px;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .stage-instruction {
   color: var(--st-muted);
-  font-size: 20px;
+  font-size: 18px;
   max-width: 70ch;
   line-height: 1.5;
 }
@@ -99,11 +91,12 @@
 /* ---------- Buttons ---------- */
 
 .story-btn {
+  font-family: var(--font-display);
   display: inline-block;
   padding: 14px 40px;
   border: 2px solid var(--st-border);
-  border-radius: 15px;
-  font-size: 19px;
+  border-radius: var(--radius);
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-decoration: none;
@@ -142,21 +135,22 @@
   transform: none;
 }
 
-/* ---------- Stage dots ---------- */
+/* ---------- Console: Sar and the stage dots ---------- */
 
-.stage-nav {
-  position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
+.console {
+  flex: none;
   display: flex;
-  gap: 14px;
-  z-index: 20;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: var(--st-panel-strong);
-  border: 2px solid var(--st-border);
-  box-shadow: 0 0 18px rgba(74, 137, 176, 0.25);
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 10px clamp(16px, 4vw, 48px);
+  border-top: 1px solid var(--line-strong);
+  background: var(--panel-solid);
+}
+.stage-nav {
+  flex: none;
+  display: flex;
+  gap: 12px;
 }
 .stage-dot {
   width: 34px;
@@ -165,7 +159,6 @@
   border: 2px solid rgba(255, 255, 255, 0.3);
   background: transparent;
   color: var(--st-muted);
-  font-family: var(--st-font);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -200,17 +193,16 @@
   margin-bottom: 14px;
 }
 .encounter-question {
-  font-size: clamp(24px, 3.2vw, 36px);
+  font-size: clamp(20px, 2.2vw, 26px);
   font-weight: 700;
   line-height: 1.35;
-  max-width: 90%;
-  margin: 0 50px 22px;
+  max-width: 46ch;
+  margin: 0 auto 26px;
   color: #fff;
-  text-align: left;
 }
 .encounter-context {
   color: var(--st-body);
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.6;
   max-width: 68ch;
   margin: 0 auto 30px;
@@ -226,26 +218,24 @@
 .fact {
   min-width: 220px;
   padding: 14px 18px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   background: var(--st-panel);
   border: 1px solid var(--st-border);
   text-align: left;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(3px);
-  background-color: rgba(0, 0, 0, 0.271);
-  border: 2px solid #0e8e8cb5;
-  border-radius: 20px;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .fact-label {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
-  color: #62d1cf;
+  color: var(--ice);
 }
 .fact-value {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.4;
   color: white;
 }
@@ -256,7 +246,7 @@
   display: inline-flex;
   gap: 8px;
   padding: 6px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   background: var(--st-panel);
   border: 1px solid var(--st-border);
   margin-bottom: 18px;
@@ -264,11 +254,11 @@
 .channel-btn {
   min-width: 90px;
   padding: 10px 18px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: none;
   background: transparent;
   color: var(--st-muted);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -293,7 +283,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 18px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: #000;
   border: 2px solid var(--st-border);
@@ -372,7 +362,7 @@
 .compare-tag-after { right: 12px; }
 
 .captions p {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--st-muted);
   margin-top: 10px;
@@ -389,6 +379,7 @@
   color: var(--st-accent-light);
 }
 .granule {
+  font-family: var(--font-mono);
   word-break: break-all;
   font-size: 13px;
   margin-top: 6px;
@@ -410,8 +401,8 @@
   position: absolute;
   inset: 8px;
   border-radius: 50%;
-  background: #b61515;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 14px rgba(246, 157, 157, 0.9);
+  background: var(--amber);
+  box-shadow: 0 0 0 3px rgba(4, 8, 15, 0.75);
   animation: st-pulse 2.2s ease-in-out infinite;
 }
 .hotspot.is-selected .hotspot-dot {
@@ -426,11 +417,9 @@
 .hotspot-panel {
   margin-top: 14px;
   padding: 16px 18px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   background: var(--st-panel);
   border: 1px solid var(--st-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   animation: st-rise 0.4s ease both;
 }
 .hotspot-info {
@@ -439,13 +428,13 @@
   gap: 14px;
 }
 .hotspot-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   margin-bottom: 6px;
   color: var(--st-accent-light);
 }
 .hotspot-desc {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--st-body);
 }
@@ -456,22 +445,21 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
-  font-size: 22px;
+  font-size: 20px;
   cursor: pointer;
 }
 
 /* Change map */
 .change-title {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: white;
   margin-bottom: 10px;
-  background-color: #043c3b;
-  padding: 5px 10px;
+  padding: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius);
   width: fit-content;
 
 }
@@ -479,7 +467,7 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  border-radius: 18px;
+  border-radius: var(--radius);
   background: #000;
   border: 2px solid var(--st-border);
   display: block;
@@ -526,20 +514,17 @@
   align-items: center;
   gap: 14px;
   padding: 18px 20px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   border: 2px solid var(--st-border);
   background: var(--st-panel);
   color: var(--st-body);
-  font-family: var(--st-font);
-  font-size: 19px;
+  font-size: 17px;
   text-align: left;
   cursor: pointer;
   transition: transform 0.2s ease, border-color 0.2s ease;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(3px);
-  background-color: rgba(0, 0, 0, 0.271);
-  border: 2px solid #0e8e8cb5;
-  border-radius: 20px;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .option:hover:not(:disabled) {
   transform: translateY(-2px);
@@ -566,8 +551,8 @@
 .feedback {
   margin-top: 20px;
   padding: 16px 18px;
-  border-radius: 15px;
-  font-size: 18px;
+  border-radius: var(--radius);
+  font-size: 16px;
   line-height: 1.55;
   border: 1px solid var(--st-border);
   background: var(--st-panel);
@@ -584,15 +569,13 @@
   
 }
 .hint {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.55;
   margin-bottom: 10px;
   button{
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(3px);
-    background-color: rgba(0, 0, 0, 0.271);
-    border: 2px solid #0e8e8cb5;
-    border-radius: 20px;
+        background-color: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
   }
 }
 .challenge-actions {
@@ -619,8 +602,7 @@
   border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--st-muted);
-  font-family: var(--st-font);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -646,7 +628,7 @@
   text-shadow: 0 0 24px rgba(149, 201, 222, 0.35);
 }
 .reveal-summary {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.65;
   max-width: 72ch;
   color: var(--st-body);
@@ -662,19 +644,17 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(3px);
-  background-color: rgba(0, 0, 0, 0.271);
-  border: 2px solid #0e8e8cb5;
-  border-radius: 20px;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .metric-label {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--st-accent-light);
 }
 .metric-value {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.5;
   color: white;
 }
@@ -684,7 +664,7 @@
 .note-box h3,
 .caveat h3,
 .sources h3 {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   margin-bottom: 8px;
   color: var(--st-accent-light);
@@ -693,7 +673,7 @@
 .pol p,
 .note-box p,
 .caveat p {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.65;
   color: var(--st-body);
   max-width: 72ch;
@@ -708,14 +688,12 @@
 }
 .pol {
   padding: 18px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   background: var(--st-panel);
   border: 1px solid var(--st-border);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(3px);
-  background-color: rgba(0, 0, 0, 0.271);
-  border: 2px solid #0e8e8cb5;
-  border-radius: 20px;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .pol-observed { border-color: var(--st-accent-light); }
 .tag {
@@ -733,14 +711,14 @@
 }
 .note-box {
   padding: 18px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   background: rgba(17, 83, 82, 0.35);
   border-left: 4px solid var(--st-accent-light);
 }
 
 .caveat {
   padding: 18px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   margin-bottom: 18px;
   background: rgba(182, 21, 21, 0.14);
   border: 1px dashed rgba(230, 150, 150, 0.6);
@@ -753,7 +731,7 @@
 .sources ul { list-style: none; }
 .sources li {
   margin-bottom: 10px;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .sources a { color: var(--st-accent-light); }
@@ -768,7 +746,7 @@
 .impact { max-width: 900px; margin: 0 auto; }
 .scenario {
   padding: 22px 24px;
-  border-radius: 18px;
+  border-radius: var(--radius);
   background: var(--st-panel);
   border: 1px solid var(--st-border);
   margin-bottom: 22px;
@@ -780,7 +758,7 @@
   color: var(--st-accent-light);
 }
 .scenario-text {
-  font-size: 19px;
+  font-size: 17px;
   line-height: 1.6;
   color: var(--st-body);
 }
@@ -791,12 +769,11 @@
 }
 .choice {
   padding: 16px 20px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   border: 2px solid var(--st-border);
   background: var(--st-panel);
   color: var(--st-body);
-  font-family: var(--st-font);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.5;
   text-align: left;
   cursor: pointer;
@@ -824,8 +801,8 @@
 .choice-feedback {
   margin-top: 16px;
   padding: 16px 18px;
-  border-radius: 15px;
-  font-size: 18px;
+  border-radius: var(--radius);
+  font-size: 16px;
   line-height: 1.6;
   border: 1px solid var(--st-border);
   background: var(--st-panel);
@@ -836,7 +813,7 @@
 .summary {
   margin-top: 40px;
   padding: 26px;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background: var(--st-panel);
   border: 1px solid var(--st-border);
 }
@@ -856,13 +833,13 @@
   margin-bottom: 6px;
 }
 .summary-row p {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.65;
   color: var(--st-body);
 }
 .takeaways {
   padding-left: 20px;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.65;
   color: var(--st-body);
 }
@@ -871,22 +848,17 @@
 /* ---------- Sar (guide) ---------- */
 
 .sar {
-  position: fixed;
-  right: 18px;
-  bottom: 70px;
-  z-index: 30;
+  flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  pointer-events: none;
-}
-.sar-img-wrap,
-#sar-img {
-  pointer-events: none;
+  align-items: center;
+  gap: 16px;
 }
 #sar-img {
-  width: 110px;
-  height: auto;
+  flex: none;
+  width: 58px;
+  height: 80px;
+  object-fit: contain;
   transform-origin: 50% 100%;
   animation: st-float 3.4s ease-in-out infinite;
 }
@@ -918,47 +890,40 @@
   40% { transform: translateY(-12px); }
 }
 
-/* Speech box styled like the dialogue bar in the Earth Explorer */
 .sar-bubble {
-  max-width: 320px;
-  padding: 14px 18px;
-  border-radius: 18px;
-  background: rgba(0, 0, 0, 0.75);
-  border: 2px solid var(--st-border-strong);
-  color: #fff;
-  pointer-events: auto;
+  flex: 1;
+  min-width: 0;
+  max-width: 72ch;
+  color: var(--text);
   cursor: pointer;
-  box-shadow: 0 0 18px rgba(74, 137, 176, 0.3), 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 .sar-bubble p {
-  font-size: 18px;
-  line-height: 1.5;
-  min-height: 1.5em;
+  min-height: 3.1em;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
 }
 .sar-next {
   margin-top: 10px;
   padding: 8px 16px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--st-accent);
   color: #fff;
-  font-family: var(--st-font);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   pointer-events: auto;
 }
-.sar-next[hidden] { display: none; }
 
 /* ---------- States and errors ---------- */
 
 .story-state {
   text-align: center;
   padding: 120px 20px;
-  font-size: 22px;
+  font-size: 20px;
   color: var(--st-muted);
 }
-.story-state[hidden] { display: none; }
 .story-error p {
   color: var(--st-body);
   margin-bottom: 20px;
@@ -977,57 +942,59 @@
 }
 
 @media (max-width: 600px) {
-  .story-root {
-    padding-bottom: 240px;
-  }
-  .sar {
-    left: 10px;
-    right: 10px;
-    bottom: 64px;
+  .console {
     flex-direction: column-reverse;
-    align-items: flex-end;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 16px;
   }
-  .sar-bubble {
-    max-width: none;
-    width: 100%;
+  .stage-nav {
+    justify-content: center;
+  }
+  .stage-dot {
+    width: 30px;
+    height: 30px;
   }
   #sar-img {
-    width: 80px;
+    width: 46px;
+    height: 64px;
+  }
+  .sar {
+    gap: 12px;
+  }
+  /* Three lines are always reserved, so the stage doesn't jump while Sar types. */
+  .sar-bubble p {
+    min-height: 4.4em;
+    font-size: 15px;
+    line-height: 1.45;
   }
   .story-btn {
     width: 100%;
     text-align: center;
+  }
+  .tab {
+    padding: 10px 8px;
+    font-size: 15px;
   }
   .final-nav,
   .discovery-next,
   .explanation-next {
     flex-direction: column;
   }
-  .stage-nav {
-    bottom: 8px;
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Phones held sideways: too short for a fixed row, so the console follows the content. */
+@media (max-height: 480px) {
+  .story-body {
+    height: auto;
+    overflow: visible;
+  }
+  .story-scroll {
+    overflow: visible;
   }
 }
-
-.sar[hidden] { display: none; }
-
 
 /* ---------- Text panels (match the Earth Explorer dialogue bar) ---------- */
-
-:root {
-  --st-bar-bg: rgba(0, 0, 0, 0.8);
-  --st-bar-border: rgba(74, 137, 176, 0.7);
-  --st-bar-text: #d6e4ec;
-}
 
 /* Shared panel look for any block of text */
 .stage-instruction,
@@ -1043,13 +1010,10 @@
 .choice-feedback,
 .legend,
 .note {
-  background: var(--st-bar-bg);
-  border: 2px solid var(--st-bar-border);
-  border-radius: 18px;
-  box-shadow: 0 0 18px rgba(74, 137, 176, 0.2), 0 6px 18px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--st-bar-text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--body);
 }
 
 /* Paragraphs: left-aligned, inside a panel */
@@ -1070,9 +1034,9 @@
 .choice-feedback,
 .hint {
   text-align: left;
-  font-size: 19px;
+  font-size: 17px;
   line-height: 1.6;
-  color: var(--st-bar-text);
+  color: var(--body);
 }
 
 /* Panels that hold paragraphs get padding */
@@ -1114,15 +1078,7 @@
 
 /* Case list style for the sidebar-like items */
 .fact {
-  background: rgba(0, 0, 0, 0.27);
+  background: var(--panel);
   border: 1px solid rgba(74, 137, 176, 0.5);
-  border-radius: 15px;
-}
-
-/* Sar speech box, same look as the dialogue bar */
-.sar-bubble {
-  background: var(--st-bar-bg);
-  border: 2px solid var(--st-bar-border);
-  color: var(--st-bar-text);
-  text-align: left;
+  border-radius: var(--radius);
 }

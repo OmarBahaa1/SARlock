@@ -64,6 +64,10 @@ export function createController({ root, navEl, ctx, stages }) {
     view.appendChild(host);
     current = mod.mount(host, { ...ctx, experience, goTo, next, stageKey: key });
     renderNav();
+    // The stage scrolls inside #story-scroll. Focus it so the keyboard scrolls it too.
+    const scroller = document.getElementById("story-scroll");
+    scroller.scrollTo(0, 0);
+    scroller.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 

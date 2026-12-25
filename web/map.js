@@ -120,6 +120,25 @@ runWhenPageLoaded(() => {
 });
 
 
+// Globe loading state. The case list works on its own if the globe can't load.
+function globeFailed() {
+  const status = document.getElementById("globe-status");
+  if (status) status.textContent = "The globe couldn't load. Pick a case from the list.";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const earth = document.getElementById("earth");
+  if (!earth) return;
+  const ready = () => {
+    earth.parentElement.dataset.state = "ready";
+    document.getElementById("globe-status").hidden = true;
+  };
+  if (earth.loaded) ready();
+  else earth.addEventListener("load", ready, { once: true });
+  earth.addEventListener("error", globeFailed);
+});
+
+
 // Case list for the Earth Explorer.
 // Shows title and location only. event_type and short_description are left out
 // on purpose, because they would reveal the event before the story does.
@@ -158,6 +177,13 @@ document.addEventListener("DOMContentLoaded", loadCaseList);
 // Both are matched by data-case-id. Nothing else is touched.
 function applyCompletion() {
   if (!window.CaseProgress) return;
+  const items = [...document.querySelectorAll("#case-list li")];
+  const count = document.getElementById("case-count");
+  if (count && items.length) {
+    const solved = items.filter((li) => window.CaseProgress.isCompleted(li.dataset.caseId)).length;
+    count.textContent = `${solved}/${items.length} solved`;
+  }
+
   document.querySelectorAll("[data-case-id]").forEach((el) => {
     const done = window.CaseProgress.isCompleted(el.dataset.caseId);
     el.classList.toggle("is-completed", done);

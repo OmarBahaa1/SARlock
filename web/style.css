@@ -1,434 +1,525 @@
-* {
-    padding: 0;
-    margin: 0;
-    box-sizing: border-box;
+/* SARlock theme: shared tokens, top bar, comms bar, About dialog,
+   landing page and Earth Explorer. The Story page adds story.css on top.
+
+   Colour roles: ice = headings and links, teal = actions,
+   amber = an open target, green = a solved case.
+   No backdrop-filter or box-shadow animations next to the globe: they force
+   the browser to repaint on every frame while it spins. */
+
+:root {
+  --bg: #04080f;
+  --panel: rgba(6, 13, 23, 0.86);
+  --panel-solid: #08111d;
+  --line: rgba(122, 176, 208, 0.32);
+  --line-strong: rgba(122, 176, 208, 0.62);
+  --text: #f3f8fb;
+  --body: #d3e0e9;
+  --muted: #9db1c0;
+  --ice: #95c9de;
+  --teal: #146b69;
+  --teal-bright: #4fd3cd;
+  --amber: #ffb648;
+  --ok: #46a881;
+  --radius: 8px;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
 }
-*::selection{
-    background-color: #555555;
-    color: #F9F6E3;
+
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+/* Class rules such as .story-btn set display, which would otherwise beat the attribute. */
+[hidden] {
+  display: none !important;
+}
+*::selection {
+  background-color: var(--teal);
+  color: var(--text);
+}
+html {
+  background-color: var(--bg);
 }
 body {
-    background-image: url(assets/images/space4.jpg);
-    background-repeat: no-repeat;
-    background-attachment: local;
-    background-size: cover;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--body);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
 }
-.landing {
-    background-image: url(assets/images/landiiiiiing.jpg);
-    background-repeat: no-repeat;
-    background-size: cover;
+/* Fixed layer, so the sky always fills the screen however tall the page is. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(4, 8, 15, 0.45), rgba(4, 8, 15, 0.45)),
+    var(--bg) url(assets/images/space4.jpg) center / cover no-repeat;
 }
-nav{
-    padding: 30px 50px 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    position: relative;
+body.landing::before {
+  background: var(--bg) url(assets/images/landiiiiiing.jpg) center / cover no-repeat;
 }
-nav .logo{
-    border: 2px solid rgba(255, 255, 255, 0.296);
-    border-radius: 20px;
-    background-color: black;
-    box-shadow: 1.5px 1.5px 2px rgba(255, 255, 255, 0.277);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 7px;
-    img{
-        width: 50px;
-        height: 50px;
-        border: none;
-        border-radius: 50%;
-    }
+button,
+input {
+  font: inherit;
 }
-.git{
-    border: 2px solid rgba(255, 255, 255, 0.296);
-    border-radius: 20px;
-    background-color: black;
-    box-shadow: 1.5px 1.5px 2px rgba(255, 255, 255, 0.184);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 5px;
-    position: absolute;
-    right: 50px;
-    a{
-        text-decoration: none;
-        color: white;
-        width: 50px;
-        height: 50px;
-        font-size: 35px;
-        text-align: center;
-    }
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  text-wrap: balance;
 }
-#sound-control{
-    transform: translateX(-100px);
-}
-.landing .content{
-    width: 100%;
-    margin-top: 50px;
-    text-align: center;
-    h1{
-        color: white;
-        font-size: 60px;
-        margin-bottom: 15px;
-    }
-    p{
-        color: rgba(255, 255, 255, 0.863);
-        font-size: 30px;
-        
-    }
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
 }
 
-.landing .ast{
-    margin: 0 auto;
-    margin-top: 30px;
-    padding: 10px;
-    width: 70%;
-    backdrop-filter: blur(50px);
-    -webkit-backdrop-filter: blur(10px);
-    background-color: rgba(0, 0, 0, 0.4);
-    border: 2px solid rgba(128, 128, 128, 0.511);
-    border-radius: 20px;
-    color: white;
-    display: grid;
-    grid-template-columns: 20% 80%;
-    gap: 20px;
-}
-.landing .ast .char{
-    display: flex;
-    justify-content: center;
-}
-.landing .ast .text{
-    display: flex;
-    align-items: center;
-    position: relative;
-    font-size: 20px;
-    p{
-        line-height: 40px;
-    }
-}
+/* ---------- Top bar ---------- */
 
-#start-btn{
-    padding: 15px 50px;
-    background-color: #115352;
-    text-decoration: none;
-    color: white;
-    text-align: center;
-    border: none;
-    border-radius: 15px;
-    box-shadow: 0px 5px 3px rgba(0, 0, 0, 0.655);
-    position: absolute;
-    bottom: 50px;
-    right: 50px;
-}
-/* //////////////////////////////////////////////// */
-/* //////////////////   map page  ///////////////// */
-/* //////////////////////////////////////////////// */
-.container {
-    width: 90%;
-    margin: 0 auto;
-}
-#map-page{
-    background-image: url(assets/images/space4.jpg);
-    background-repeat: no-repeat;
-    background-attachment: local;
-    background-size: cover;
-}
-/* #map-page nav{
-    position: relative;
-    margin-bottom: 50px;
-}
-#map-page nav .logo, .git{
-    position: absolute;
-}
-#map-page nav .git{
-    right: 50px;
-} */
-#content-in-map-page{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    width: 90%;
-    height: 78vh;
-    gap: 5%;
-}
-#content-in-map-page .leftside{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-}
-
-#content-in-map-page .map_side {
-    width: 100%;
-    height: 100%;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    background-color: rgba(0, 0, 0, 0.4);
-    color: #ffffff;
-    border: 3px solid rgba(74, 137, 176, 0.774);
-    padding: 10px 20px;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-#content-in-map-page .map_side img{
-    width: 70px;
-    height: 100px;
-    animation-name: alien;
-    animation-timing-function: linear;
-    animation-duration: 1s;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-}
-#content-in-map-page .map_side .text{
-    color: white;
-    font-size: 23px;
-}
-@keyframes alien {
-    from{
-        transform: scale(1);
-    }
-    to{
-        transform: scale(1.1);
-    }
-}
-/* ********************************************************* */
-/* *********************   3D Earth   ********************** */
-/* ********************************************************* */
-#earth{
-    width: 550px;
-    height: 550px;
-}
-/* #content-in-map-page .leftside .hotspot{
-    animation-name: loc;
-    animation-timing-function: linear;
-    animation-duration: 1s;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-    background-color: #b61515;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: 0.3s ease;
-    width: 15px; 
-    height: 15px;
-    position: relative;
-}
-#content-in-map-page .leftside .hotspot:hover{
-    .label{
-        visibility: visible;
-    }
-}
-#content-in-map-page .leftside .hotspot .label{
-    background-color: #95c9de;
-    color: rgb(0, 0, 0);
-    border: none;
-    border-radius: 10px;
-    padding: 10px;
-    position: absolute;
-    top: -50px;
-    right: -50px;
-    visibility: hidden;
-} */
- #content-in-map-page .leftside .hotspot {
-  position: relative;
-  display: block;
-  width: 15px;
-  height: 15px;
-  background-color: #b61515;
-  border-radius: 50%;
-  animation: loc 1s linear infinite alternate;
-  transition: 0.3s ease;
-  cursor: pointer;
-}
-
-/* الـ link بيغطي النقطة كلها ويكبّر منطقة الكليك شوية */
-#content-in-map-page .leftside .hotspot a {
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  z-index: 1;
-  cursor: pointer;
-}
-
-#content-in-map-page .leftside .hotspot .label {
-  position: absolute;
-  top: -50px;
-  right: -50px;
-  background-color: #95c9de;
-  color: #000;
-  border-radius: 10px;
-  padding: 10px;
-  white-space: nowrap;
-  visibility: hidden;
-  pointer-events: none;
-  z-index: 2;
-}
-
-#content-in-map-page .leftside .hotspot:hover .label {
-  visibility: visible;
-}
-@keyframes loc {
-    from{
-        box-shadow: 0 0 20px #f69d9d;
-    }
-    to{
-        box-shadow: 0 0 0px #f69d9d;
-    }
-}
-
-/* ********************************************************* */
-/* ***********************   slides   ********************** */
-/* ********************************************************* */
-.story-section {
-  width: 100%;
-  padding: 50px 0;
-  overflow: hidden;
-}
-
-/* The visible area */
-.slider-viewport {
-  width: 100%;
-  overflow: hidden;
-}
-
-/* The horizontal row */
-.slides-track {
+.topbar {
   display: flex;
-  gap: 2vw;
-  transition: transform 1s cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px clamp(16px, 4vw, 48px);
 }
-
-/* Individual slides */
-.slide {
-  flex: 0 0 80%;
-  min-height: 450px;
-  backdrop-filter: blur(50px);
-  -webkit-backdrop-filter: blur(10px);
-  background-color: rgba(0, 0, 0, 0.4);
-  border: 2px solid rgba(128, 128, 128, 0.511);
-  border: 3px solid #7595c686;
-  border-radius: 20px;
+.topbar .logo {
   display: flex;
-  flex-direction: column;
+  border-radius: 50%;
+}
+.topbar .logo img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+.tool-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
-}
-
-.slide h2 {
-  font-size: 36px;
-}
-
-.slide p {
-  color: #aab7c8;
-  font-size: 18px;
-}
-
-/* Navigation */
-.slider-controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 25px;
-  margin-top: 30px;
-}
-
-button {
-  padding: 12px 25px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  background: #7595c6cc;
-  color: black;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--body);
+  font-size: 15px;
   font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tool-btn .fa-brands {
+  font-size: 20px;
+}
+.tool-btn:hover {
+  border-color: var(--ice);
+  color: var(--ice);
+}
+
+/* ---------- Comms bar: Sar speaking ---------- */
+
+.comms {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+/* Viewfinder corners, used only on Sar's channel and the case panel. */
+.comms::before,
+.comms::after,
+.case-panel::before,
+.case-panel::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--teal-bright);
+  pointer-events: none;
+}
+.comms::before,
+.case-panel::before {
+  top: -1px;
+  left: -1px;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: var(--radius);
+}
+.comms::after,
+.case-panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: var(--radius);
+}
+.comms .char {
+  flex: none;
+}
+.comms .char img {
+  display: block;
+  width: 72px;
+  height: 100px;
+  object-fit: contain;
+  animation: sar-float 3.4s ease-in-out infinite;
+}
+.comms .text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
   font-size: 19px;
 }
+@keyframes sar-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
 
-button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-#slideCounter {
-    color: white;
-}
-/* ---------- Earth Explorer case list ---------- */
-.case-list {
-  list-style: none;
-  margin-top: 16px;
+/* ---------- Landing ---------- */
+
+body.landing {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  position: absolute;
-  right: 20px;
 }
-.case-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(3px);
-  background-color: rgba(0, 0, 0, 0.271);
-  border: 1px solid rgba(74, 137, 176, 0.5);
+.landing .content {
+  /* Sits in the dark sky, above the bright horizon line. */
+  margin: clamp(8px, 5vh, 56px) auto auto;
+  padding: 16px 20px;
+  text-align: center;
 }
-.case-link {
-  color: #95c9de;
+.landing .content h1 {
+  color: var(--text);
+  font-size: clamp(38px, 6vw, 68px);
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.landing .content p {
+  color: var(--body);
+  font-size: clamp(18px, 2.2vw, 25px);
+  max-width: 60ch;
+  margin: 0 auto;
+  text-wrap: balance;
+  text-shadow: 0 0 12px #000, 0 1px 3px #000;
+}
+.landing .comms {
+  width: min(1000px, calc(100% - 32px));
+  min-height: 190px;
+  margin: 0 auto clamp(20px, 6vh, 64px);
+}
+.landing .comms .char img {
+  width: 110px;
+  height: 150px;
+}
+#start-btn {
+  margin-top: 14px;
+  padding: 12px 32px;
+  border: 1px solid var(--teal-bright);
+  border-radius: var(--radius);
+  background: var(--teal);
+  color: var(--text);
+  font-family: var(--font-display);
   font-size: 18px;
   font-weight: 600;
   text-decoration: none;
 }
-.case-link:hover { text-decoration: underline; }
-.case-place { color: #aab7c8; font-size: 14px; }
-
-/* ---------- Case completion (map) ---------- */
-/* Completed markers: green in place of red, a steady glow (no pulse), and a check badge. */
-#content-in-map-page .leftside .hotspot.is-completed {
-  background-color: #3a8f6b;
-  animation: none;
-  box-shadow: 0 0 12px rgba(58, 143, 107, 0.9), 0 0 0 3px rgba(0, 0, 0, 0.55);
+#start-btn:hover {
+  background: #1a8482;
 }
-#content-in-map-page .leftside .hotspot.is-completed::after {
-  content: "\2713";
+
+/* ---------- Earth Explorer ---------- */
+
+#map-page {
+  display: flex;
+  flex-direction: column;
+}
+.explorer {
+  flex: 1;
+  width: min(1240px, calc(100% - 32px));
+  margin: 0 auto;
+  padding-bottom: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: 1fr auto;
+  gap: 20px 32px;
+  align-items: center;
+}
+.globe-bay {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+/* A single tilted orbit line behind the globe. */
+.globe-bay::before {
+  content: "";
   position: absolute;
-  top: -9px;
-  right: -9px;
-  z-index: 3;
-  width: 16px;
-  height: 16px;
+  width: calc(var(--globe) * 1.16);
+  max-width: 100%;
+  height: calc(var(--globe) * 0.4);
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: #3a8f6b;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
-  box-shadow: 0 0 0 2px #000;
+  transform: rotate(-18deg);
   pointer-events: none;
 }
-/* Completed list items: green border and tint. Layout, spacing and hover are unchanged. */
-.case-list li.is-completed {
-  border-color: rgba(58, 143, 107, 0.85);
-  background-color: rgba(58, 143, 107, 0.18);
+#map-page {
+  --globe: clamp(260px, calc(100dvh - 290px), 580px);
 }
-.case-list li.is-completed .case-link {
-  color: #7fd1ad;
+#earth {
+  position: relative;
+  width: var(--globe);
+  height: var(--globe);
+  max-width: 100%;
+}
+.explorer .comms {
+  grid-column: 1 / -1;
+  min-height: 130px;
+}
+
+.case-panel {
+  position: relative;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.case-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.case-panel h1 {
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 600;
+}
+.case-count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+.case-list {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.case-list li {
+  position: relative;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+}
+.case-list li:hover {
+  border-color: var(--ice);
+}
+.case-link {
+  display: block;
+  color: var(--ice);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+/* The whole card is the target. */
+.case-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.case-place {
+  color: var(--muted);
+  font-size: 14px;
+}
+.case-list li.is-completed {
+  border-left-color: var(--ok);
 }
 .case-check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   width: 18px;
   height: 18px;
   margin-left: 8px;
   border-radius: 50%;
-  background: #3a8f6b;
-  color: #fff;
+  background: var(--ok);
+  color: #04130d;
   font-size: 11px;
   font-weight: 700;
   vertical-align: middle;
+}
+
+/* Until the model is ready the markers have no position, so show a message instead. */
+.globe-bay:not([data-state="ready"]) .hotspot {
+  visibility: hidden;
+}
+.globe-status {
+  position: absolute;
+  color: var(--body);
+  text-align: center;
+  max-width: 24ch;
+}
+
+/* Globe markers */
+.globe-bay .hotspot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 3px rgba(4, 8, 15, 0.7);
+}
+.globe-bay .hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  animation: target-ping 2.2s ease-out infinite;
+}
+@keyframes target-ping {
+  from { transform: scale(0.5); opacity: 1; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+.globe-bay .hotspot a {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  z-index: 1;
+}
+.globe-bay .hotspot .label {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-solid);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 15px;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.globe-bay .hotspot:hover .label,
+.globe-bay .hotspot:focus-within .label {
+  visibility: visible;
+}
+.globe-bay .hotspot.is-completed {
+  background: var(--ok);
+}
+.globe-bay .hotspot.is-completed::before {
+  border-color: var(--ok);
+  animation: none;
+}
+
+/* ---------- About dialog ---------- */
+
+.about {
+  width: min(680px, calc(100% - 32px));
+  max-height: min(80vh, 760px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-solid);
+  color: var(--body);
+  overflow-y: auto;
+}
+.about::backdrop {
+  background: rgba(2, 5, 10, 0.78);
+}
+.about-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-solid);
+}
+.about-head h2 {
+  color: var(--text);
+  font-size: 23px;
+}
+.about-body {
+  padding: 20px 24px 26px;
+}
+.about-body h3 {
+  margin: 22px 0 6px;
+  color: var(--ice);
+  font-size: 18px;
+}
+.about-body p + p {
+  margin-top: 8px;
+}
+.about-body a {
+  color: var(--ice);
+}
+.about-body .about-notice {
+  padding: 12px 16px;
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 860px) {
+  #map-page {
+    --globe: min(84vw, 44dvh);
+  }
+  .explorer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: start;
+    gap: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .topbar {
+    padding: 12px 16px;
+  }
+  .topbar .logo img {
+    width: 44px;
+    height: 44px;
+  }
+  .comms {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .comms .text {
+    font-size: 17px;
+  }
+  .comms .char img {
+    width: 52px;
+    height: 72px;
+  }
+  .landing .comms {
+    min-height: 220px;
+  }
+  .landing .comms .char img {
+    width: 72px;
+    height: 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

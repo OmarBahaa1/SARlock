@@ -3,13 +3,14 @@
 
 :root {
   /* Surfaces */
-  --bg: #090b0e;
-  --panel: #0f1317;
+  --bg: #06080c;
+  --panel: rgba(13, 17, 23, 0.92);
+  --panel-solid: #0d1117;
   --image-bg: #000;
   --scrim: rgba(5, 6, 8, 0.8);
   /* Dividers */
-  --line: #2b3238;
-  --line-strong: #56616b;
+  --line: rgba(226, 235, 245, 0.14);
+  --line-strong: rgba(226, 235, 245, 0.36);
   /* Text */
   --text: #f4f5f6;
   --body: #cdd2d7;
@@ -17,14 +18,20 @@
   /* The one accent: active telemetry, SAR highlights, the main action */
   --amber: #ffb648;
   --on-accent: #171003;
+  /* Soft light on the globe and the active target. Backgrounds only. */
+  --light-earth: rgba(150, 178, 210, 0.16);
+  --light-target: rgba(255, 182, 72, 0.38);
+  /* Change map key. Data only, never interface colours. */
+  --data-before: #e23b36;
+  --data-after: #63d3d3;
   /* Status only, always with text or an icon */
   --ok: #62b88f;
   --bad: #ea8467;
   --radius: 4px;
   --ease: 160ms ease-out;
-  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", Consolas, monospace;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
 }
 
 * {
@@ -51,21 +58,41 @@ body {
   font-size: 16px;
   line-height: 1.55;
 }
-/* Page photo on a fixed layer, so it always fills the screen. Text sits on panels, not on it. */
-body.landing::before,
-#map-page::before {
-  content: "";
+/* Backdrop: a star field that drifts slowly (sky.js), and on the landing page the
+   photo underneath it. All of it sits behind the page and moves by transform only. */
+.sky {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--bg) center / cover no-repeat;
+  overflow: hidden;
+}
+.sky div {
+  position: absolute;
+  inset: 0 -1024px 0 0;
+}
+.sky div:last-child {
+  animation: sky-drift 220s linear infinite;
+}
+@keyframes sky-drift {
+  to {
+    transform: translate3d(-1024px, 0, 0);
+  }
+}
+body.landing .sky {
+  mask-image: linear-gradient(#000 25%, transparent 50%);
 }
 body.landing::before {
-  background-image: url(assets/images/landiiiiiing.jpg);
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--bg) url(assets/images/landiiiiiing.jpg) center / cover no-repeat;
+  animation: earth-drift 50s ease-in-out infinite alternate;
 }
-#map-page::before {
-  background-image: url(assets/images/space4.jpg);
-  opacity: 0.35;
+@keyframes earth-drift {
+  to {
+    transform: scale(1.07) translate3d(-1%, -1%, 0);
+  }
 }
 button,
 input {
@@ -76,8 +103,9 @@ h2,
 h3 {
   color: var(--text);
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 a {
   color: var(--text);
@@ -96,6 +124,7 @@ a:hover {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   word-spacing: -0.25em;
+  font-size: 0.94em; /* JetBrains Mono runs larger than Inter */
 }
 
 /* ---------- Top bar ---------- */
@@ -126,6 +155,7 @@ a:hover {
   border-radius: var(--radius);
   background: var(--panel);
   color: var(--body);
+  font-family: var(--font-body);
   font-size: 15px;
   text-decoration: none;
   cursor: pointer;
@@ -134,30 +164,69 @@ a:hover {
 .tool-btn .fa-brands {
   font-size: 20px;
 }
-.tool-btn:hover {
+.tool-btn i + span {
+  margin-left: 8px;
+}
+.tool-btn.is-off {
+  color: var(--muted);
+}
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tool-btn:hover:not(:disabled) {
   border-color: var(--line-strong);
   color: var(--text);
 }
 
 /* ---------- Buttons ---------- */
 
-.btn-primary {
+.btn-primary,
+.btn-secondary {
   display: inline-block;
-  padding: 12px 28px;
+  padding: 15px 30px;
   border: 1px solid var(--amber);
   border-radius: var(--radius);
   background: var(--amber);
   color: var(--on-accent);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--ease), border-color var(--ease);
+}
+.btn-secondary {
+  border-color: var(--line-strong);
+  background: var(--panel);
+  color: var(--text);
 }
 .btn-primary:hover {
-  background: var(--text);
   border-color: var(--text);
+  background: var(--text);
   color: var(--on-accent);
+}
+.btn-secondary:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+/* ---------- Voice: captions and controls ---------- */
+
+.voice-controls {
+  display: flex;
+  gap: 8px;
+}
+.caption span {
+  transition: color 120ms linear;
+}
+/* While Sar speaks, words not yet said are dimmed. */
+.caption.is-playing span:not(.is-said) {
+  color: var(--muted);
+}
+.caption.is-playing .is-said {
+  color: var(--text);
 }
 
 /* ---------- Sar's bar ---------- */
@@ -180,26 +249,70 @@ body.landing {
   display: flex;
   flex-direction: column;
 }
-.briefing {
-  width: min(540px, calc(100% - 32px));
-  margin: auto auto auto clamp(16px, 4vw, 48px);
-  padding: clamp(24px, 4vw, 40px);
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: clamp(24px, 7vh, 88px) clamp(16px, 4vw, 48px) clamp(20px, 4vh, 40px);
+}
+.hero-copy > *,
+.hero-sar {
+  animation: rise 520ms ease-out backwards;
+}
+.hero-lead {
+  animation-delay: 90ms;
+}
+.hero-actions {
+  animation-delay: 180ms;
+}
+.hero-sar {
+  animation-delay: 300ms;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.hero h1 {
+  max-width: 9em;
+  font-size: clamp(46px, 8.2vw, 124px);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+.hero-lead {
+  max-width: 34em;
+  margin: 26px 0 32px;
+  color: var(--text);
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero-sar {
+  align-self: flex-end;
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+.hero-sar > img {
+  flex: none;
+  width: 144px;
+  height: auto;
+}
+.hero-says {
+  width: 340px;
+  padding: 18px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
 }
-.briefing h1 {
-  font-size: clamp(32px, 4.4vw, 48px);
-  line-height: 1.12;
-}
-.briefing > p {
-  margin: 16px 0 28px;
-  font-size: 18px;
-}
-.briefing .comms {
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+#hello {
+  margin-bottom: 14px;
 }
 
 /* ---------- Earth Explorer ---------- */
@@ -224,10 +337,21 @@ body.landing {
   display: grid;
   place-items: center;
 }
+/* Light behind the globe, like sunlight scattered at the edge of the atmosphere. */
+.globe-bay::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--globe) * 1.25);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--light-earth) 60%, transparent);
+  pointer-events: none;
+}
 #earth {
   width: var(--globe);
   height: var(--globe);
   max-width: 100%;
+  /* Markers on the far side of the turning globe are hidden. */
+  --min-hotspot-opacity: 0;
 }
 .globe-status {
   position: absolute;
@@ -241,6 +365,10 @@ body.landing {
   visibility: hidden;
 }
 
+.globe-bay[data-state="ready"] .hotspot:not([data-visible]) {
+  visibility: hidden;
+}
+
 /* Globe markers: a dot in a ring, so they read on any terrain. */
 .globe-bay .hotspot {
   position: relative;
@@ -249,6 +377,19 @@ body.landing {
   border: 2px solid var(--amber);
   border-radius: 50%;
   background: radial-gradient(circle, var(--amber) 0 4px, var(--scrim) 5px);
+}
+.globe-bay .hotspot::after {
+  content: "";
+  position: absolute;
+  inset: -26px;
+  background: radial-gradient(closest-side, var(--light-target), transparent);
+  opacity: 0;
+  transition: opacity var(--ease);
+  pointer-events: none;
+}
+.globe-bay .hotspot:hover::after,
+.globe-bay .hotspot.is-active::after {
+  opacity: 1;
 }
 .globe-bay .hotspot a {
   position: absolute;
@@ -270,13 +411,14 @@ body.landing {
   visibility: hidden;
   pointer-events: none;
 }
+.globe-bay .hotspot.is-active .label,
 .globe-bay .hotspot:hover .label,
 .globe-bay .hotspot:focus-within .label {
   visibility: visible;
 }
 .globe-bay .hotspot.is-completed {
   border-color: var(--ok);
-  background: var(--panel);
+  background: var(--panel-solid);
 }
 .globe-bay .hotspot.is-completed::before {
   content: "\2713";
@@ -303,7 +445,7 @@ body.landing {
   padding-bottom: 14px;
 }
 .case-panel h1 {
-  font-size: 22px;
+  font-size: 28px;
 }
 .case-count {
   color: var(--muted);
@@ -340,7 +482,14 @@ body.landing {
   margin-left: 8px;
   color: var(--ok);
 }
+#map-says {
+  margin-bottom: 12px;
+}
+.case-link:hover {
+  color: var(--amber);
+}
 .case-panel .comms {
+  align-items: flex-start;
   padding-top: 18px;
   border-top: 1px solid var(--line);
 }
@@ -353,7 +502,7 @@ body.landing {
   margin: auto;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--panel-solid);
   color: var(--body);
   overflow-y: auto;
 }
@@ -368,7 +517,7 @@ body.landing {
   align-items: center;
   padding: 14px 24px;
   border-bottom: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--panel-solid);
 }
 .about-head h2 {
   font-size: 22px;
@@ -397,10 +546,6 @@ body.landing {
     align-content: start;
     gap: 16px;
   }
-  .briefing {
-    margin: auto 16px 16px;
-    width: auto;
-  }
 }
 @media (max-width: 600px) {
   .topbar {
@@ -412,6 +557,37 @@ body.landing {
   }
   .case-panel {
     padding: 18px;
+  }
+  .hero {
+    gap: 28px;
+  }
+  .hero-actions > * {
+    flex: 1 1 100%;
+  }
+  .hero-sar {
+    align-self: stretch;
+    gap: 14px;
+  }
+  .hero-sar > img {
+    width: 88px;
+  }
+  .hero-says {
+    flex: 1;
+    width: auto;
+    padding: 14px 16px;
+  }
+}
+
+/* Phones held sideways: keep both landing buttons on the first screen. */
+@media (max-height: 480px) {
+  .hero {
+    padding-top: 4px;
+  }
+  .hero h1 {
+    font-size: 42px;
+  }
+  .hero-lead {
+    margin: 12px 0 18px;
   }
 }
 

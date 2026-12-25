@@ -12,6 +12,10 @@
   flex-direction: column;
   overflow: hidden;
 }
+/* Fainter here, so a star next to a word doesn't look like punctuation. */
+.story-body .sky {
+  opacity: 0.4;
+}
 .story-scroll {
   flex: 1;
   min-height: 0;
@@ -21,7 +25,7 @@
   outline: none;
 }
 .story-root {
-  width: min(1100px, calc(100% - 32px));
+  width: min(1240px, calc(100% - 32px));
   margin: 0 auto;
   padding: 16px 0 48px;
 }
@@ -31,6 +35,23 @@
 .stage-view.is-leaving,
 .stage-view.is-entering {
   opacity: 0;
+}
+
+/* A stage's sections arrive one after another, once. */
+.stage > * > * {
+  animation: arrive 260ms ease-out backwards;
+}
+.stage > * > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.stage > * > :nth-child(n + 3) {
+  animation-delay: 120ms;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* ---------- Shared type ---------- */
@@ -49,7 +70,56 @@
   font-size: 15px;
 }
 .stage-head {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+}
+.stage-head h2 {
+  font-size: clamp(30px, 4vw, 52px);
+  letter-spacing: -0.03em;
+}
+.stage-instruction {
+  margin-top: 10px;
+  font-size: 18px;
+}
+/* Short numbered points: the main text of a stage. */
+.points {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px 36px;
+  margin-top: 28px;
+  counter-reset: point;
+}
+.points li {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.45;
+  counter-increment: point;
+}
+.points li::before {
+  content: counter(point);
+  display: block;
+  margin-bottom: 6px;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+/* Full text, one click away. */
+.more {
+  margin-top: 28px;
+  font-size: 16px;
+}
+.more summary {
+  width: fit-content;
+  color: var(--muted);
+  cursor: pointer;
+}
+.more summary:hover {
+  color: var(--text);
+}
+.more > p {
+  margin-top: 12px;
 }
 /* A block of content, separated from the one above by a hairline. */
 .block,
@@ -112,24 +182,59 @@
 
 /* ---------- Encounter ---------- */
 
-.encounter-place {
-  font-size: clamp(30px, 4.4vw, 46px);
+.encounter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+.encounter .eyebrow {
+  font-size: 18px;
 }
 .encounter-question {
-  max-width: 48ch;
-  margin: 20px 0;
-  font-size: clamp(19px, 2vw, 23px);
-  line-height: 1.4;
+  margin-bottom: 32px;
+  font-size: clamp(38px, 5.4vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
-.encounter-context {
-  font-size: 17px;
+.passes {
+  width: min(100%, 62dvh);
+  justify-self: end;
+}
+.passes-img {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--line-strong);
+  background: var(--image-bg);
+}
+.passes-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The later pass wipes over the earlier one, once. */
+.passes-after {
+  animation: wipe 1.6s 900ms ease-in-out backwards;
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.passes figcaption {
+  margin-top: 10px;
+  font-size: 15px;
 }
 .fact-list {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0 32px;
-  margin: 28px 0 32px;
+  margin-top: 16px;
 }
 .fact {
   padding: 14px 0;
@@ -268,24 +373,31 @@
 .compare-tag-after {
   right: 0;
 }
-.captions p,
-.legend,
-.note {
+.legend {
   margin-top: 12px;
   font-size: 15px;
 }
-.captions strong {
+.more strong {
   color: var(--text);
 }
-.note {
-  color: var(--muted);
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
 }
-.data-details {
-  margin-top: 16px;
-  font-size: 15px;
+.key [class]::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  background: var(--muted);
 }
-.data-details summary {
-  cursor: pointer;
+.key .key-before::before {
+  background: var(--data-before);
+}
+.key .key-after::before {
+  background: var(--data-after);
 }
 .stage .granule {
   max-width: none;
@@ -295,14 +407,6 @@
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.change-title {
-  margin-bottom: 12px;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 600;
-}
-
 /* Points on the radar image: an open ring, so the pixels underneath stay visible. */
 .compare .hotspot {
   position: absolute;
@@ -345,9 +449,13 @@
 /* ---------- Challenge ---------- */
 
 .challenge-question {
-  max-width: 48ch;
-  font-size: clamp(20px, 2.4vw, 26px);
-  line-height: 1.4;
+  max-width: 20em;
+}
+.challenge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
 }
 .options,
 .choices {
@@ -467,11 +575,30 @@
   font-size: 15px;
 }
 .reveal-event {
-  margin: 2px 0 14px;
-  font-size: clamp(34px, 5vw, 52px);
+  margin: 2px 0 12px;
+  color: var(--amber);
+  font-size: clamp(48px, 8vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 .reveal-summary {
-  font-size: 17px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.3;
+}
+.readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 36px;
+  margin: 14px 0 18px;
+}
+.reading strong {
+  display: block;
+  color: var(--text);
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 500;
+  line-height: 1.2;
 }
 .metrics {
   display: grid;
@@ -513,19 +640,16 @@
 }
 .scenario h2,
 .summary h2 {
-  margin-bottom: 8px;
-  font-size: 24px;
+  margin-bottom: 10px;
+  font-size: clamp(30px, 4vw, 52px);
+  letter-spacing: -0.03em;
+}
+.scenario-text {
+  font-size: 18px;
 }
 .summary {
   margin-top: 40px;
 }
-.takeaways {
-  padding-left: 20px;
-}
-.takeaways li {
-  margin-bottom: 6px;
-}
-
 /* ---------- Console: Sar and the stage dots ---------- */
 
 .console {
@@ -536,7 +660,7 @@
   gap: 24px;
   padding: 10px clamp(16px, 4vw, 48px);
   border-top: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--panel-solid);
 }
 .sar {
   flex: 1;
@@ -556,6 +680,7 @@
   min-width: 0;
   max-width: 72ch;
   color: var(--text);
+  font-size: 18px;
 }
 .sar-next {
   margin-top: 8px;
@@ -572,14 +697,14 @@
   gap: 8px;
 }
 .stage-dot {
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  min-height: 40px;
+  padding: 0 4px;
+  border: none;
+  border-top: 2px solid var(--line);
   background: none;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  white-space: nowrap;
   cursor: pointer;
 }
 .stage-dot.is-reached {
@@ -605,7 +730,18 @@
 
 /* ---------- Small screens ---------- */
 
+/* Not enough room for every stage name: keep the current one. */
+@media (max-width: 1240px) {
+  .stage-dot {
+    min-width: 34px;
+  }
+  .stage-dot:not([aria-current]) .stage-name {
+    display: none;
+  }
+}
 @media (max-width: 860px) {
+  .encounter,
+  .challenge-grid,
   .discovery-grid,
   .pol-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -618,15 +754,32 @@
   .story-btn {
     width: 100%;
   }
+  .passes {
+    width: 100%;
+  }
   .console {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 6px;
-    padding: 8px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 0 16px 8px;
+  }
+  .stage-nav {
+    grid-row: 1;
+    grid-column: 1 / -1;
   }
   .stage-dot {
     flex: 1;
-    height: 30px;
+    min-height: 34px;
+  }
+  .stage-dot[aria-current] {
+    flex: 2.4;
+  }
+  .console .voice-controls {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .console .tool-btn span {
+    display: none;
   }
   .sar {
     gap: 12px;
@@ -635,11 +788,10 @@
     width: 42px;
     height: 58px;
   }
-  /* Room for three lines, so the stage doesn't move when Sar's text changes. */
+  /* Room for four lines, so the stage doesn't move when Sar's text changes. */
   .sar-bubble p {
-    min-height: 4.35em;
-    display: flex;
-    align-items: center;
+    min-height: 5.8em;
+    align-content: center;
     font-size: 15px;
     line-height: 1.45;
   }

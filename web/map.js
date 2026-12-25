@@ -16,7 +16,43 @@ document.addEventListener("DOMContentLoaded", () => {
   // Same globe, two texture sizes: 2048 px (194 KB) for small screens, 4096 px (446 KB) otherwise.
   const small = window.matchMedia("(max-width: 860px)").matches;
   earth.setAttribute("src", `models/earth-${small ? 2048 : 4096}.glb`);
+  startRotation(earth);
 });
+
+// Slow rotation. It stops while the visitor hovers, drags or tabs into the globe
+// or the case list, and never starts if they prefer reduced motion.
+function startRotation(earth) {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const areas = [earth, document.getElementById("case-list")];
+  const update = () => {
+    const busy = areas.some((el) => el.matches(":hover, :focus-within, :focus-visible"));
+    earth.toggleAttribute("auto-rotate", !busy && !still.matches);
+  };
+  areas.forEach((el) => {
+    ["pointerenter", "pointerleave", "pointerup", "focusin", "focusout"].forEach((type) => {
+      el.addEventListener(type, () => setTimeout(update));
+    });
+  });
+  still.addEventListener("change", update);
+  update();
+}
+
+// Turn the globe to a case, by the shortest way round.
+function faceCase(id, active) {
+  const earth = document.getElementById("earth");
+  const marker = earth.querySelector(`.hotspot[data-case-id="${id}"]`);
+  if (!marker) return;
+  marker.classList.toggle("is-active", active);
+  if (!active || !earth.loaded) return;
+  const [x, y, z] = marker.dataset.position.split(" ").map(parseFloat);
+  const now = earth.getCameraOrbit().theta;
+  const target = Math.atan2(x, z) + earth.turntableRotation;
+  const turn = Math.atan2(Math.sin(target - now), Math.cos(target - now));
+  // Stay near the equator side of the marker so the globe keeps a natural tilt.
+  const phi = Math.min(1.75, Math.max(0.85, Math.acos(y / Math.hypot(x, y, z))));
+  earth.cameraOrbit = `${now + turn}rad ${phi}rad auto`;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) earth.jumpCameraToGoal();
+}
 
 
 // Case list for the Earth Explorer.
@@ -43,6 +79,9 @@ async function loadCaseList() {
       place.className = "case-place";
       place.textContent = c.location_label || "";
       li.append(a, place);
+      [["pointerenter", true], ["pointerleave", false], ["focusin", true], ["focusout", false]].forEach(([type, on]) => {
+        li.addEventListener(type, () => faceCase(c.id, on));
+      });
       list.appendChild(li);
     });
     applyCompletion();

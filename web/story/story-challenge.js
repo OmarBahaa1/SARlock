@@ -5,14 +5,20 @@
 // Hints come from hints[] and are shown one at a time, on request.
 
 import { CHALLENGE_FEEDBACK, SAR_LINES, UI } from "./story-text.js";
-import { formatData } from "./story-format.js";
+import { caseAsset, getChannels, getStage } from "./story-data.js";
+import { escapeHtml, formatData } from "./story-format.js";
 import { sfx } from "./story-audio.js";
 
 export const challengeStage = {
   mount(host, ctx) {
     const e = ctx.experience;
     const options = Array.isArray(e.options) ? e.options : [];
-    const hints = Array.isArray(e.hints) ? e.hints.filter(Boolean) : [];
+    const brief = ctx.data.brief.challenge || {};
+    const hints = (brief.hints || e.hints || []).filter(Boolean);
+    const { initial: channel } = getChannels(ctx.data);
+    const changeMap = (getStage(ctx.data, "discovery") || {}).change_map || {};
+    const mapFile = changeMap.images && changeMap.images[channel];
+    const key = (ctx.data.brief.discovery || {}).legend;
     const correctIndex = Number.isInteger(e.correct_index) ? e.correct_index : -1;
 
     let selected = null;
@@ -23,9 +29,11 @@ export const challengeStage = {
       <div class="challenge">
         <header class="stage-head">
           <p class="eyebrow">Challenge</p>
-          <h2 class="challenge-question">${formatData(e.question || "")}</h2>
+          <h2 class="challenge-question">${formatData(brief.question || e.question || "")}</h2>
         </header>
 
+        <div class="challenge-grid">
+        <div>
         <div class="options" role="group" aria-label="Answer options">
           ${options.map((opt, i) => `
             <button type="button" class="option" data-index="${i}">
@@ -44,6 +52,16 @@ export const challengeStage = {
         <div class="challenge-actions">
           <button type="button" class="story-btn story-btn-ghost" data-action="retry" hidden>${UI.tryAgain}</button>
           <button type="button" class="story-btn story-btn-primary" data-action="continue" data-sound="none" hidden>${UI.seeExplanation}</button>
+        </div>
+        </div>
+        ${mapFile ? `
+          <figure class="change-figure">
+            <img class="change-img" src="${escapeHtml(caseAsset(ctx.data.__folder, mapFile))}" alt="${escapeHtml(changeMap.alt || "Radar change map")}">
+            <figcaption class="legend key">
+                <span>${escapeHtml(channel)} change map</span>
+                ${key ? `<span class="key-before">${formatData(key.before)}</span><span class="key-after">${formatData(key.after)}</span>` : ""}
+            </figcaption>
+          </figure>` : ""}
         </div>
       </div>`;
 
@@ -120,7 +138,7 @@ export const challengeStage = {
     retryBtn.addEventListener("click", resetAfterWrong);
     continueBtn.addEventListener("click", () => ctx.next());
 
-    ctx.sar.say(SAR_LINES.challengeIntro(), { state: "thinking" });
+    ctx.sar.say((ctx.data.brief.voice || {}).challenge || SAR_LINES.challengeIntro(), { state: "thinking" });
 
     return {
       destroy() {

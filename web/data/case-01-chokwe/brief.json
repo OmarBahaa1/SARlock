@@ -1,0 +1,61 @@
+{
+  "place": "Chókwè, Mozambique",
+  "encounter": {
+    "question": "What turned this river valley dark in 12 days?"
+  },
+  "discovery": {
+    "instruction": "Drag to compare the two dates, then open the marked points.",
+    "legend": { "before": "Brighter on January 5", "after": "Brighter on January 17", "same": "Little change" }
+  },
+  "challenge": {
+    "question": "What made the ground along this river go dark?",
+    "hints": [
+      "The dark area follows the river and fills flat, low fields.",
+      "Very smooth surfaces reflect radar away, so they look dark."
+    ]
+  },
+  "explanation": {
+    "headline": "Floodwater turned the valley into a radar mirror.",
+    "points": [
+      "Calm water reflects radar away from the satellite, so it looks dark.",
+      "HH and HV both dropped along the river and in the southeastern fields.",
+      "Water already there in the southwest was dark on both dates, so it shows no change."
+    ],
+    "readings_label": "Average brightness of the whole 30 km scene",
+    "readings": [
+      { "label": "HH", "before": "-11.98", "after": "-10.90", "change": "+1.08" },
+      { "label": "HV", "before": "-18.83", "after": "-18.40", "change": "+0.43" }
+    ],
+    "readings_note": "The scene got slightly brighter overall, even though the flooded corridor got darker. Wetter soil around it or calibration differences may explain that.",
+    "detected": [
+      "HH shows the contrast between rough land and smooth water.",
+      "HV drops when low crops go under water.",
+      "Here, both dropped in the same places."
+    ],
+    "limits": [
+      "This is BETA data and not fully calibrated.",
+      "It shows a change in brightness, not water depth or damage.",
+      "Flood extent needs checking on the ground."
+    ]
+  },
+  "impact": {
+    "scenario": "It's January 17. You support emergency coordination in Gaza Province, and this change map is what you have.",
+    "choices": [
+      "Publish the red pixels as a street-by-street damage map",
+      "Send aerial and field teams to the red corridor and southeastern farms, and check road elevation",
+      "Wait several days for cloud-free optical images"
+    ],
+    "takeaways": [
+      "Radar sees the ground through cloud, day or night.",
+      "The change map shows where to look first.",
+      "Local checks come before any flood or damage map."
+    ]
+  },
+  "voice": {
+    "encounter": ["Chókwè, on the Limpopo River.", "In twelve days, this valley went dark on radar. Let's find out why."],
+    "discovery": ["Drag the slider to compare the two dates.", "On the change map, red was brighter before."],
+    "challenge": ["It went dark along the river and across flat fields.", "What does that?"],
+    "explanation": ["It was a flood.", "Calm water acts like a mirror. It sends the radar away, so flooded ground looks dark."],
+    "impact": ["You have the map. Responders are waiting.", "Where do you send them?"]
+  }
+}

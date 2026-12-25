@@ -1,0 +1,62 @@
+{
+  "place": "Eastern Kamchatka, Russia",
+  "encounter": {
+    "question": "What spread across this basin in 48 days?"
+  },
+  "discovery": {
+    "instruction": "Drag to compare the two dates, then open the marked points.",
+    "legend": { "before": "Brighter on August 22", "after": "Brighter on October 9", "same": "Little change" }
+  },
+  "challenge": {
+    "question": "What process brightened one area and darkened a slope nearby?",
+    "hints": [
+      "The bright shapes branch out from the top of a central mound.",
+      "Fresh, blocky rock looks bright on radar. A fine, smooth cover looks dark."
+    ]
+  },
+  "explanation": {
+    "headline": "New lava spread east while a nearby slope went dark.",
+    "points": [
+      "Krasheninnikov began erupting in early August 2025. No earlier eruption is documented since about 1550.",
+      "Rough new lava sends a strong signal back, so the new flow looks bright.",
+      "The darker slope may be fine ash, but snow or moisture could look the same."
+    ],
+    "readings_label": "Average HV brightness over 90 × 90 m",
+    "readings": [
+      { "label": "New flow, east", "before": "-16.67", "after": "-8.48", "change": "+8.19" },
+      { "label": "Slope, west", "before": "-10.77", "after": "-17.79", "change": "-7.03" },
+      { "label": "Unchanged reference", "before": "-9.66", "after": "-9.48", "change": "+0.18" }
+    ],
+    "readings_note": "The reference point barely moved, so the other two changes stand out clearly.",
+    "detected": [
+      "Rough lava raises both HH and HV.",
+      "A thick, smooth cover lowers HV.",
+      "Older lava was already bright, so it shows as white, not as new."
+    ],
+    "limits": [
+      "NISAR has no image from before the eruption. Both dates are mid-eruption.",
+      "This is PROVISIONAL data: calibrated, but only partly validated.",
+      "It shows a change in brightness, not lava area, thickness or volume."
+    ]
+  },
+  "impact": {
+    "scenario": "It's October 9. You advise the Kamchatka volcano response team, and cloud hides the ground.",
+    "choices": [
+      "Report the white northwestern lobe as new lava",
+      "Flag the cyan front as a lava hazard, and ask for checks on possible ash to the west",
+      "Declare the eruption over, since the southwest shows no cyan"
+    ],
+    "takeaways": [
+      "Cyan marks new brightness. White marks what was already there.",
+      "A darker slope is a lead, not proof of ash.",
+      "Radar can follow an eruption through cloud."
+    ]
+  },
+  "voice": {
+    "encounter": ["Eastern Kamchatka, Russia.", "In forty-eight days, a bright new tongue spread across this basin. Let's find out what it is."],
+    "discovery": ["Compare the two dates. Look for what is new.", "On the change map, cyan got brighter and red got darker."],
+    "challenge": ["One area got brighter. A slope nearby got darker.", "What process does both?"],
+    "explanation": ["It was a volcanic eruption, already under way.", "Rough new lava scatters the radar back, so it looks bright."],
+    "impact": ["You're advising the volcano response team.", "What does this map let you say?"]
+  }
+}

@@ -30,9 +30,7 @@ export function createController({ root, navEl, ctx, stages }) {
       dot.type = "button";
       dot.className = "stage-dot";
       dot.dataset.stage = key;
-      dot.setAttribute("aria-label", UI.stageNames[key]);
-      dot.title = UI.stageNames[key];
-      dot.textContent = UI.stageNamesShort[key];
+      dot.innerHTML = `<span class="num">${UI.stageNamesShort[key]}</span> <span class="stage-name">${UI.stageNames[key]}</span>`;
       if (i === index) dot.setAttribute("aria-current", "step");
       if (reached.has(key)) dot.classList.add("is-reached");
       // Users can jump back to stages they have already reached.

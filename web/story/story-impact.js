@@ -15,10 +15,11 @@ const MAP_URL = "map.html";
 export const impactStage = {
   mount(host, ctx) {
     const e = ctx.experience;
+    const brief = ctx.data.brief.impact || {};
     const action = e.take_action || {};
     const choices = Array.isArray(action.choices) ? action.choices : [];
     const summary = e.summary || {};
-    const takeaways = Array.isArray(summary.key_takeaways) ? summary.key_takeaways : [];
+    const takeaways = brief.takeaways || summary.key_takeaways || [];
     const explored = new Set();
     let achieved = false;
 
@@ -31,28 +32,26 @@ export const impactStage = {
         ${action.scenario ? `
           <section class="scenario">
             <h2>Your decision</h2>
-            <p class="scenario-text">${formatData(action.scenario)}</p>
+            <p class="scenario-text">${formatData(brief.scenario || action.scenario)}</p>
           </section>` : ""}
 
         <div class="choices" role="group" aria-label="Possible next steps">
           ${choices.map((c, i) => `
             <button type="button" class="choice" data-index="${i}">
-              <span class="choice-text">${formatData(c.text || "")}</span>
+              <span class="choice-text">${formatData((brief.choices || [])[i] || c.text || "")}</span>
             </button>`).join("")}
         </div>
 
         <div class="choice-feedback" role="status" aria-live="polite" hidden></div>
 
-        <section class="summary" aria-labelledby="summary-title">
-          <h2 id="summary-title">In short</h2>
+        <section class="summary" aria-labelledby="summary-title" hidden>
+          <h2 id="summary-title">What to remember</h2>
+          <ol class="points">${takeaways.map((t) => `<li>${formatData(t)}</li>`).join("")}</ol>
+          <details class="more"><summary>Full case summary</summary>
           ${summary.what_happened ? `<div class="summary-row"><h3>What happened</h3><p>${formatData(summary.what_happened)}</p></div>` : ""}
           ${summary.what_nisar_observed ? `<div class="summary-row"><h3>What NISAR observed</h3><p>${formatData(summary.what_nisar_observed)}</p></div>` : ""}
-          ${takeaways.length ? `
-            <div class="summary-row">
-              <h3>Key takeaways</h3>
-              <ul class="takeaways">${takeaways.map((t) => `<li>${formatData(t)}</li>`).join("")}</ul>
-            </div>` : ""}
           ${summary.looking_forward ? `<div class="summary-row"><h3>Looking forward</h3><p>${formatData(summary.looking_forward)}</p></div>` : ""}
+          </details>
         </section>
 
         <div class="final-nav">
@@ -69,6 +68,8 @@ export const impactStage = {
         const choice = choices[i];
         if (!choice) return;
         explored.add(i);
+        // The takeaways would give the answer away, so they wait for the best choice.
+        if (choice.best_choice) host.querySelector(".summary").hidden = false;
         // Finishing the case on its best choice is the achievement moment, played once.
         if (choice.best_choice) {
           if (!achieved) {
@@ -101,7 +102,7 @@ export const impactStage = {
       });
     });
 
-    ctx.sar.say(SAR_LINES.impactIntro(), { state: "explaining" });
+    ctx.sar.say((ctx.data.brief.voice || {}).impact || SAR_LINES.impactIntro(), { state: "explaining" });
 
     return {
       destroy() {

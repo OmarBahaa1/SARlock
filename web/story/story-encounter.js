@@ -1,23 +1,42 @@
 // Stage 1: Encounter. Introduce the place and the question. No event name here.
 
+import { caseAsset, getChannels, getStage } from "./story-data.js";
 import { escapeHtml, formatData } from "./story-format.js";
 import { SAR_LINES, UI } from "./story-text.js";
 
 export const encounterStage = {
   mount(host, ctx) {
     const e = ctx.experience;
-    const place = e.place_label || ctx.entry.location_label || ctx.entry.title;
+
+    const brief = ctx.data.brief;
+    const place = brief.place || e.place_label || ctx.entry.location_label || ctx.entry.title;
+    const pair = (getStage(ctx.data, "discovery") || {}).slider_comparison || {};
+    const { initial: channel } = getChannels(ctx.data);
+    const image = (pass) => pass && pass.images && pass.images[channel];
+    const src = (pass) => escapeHtml(caseAsset(ctx.data.__folder, image(pass)));
 
     host.innerHTML = `
       <div class="encounter">
-        <p class="eyebrow num">${escapeHtml(e.date_label || "")}</p>
-        <h1 class="encounter-place">${escapeHtml(place)}</h1>
-        <h2 class="encounter-question">${formatData(e.hook_question || "")}</h2>
-        ${e.context ? `<p class="encounter-context">${formatData(e.context)}</p>` : ""}
-        <ul class="fact-list" aria-label="Key facts"></ul>
-        <button type="button" class="story-btn story-btn-primary" data-action="explore" data-sound="none">
-          ${UI.letsExplore}
-        </button>
+        <div class="encounter-copy">
+          <p class="eyebrow">${escapeHtml(place)}</p>
+          <h1 class="encounter-question">${formatData((brief.encounter || {}).question || e.hook_question || "")}</h1>
+          <button type="button" class="story-btn story-btn-primary" data-action="explore" data-sound="none">
+            ${UI.letsExplore}
+          </button>
+          <details class="more">
+            <summary>About this place and the data</summary>
+            ${e.context ? `<p>${formatData(e.context)}</p>` : ""}
+            <ul class="fact-list" aria-label="Key facts"></ul>
+          </details>
+        </div>
+        ${image(pair.before) && image(pair.after) ? `
+          <figure class="passes">
+            <div class="passes-img">
+              <img src="${src(pair.before)}" alt="Radar image from ${escapeHtml(pair.before.date)}">
+              <img class="passes-after" src="${src(pair.after)}" alt="Radar image from ${escapeHtml(pair.after.date)}">
+            </div>
+            <figcaption>NISAR ${escapeHtml(channel)}, ${formatData(pair.before.date)} to ${formatData(pair.after.date)}. Brighter means a stronger echo.</figcaption>
+          </figure>` : ""}
       </div>`;
 
     // Missing facts are simply skipped.
@@ -36,8 +55,7 @@ export const encounterStage = {
       ctx.next();
     });
 
-    // Sar greets the user. The line is written by the frontend, not copied from JSON.
-    ctx.sar.say(SAR_LINES.welcome({ place: shortPlace(place) }), {
+    ctx.sar.say((brief.voice || {}).encounter || SAR_LINES.welcome({ place: shortPlace(place) }), {
       state: "speaking",
       onContinue: null,
     });

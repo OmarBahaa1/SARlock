@@ -73,9 +73,9 @@ export const UI = {
     impact: "5",
   },
   reveal: {
-    observed: "What did I observe?",
-    detected: "How did NISAR detect it?",
-    caveats: "Limitations & caveats",
+    observed: "What happened",
+    detected: "How radar saw it",
+    caveats: "Limits",
   },
   loadingFailed: "This case could not be loaded.",
 };

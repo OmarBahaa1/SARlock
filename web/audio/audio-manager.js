@@ -291,6 +291,7 @@
     stopAll();
     saveSettings();
     syncControls();
+    document.dispatchEvent(new CustomEvent("sarlock:audio", { detail: { enabledChanged: true } }));
   }
 
   function unmute() {
@@ -298,6 +299,7 @@
     saveSettings();
     if (userGestured) ensureContext();
     syncControls();
+    document.dispatchEvent(new CustomEvent("sarlock:audio", { detail: { enabledChanged: true } }));
   }
 
   function toggle() {

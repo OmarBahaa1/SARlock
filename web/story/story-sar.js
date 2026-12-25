@@ -9,7 +9,7 @@
 //   excited        -> amazed
 //   celebrating    -> celebrating
 //
-// Sar's text appears at once and Sar doesn't move. The pose is the only change.
+// Every line is a caption that Sar also speaks (see voice/voice.js).
 
 const POSE_FOR_STATE = {
   idle: "greeting",
@@ -21,11 +21,12 @@ const POSE_FOR_STATE = {
 };
 
 import { sfx } from "./story-audio.js";
+import * as voice from "../voice/voice.js";
 
 export function createSar() {
   const root = document.getElementById("sar");
   const img = document.getElementById("sar-img");
-  const text = document.getElementById("sar-text");
+  const caption = voice.createCaption(document.getElementById("sar-text"));
   const nextBtn = document.getElementById("sar-next");
 
   let pendingContinue = null;
@@ -41,7 +42,7 @@ export function createSar() {
   }
 
   /**
-   * Say a line. Options:
+   * Say a line, or a list of short lines. Options:
    *   state:    character state for this line (default "speaking")
    *   onContinue: if given, shows a Continue button that runs this callback
    * Speaking never blocks the stage.
@@ -52,10 +53,10 @@ export function createSar() {
       sfx("sar-appear");
     }
     setState(options.state || "speaking");
-    text.textContent = String(message || "");
     pendingContinue = typeof options.onContinue === "function" ? options.onContinue : null;
     nextBtn.hidden = !pendingContinue;
     root.hidden = false;
+    voice.say(message, { caption });
   }
 
   /** Set the character pose without changing the bubble text. */
@@ -64,6 +65,7 @@ export function createSar() {
   }
 
   function hide() {
+    voice.stop();
     pendingContinue = null;
     root.hidden = true;
   }
@@ -75,6 +77,7 @@ export function createSar() {
     if (cb) cb();
   });
 
+  voice.mountControls(document.getElementById("sar-voice"));
   setState("idle");
 
   return { say, react, setState, hide, get state() { return state; } };

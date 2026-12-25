@@ -11,6 +11,8 @@ import { sfx } from "./story-audio.js";
 export const discoveryStage = {
   mount(host, ctx) {
     const e = ctx.experience;
+    const brief = ctx.data.brief.discovery || {};
+    const key = brief.legend;
     const slider = e.slider_comparison || {};
     const before = slider.before || {};
     const after = slider.after || {};
@@ -27,7 +29,8 @@ export const discoveryStage = {
       <div class="discovery">
         <header class="stage-head">
           <p class="eyebrow">Discovery</p>
-          ${e.instruction ? `<p class="stage-instruction">${formatData(e.instruction)}</p>` : ""}
+          <h2>Find what changed</h2>
+          <p class="stage-instruction">${formatData(brief.instruction || e.instruction || "")}</p>
         </header>
 
         <div class="channel-toggle" role="group" aria-label="Radar polarization">
@@ -48,22 +51,29 @@ export const discoveryStage = {
               <span class="compare-tag compare-tag-after">${formatData(after.date ? `After · ${after.date}` : "After")}</span>
             </div>
             <div class="hotspot-panel" hidden></div>
-            <figcaption class="captions">
+            <figcaption class="legend">Brighter means a stronger radar echo.</figcaption>
+            <details class="more">
+              <summary>What each image shows</summary>
               <p><strong>Before:</strong> ${formatData(before.caption || "")}</p>
               <p><strong>After:</strong> ${formatData(after.caption || "")}</p>
-            </figcaption>
-            <details class="data-details">
-              <summary>Granule IDs</summary>
               <p class="granule">Before: ${escapeHtml(before.granule_id || "not listed")}</p>
               <p class="granule">After: ${escapeHtml(after.granule_id || "not listed")}</p>
             </details>
           </figure>
 
           <figure class="change-figure">
-            <figcaption class="change-title">Change map</figcaption>
             <img class="change-img" alt="${escapeHtml(changeMap.alt || "Radar change map")}">
-            <p class="legend">${formatData(changeMap.legend || "")}</p>
-            ${changeMap.note ? `<p class="note">${formatData(changeMap.note)}</p>` : ""}
+            ${key ? `
+              <figcaption class="legend key" aria-label="Change map key">
+                <span class="key-before">${formatData(key.before)}</span>
+                <span class="key-after">${formatData(key.after)}</span>
+                <span class="key-same">${formatData(key.same)}</span>
+              </figcaption>` : ""}
+            <details class="more"${key ? "" : " open"}>
+              <summary>How to read the change map</summary>
+              <p>${formatData(changeMap.legend || "")}</p>
+              ${changeMap.note ? `<p>${formatData(changeMap.note)}</p>` : ""}
+            </details>
           </figure>
         </div>
 
@@ -191,7 +201,7 @@ export const discoveryStage = {
 
     applyChannel();
     setPosition(position);
-    ctx.sar.say(SAR_LINES.discoveryIntro(), { state: "amazed" });
+    ctx.sar.say((ctx.data.brief.voice || {}).discovery || SAR_LINES.discoveryIntro(), { state: "amazed" });
 
     return {
       destroy() {

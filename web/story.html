@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="assets/images/logo_nobg_circular.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="story.css">
     <link rel="stylesheet" href="audio/sound-control.css">
@@ -15,6 +15,7 @@
     <script src="audio/audio-manager.js" defer></script>
     <script src="about/about.js" defer></script>
     <script src="progress/case-progress.js" defer></script>
+    <script type="module" src="sky.js"></script>
     <script type="module" src="story/story.js"></script>
 </head>
 <body id="story-page" class="story-body">
@@ -53,6 +54,7 @@
                 <button type="button" id="sar-next" class="sar-next" hidden>Continue</button>
             </div>
         </aside>
+        <div id="sar-voice"></div>
         <nav id="stage-nav" class="stage-nav" aria-label="Story stages" hidden></nav>
     </footer>
 </body>

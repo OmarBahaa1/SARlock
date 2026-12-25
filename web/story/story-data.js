@@ -50,6 +50,8 @@ export async function loadCase(caseId) {
 
   // Attach resolved folder so every module can build image URLs the same way.
   data.__folder = folder;
+  // Short copy and narration for the page. Optional: without it the stages use the case text.
+  data.brief = await fetchJson(`${DATA_ROOT}${folder}/brief.json`).catch(() => ({}));
   return { entry, data };
 }
 

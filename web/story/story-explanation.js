@@ -1,9 +1,9 @@
 // Stage 4: Explanation. The first place the event name is shown.
 //
 // Three tabs:
-//   1. What did I observe?   event label, summary, metrics
-//   2. How did NISAR detect it?   radar physics, expected vs observed, note
-//   3. Limitations & caveats   limitations, the top-level caveat, sources
+//   1. What happened   event label, summary, metrics
+//   2. How radar saw it   radar physics, expected vs observed, note
+//   3. Limits   limitations, the top-level caveat, sources
 //
 // Observation (what the satellite measured) is kept apart from interpretation
 // (what scientists infer from it), and the layout says so.
@@ -21,6 +21,11 @@ const TABS = [
 export const explanationStage = {
   mount(host, ctx) {
     const e = ctx.experience;
+    const brief = ctx.data.brief.explanation || {};
+    const list = (items) => (items && items.length
+      ? `<ol class="points">${items.map((item) => `<li>${formatData(item)}</li>`).join("")}</ol>` : "");
+    // With a short list on top, the full text goes one click away. Without one, it stays open.
+    const more = (label, items, html) => `<details class="more"${items ? "" : " open"}><summary>${label}</summary>${html}</details>`;
     const reveal = e.reveal || {};
     const how = e.how_nisar_detected_it || {};
     const expected = how.polarization_expected || {};
@@ -47,7 +52,23 @@ export const explanationStage = {
         <section class="tab-panel" id="panel-observed" role="tabpanel" aria-labelledby="tab-observed">
           <p class="reveal-label">This event was</p>
           <h2 class="reveal-event">${escapeHtml(reveal.event_label || "Not listed")}</h2>
-          ${reveal.summary ? `<p class="reveal-summary">${formatData(reveal.summary)}</p>` : ""}
+          ${brief.headline ? `<p class="reveal-summary">${formatData(brief.headline)}</p>` : ""}
+          ${list(brief.points)}
+          ${brief.readings ? `
+            <div class="block">
+              <h3>${escapeHtml(brief.readings_label)}</h3>
+              <div class="readings">
+                ${brief.readings.map((r) => `
+                  <div class="reading">
+                    <span class="metric-label">${formatData(r.label)}</span>
+                    <strong>${formatData(`${r.change} dB`)}</strong>
+                    <span>${formatData(`${r.before} dB`)} to ${formatData(`${r.after} dB`)}</span>
+                  </div>`).join("")}
+              </div>
+              <p>${formatData(brief.readings_note || "")}</p>
+            </div>` : ""}
+          ${more("Full account and all measurements", brief.points, `
+          ${reveal.summary ? `<p>${formatData(reveal.summary)}</p>` : ""}
           ${metrics.length ? `
             <div class="metrics">
               ${metrics.map((m) => `
@@ -55,10 +76,12 @@ export const explanationStage = {
                   <span class="metric-label">${formatData(m.label || "")}</span>
                   <span class="metric-value">${formatData(m.value || "")}</span>
                 </div>`).join("")}
-            </div>` : ""}
+            </div>` : ""}`)}
         </section>
 
         <section class="tab-panel" id="panel-detected" role="tabpanel" aria-labelledby="tab-detected" hidden>
+          ${list(brief.detected)}
+          ${more("The physics, and what this pair showed", brief.detected, `
           ${e.what_radar_sees ? `
             <div class="block">
               <h3>What radar sees</h3>
@@ -80,10 +103,12 @@ export const explanationStage = {
             <div class="note-box">
               <h3>Reading the result carefully</h3>
               <p>${formatData(how.polarization_note)}</p>
-            </div>` : ""}
+            </div>` : ""}`)}
         </section>
 
         <section class="tab-panel" id="panel-caveats" role="tabpanel" aria-labelledby="tab-caveats" hidden>
+          ${list(brief.limits)}
+          ${more("Limitations in full", brief.limits, `
           ${e.limitations ? `
             <div class="caveat limits">
               <h3>Limitations</h3>
@@ -93,7 +118,7 @@ export const explanationStage = {
             <div class="caveat top">
               <h3>Caveat</h3>
               <p>${formatData(ctx.data.caveat)}</p>
-            </div>` : ""}
+            </div>` : ""}`)}
           ${sources.length ? `
             <div class="block sources">
               <h3>Sources</h3>
@@ -148,7 +173,7 @@ export const explanationStage = {
     host.querySelector('[data-action="impact"]').addEventListener("click", () => ctx.next());
 
     // The event is revealed here, so Sar's introduction is the reveal itself.
-    ctx.sar.say(SAR_LINES.explanationIntro(), { state: "explaining" });
+    ctx.sar.say((ctx.data.brief.voice || {}).explanation || SAR_LINES.explanationIntro(), { state: "explaining" });
 
     return {
       destroy() {

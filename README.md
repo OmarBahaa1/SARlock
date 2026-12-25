@@ -85,10 +85,7 @@ Solving Kamchatka opens a bonus case, **Radar can't tell**. Its evidence fits tw
 
 The three newest cases were built with [`scripts/case_pipeline.py`](scripts/case_pipeline.py), and it reproduces the measurements of the first two. A new case needs no new app code unless you want it to have its own color or reveal animation.
 
-```mermaid
-flowchart LR
-    A[search] --> B[fetch] --> C[build] --> D[check] --> E[publish]
-```
+**`search` → `fetch` → `build` → `check` → `publish`**
 
 | Step | What it does |
 |---|---|

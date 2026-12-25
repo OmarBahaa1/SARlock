@@ -7,14 +7,15 @@ import { escapeHtml, formatData } from "./format.js";
 import { createRadar } from "./radar.js";
 import { createSar } from "./sar.js";
 import { sfx } from "./sound.js";
+import { mountStrip } from "./strip.js";
 
 let openedEarly = false;
 
-export async function mountBonus(host, { cases, bonus }) {
+export async function mountBonus(host, { cases, bonus, reload }) {
   const needed = cases.find((c) => c.id === bonus.needs);
   const saved = () => game.record(bonus.id);
   document.title = `SARlock: ${bonus.title}`;
-  if (!game.record(needed.id).solved && !openedEarly && !Object.keys(saved().xp).length) return gate(host, { cases, bonus, needed });
+  if (!game.solved(needed.id) && !openedEarly && !Object.keys(saved().xp).length) return gate(host, { cases, bonus, reload, needed });
 
   let info;
   let loaded;
@@ -38,7 +39,7 @@ export async function mountBonus(host, { cases, bonus }) {
   }));
 
   host.innerHTML = `
-    <section class="case">
+    <section class="case" data-case="bonus">
       <div class="track"><p>Bonus case, up to <span class="num">${game.BONUS_MAX} XP</span></p></div>
       <div class="case-radar"></div>
       <div class="case-console">
@@ -46,6 +47,7 @@ export async function mountBonus(host, { cases, bonus }) {
         <div class="case-body" tabindex="-1"></div>
       </div>
     </section>`;
+  const unmountStrip = mountStrip(host.querySelector(".case"), { cases, bonus, id: bonus.id, reload });
   const body = host.querySelector(".case-body");
   const sar = createSar(host.querySelector(".case-sar"));
   const radar = createRadar(host.querySelector(".case-radar"), loaded);
@@ -101,7 +103,6 @@ export async function mountBonus(host, { cases, bonus }) {
         ${theories()}
         <h2>What to remember</h2>
         <ol class="points">${info.remember.map((t) => `<li>${formatData(t)}</li>`).join("")}</ol>
-        <div class="actions"><a class="btn btn-primary" href="#map" data-sound="none">Mission map</a></div>
         ${about()}`;
       return;
     }
@@ -137,7 +138,7 @@ export async function mountBonus(host, { cases, bonus }) {
       else sfx("toggle");
       draw();
       body.querySelector(`[data-test="${open}"]`).focus({ preventScroll: true });
-      if (allRan()) sar.say(["Two theories still fit.", "What can you honestly report?"], "curious");
+      if (allRan()) sar.say(["Two theories still fit.", "What can you honestly report?"], "idle");
     } else if (ask) {
       const key = ask.dataset.ask;
       const i = Number(ask.dataset.index);
@@ -162,8 +163,9 @@ export async function mountBonus(host, { cases, bonus }) {
   });
 
   draw();
-  sar.say(info.voice.start, "curious");
+  sar.say(info.voice.start, "idle");
   return () => {
+    unmountStrip();
     radar.destroy();
     sar.destroy();
   };

@@ -7,6 +7,7 @@ import { escapeHtml, formatData } from "./format.js";
 import { createRadar } from "./radar.js";
 import { createSar } from "./sar.js";
 import { haptic, sfx } from "./sound.js";
+import { mountStrip } from "./strip.js";
 
 const STAGES = ["Encounter", "Discovery", "Challenge", "Explanation", "Impact"];
 const MARK_TRIES = 3;
@@ -18,7 +19,7 @@ const km2 = (n) => `${n >= 10 ? n.toFixed(1) : n.toFixed(2)} km²`;
 const paragraphs = (...texts) => texts.filter(Boolean).map((t) => `<p>${formatData(t)}</p>`).join("");
 const primary = (label, action) => `<button type="button" class="btn btn-primary" data-do="${action}" data-sound="none">${label}</button>`;
 
-export async function mountCase(host, { cases, bonus, id }) {
+export async function mountCase(host, { cases, bonus, id, reload }) {
   const entry = cases.find((c) => c.id === id);
   let loaded;
   try {
@@ -38,7 +39,7 @@ export async function mountCase(host, { cases, bonus, id }) {
   document.title = `SARlock: ${entry.title}`;
 
   host.innerHTML = `
-    <section class="case">
+    <section class="case" data-case="${id}">
       <nav class="track" aria-label="Case stages"></nav>
       <div class="case-radar"></div>
       <div class="case-console">
@@ -46,6 +47,7 @@ export async function mountCase(host, { cases, bonus, id }) {
         <div class="case-body" tabindex="-1"></div>
       </div>
     </section>`;
+  const unmountStrip = mountStrip(host.querySelector(".case"), { cases, bonus, id, reload });
   const track = host.querySelector(".track");
   const body = host.querySelector(".case-body");
   const consoleEl = host.querySelector(".case-console");
@@ -96,7 +98,10 @@ export async function mountCase(host, { cases, bonus, id }) {
     if (button && actions[button.dataset.do]) actions[button.dataset.do](button);
   });
 
+  /** The case takes its colour when the cause is named. */
+  const tone = () => host.querySelector(".case").classList.toggle("is-known", "deduce" in saved().xp);
   function go(index) {
+    tone();
     current = index;
     if (index > saved().stage) game.update(id, { stage: index });
     radar.stopMark();
@@ -124,7 +129,7 @@ export async function mountCase(host, { cases, bonus, id }) {
     render(`
       <p class="eyebrow">${escapeHtml(brief.place)}</p>
       <h1>${formatData(brief.encounter.question)}</h1>
-      <p class="lead">Solve it for up to <span class="num">${game.CASE_MAX} XP</span>.</p>
+      <p class="lead">${game.isReplay(id) ? `Replay. Your first score stays: <span class="num">${game.caseXp(id)} XP</span>.` : `Solve it for up to <span class="num">${game.CASE_MAX} XP</span>.`}</p>
       <div class="actions">${primary("Inspect the evidence", "next")}</div>
       ${more("About this place and the data", `${paragraphs(context)}<dl>${facts.map((f) =>
         `<dt>${escapeHtml(f.label)}</dt><dd>${formatData(f.value)}</dd>`).join("")}</dl>`)}`, { next: advance });
@@ -157,7 +162,7 @@ export async function mountCase(host, { cases, bonus, id }) {
       <p class="lead">${formatData(brief.discovery.instruction)}</p>
       ${checks()}
       <div class="actions">${primary("Mark the change", "mark")}</div>`, { mark: () => { sfx("enter"); startMark(1); } });
-    sar.say(brief.voice.discovery, "scanning");
+    sar.say(brief.voice.discovery, "alert");
   }
 
   function startMark(attempt) {
@@ -166,7 +171,7 @@ export async function mountCase(host, { cases, bonus, id }) {
     radar.setLayers([{ key: "before", label: before.date }, { key: "after", label: after.date }], "after");
     radar.showZone(false);
     render(`
-      <p class="eyebrow">Attempt <span class="num">${attempt}/${MARK_TRIES}</span>, worth up to <span class="num">${worth} XP</span></p>
+      <p class="eyebrow">Attempt <span class="num">${attempt}/${MARK_TRIES}</span>${game.isReplay(id) ? "" : `, worth up to <span class="num">${worth} XP</span>`}</p>
       <h1>${escapeHtml(brief.discovery.mark)}</h1>
       <p class="lead">Tap the radar image to place your marker. Flip between the two dates to check.</p>
       <div class="actions"><button type="button" class="btn btn-primary" data-do="lock" data-sound="none" disabled>Lock in</button></div>`,
@@ -232,7 +237,7 @@ export async function mountCase(host, { cases, bonus, id }) {
       clue(p.id, game.XP.point, `Inspected: ${p.label}`);
       box.scrollIntoView({ block: "nearest" });
     });
-    sar.say("Red got darker. Cyan got brighter. Does each point fit the pattern?", "scanning");
+    sar.say("Red got darker. Cyan got brighter. Does each point fit the pattern?", "alert");
   }
 
   // ---------- 3 Challenge ----------
@@ -247,7 +252,7 @@ export async function mountCase(host, { cases, bonus, id }) {
       const { wrong, hints: used } = saved();
       const html = `
         <h1>${formatData(brief.challenge.question)}</h1>
-        <p class="lead">${solved() ? "That fits the location, the shape and both channels." : `Answer now for <span class="num">${worth()} XP</span>.`}</p>
+        <p class="lead">${solved() ? "That fits the location, the shape and both channels." : game.isReplay(id) ? "Practice run. Name the cause again." : `Answer now for <span class="num">${worth()} XP</span>.`}</p>
         <div class="options">${challenge.options.map((text, i) => {
           const right = solved() && i === challenge.correct_index;
           const miss = wrong.includes(i);
@@ -266,6 +271,7 @@ export async function mountCase(host, { cases, bonus, id }) {
           const i = Number(button.dataset.index);
           if (i === challenge.correct_index) {
             game.award(id, "deduce", worth(), "Named the cause");
+            tone();
             sfx("success");
             sar.say("That fits the evidence. Let's see what happened.", "celebrating");
           } else {
@@ -285,7 +291,7 @@ export async function mountCase(host, { cases, bonus, id }) {
       }
     }
     draw(true);
-    sar.say(brief.voice.challenge, "curious");
+    sar.say(brief.voice.challenge, "alert");
   }
 
   // ---------- 4 Explanation ----------
@@ -437,28 +443,22 @@ export async function mountCase(host, { cases, bonus, id }) {
     }
 
     function debrief() {
-      const next = cases.find((c) => !game.record(c.id).solved);
       const { summary } = impact;
-      const bonusOpen = bonus.needs === id && !game.record(bonus.id).solved;
       return `
         <p class="score num">${game.caseXp(id)}<small> / ${game.CASE_MAX} XP</small></p>
         <p>${formatData(choices[last].feedback)}</p>
         ${badgeList(id)}
         <h2>What to remember</h2>
         ${list(brief.impact.takeaways)}
-        <div class="actions">
-          ${next ? `<a class="btn btn-primary" href="#case/${next.id}" data-sound="none">Next case</a>` : ""}
-          ${bonusOpen ? `<a class="btn${next ? "" : " btn-primary"}" href="#bonus" data-sound="none">Bonus case</a>` : ""}
-          ${next && bonusOpen ? "" : `<a class="btn${next || bonusOpen ? "" : " btn-primary"}" href="#map" data-sound="none">Mission map</a>`}
-        </div>
         ${more("Full case summary", paragraphs(summary.what_happened, summary.what_nisar_observed, summary.looking_forward))}`;
     }
     draw(true);
-    sar.say(brief.voice.impact, "curious");
+    sar.say(brief.voice.impact, "idle");
   }
 
   go(current);
   return () => {
+    unmountStrip();
     radar.destroy();
     sar.destroy();
   };

@@ -1,4 +1,4 @@
-"""Grade the globe's texture to the game's neutral palette. Geometry is untouched.
+"""Grade the globe's texture to the game's navy palette. Geometry is untouched.
 
     python scripts/grade_globe.py web/models/earth-4096.glb web/models/earth-slate-4096.glb
 """
@@ -21,8 +21,10 @@ slot = doc["images"][0]["bufferView"]
 rgb = np.asarray(Image.open(io.BytesIO(views[slot])).convert("RGB")).astype(float) / 255
 light = rgb @ [0.3, 0.55, 0.15]
 sea = np.clip((rgb[..., 2] - rgb[..., 0]) * 9, 0, 1) * np.clip((0.4 - light) * 6, 0, 1)
-tone = (0.11 + 0.62 * light ** 0.8) * (1 - sea) + 0.05 * sea
-graded = np.clip(tone[..., None] * [0.97, 1.0, 1.03], 0, 1) * 255
+tone = 0.16 + 0.72 * light ** 0.8
+land = tone[..., None] * [0.50, 0.72, 1.0]
+water = np.array([0.035, 0.085, 0.165])
+graded = np.clip(land * (1 - sea[..., None]) + water * sea[..., None], 0, 1) * 255
 out = io.BytesIO()
 Image.fromarray(graded.astype("uint8")).save(out, "WEBP", quality=72, method=4)
 views[slot] = bytearray(out.getvalue())

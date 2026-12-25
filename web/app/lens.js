@@ -13,7 +13,7 @@ const LOOP = [
 
 export function mountLens(host, { cases, tour }) {
   const started = game.totalXp() > 0;
-  const next = cases.find((c) => !game.record(c.id).solved);
+  const next = cases.find((c) => !game.solved(c.id));
   host.innerHTML = `
     <section class="lens-view">
       <div class="lens" tabindex="0" role="group" aria-label="Radar scene with a movable lens. Use the arrow keys to move it.">

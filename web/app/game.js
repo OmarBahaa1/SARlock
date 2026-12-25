@@ -1,5 +1,5 @@
 // Game state: XP, rank, evidence and badges. Saved in this browser only.
-// Each award counts once per case, so replaying can't add points.
+// Each award counts once per case, so replaying can't add points. The first score stays.
 
 const STORAGE_KEY = "sarlock.game.v1";
 
@@ -66,11 +66,32 @@ export function update(id, changes) {
   emit();
 }
 
-export const caseXp = (id) => Object.values(record(id).xp).reduce((sum, n) => sum + n, 0);
+/** First-run results win: a replay is practice, though it can still collect what was missed. */
+const scored = (id) => ({ ...record(id).xp, ...(record(id).kept || {}).xp });
+export const solved = (id) => record(id).solved || Boolean((record(id).kept || {}).solved);
+export const isReplay = (id) => Boolean((record(id).kept || {}).solved);
+
+/** Start a case again from the top. XP, badges and the solved mark stay. */
+export function replay(id) {
+  const old = record(id);
+  const deduced = "deduce" in old.xp;
+  state.cases[id] = {
+    xp: {}, stage: 0, solved: false,
+    // Wrong answers and hints still count until the question has been scored.
+    wrong: deduced ? [] : old.wrong,
+    hints: deduced ? 0 : old.hints,
+    missed: old.solved ? undefined : old.missed,
+    kept: { xp: scored(id), solved: solved(id) },
+  };
+  save();
+  emit();
+}
+
+export const caseXp = (id) => Object.values(scored(id)).reduce((sum, n) => sum + n, 0);
 export const totalXp = () => Object.keys(state.cases).reduce((sum, id) => sum + caseXp(id), 0);
-export const solvedCount = () => Object.entries(state.cases).filter(([id, c]) => id !== BONUS_ID && c.solved).length;
+export const solvedCount = () => Object.entries(state.cases).filter(([id]) => id !== BONUS_ID && solved(id)).length;
 export const maxXp = (id) => (id === BONUS_ID ? BONUS_MAX : CASE_MAX);
-export const badges = (id) => badgeSet(id).map((b) => ({ ...b, earned: b.has(record(id)) }));
+export const badges = (id) => badgeSet(id).map((b) => ({ ...b, earned: b.has({ xp: scored(id) }) }));
 
 export function rank(xp = totalXp()) {
   const index = RANKS.findLastIndex((r) => xp >= r.from);
@@ -85,6 +106,7 @@ export function award(id, key, xp, label) {
   const had = badges(id).filter((b) => b.earned).map((b) => b.id);
   c.xp[key] = xp;
   save();
+  if (c.kept && key in c.kept.xp) { emit(); return 0; }
   emit({
     gained: xp,
     label,

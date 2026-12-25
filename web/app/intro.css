@@ -18,9 +18,9 @@
 .intro-disc canvas { position: absolute; left: 0; top: -2%; width: 150%; height: 104%; will-change: transform; }
 .cloud-high { opacity: 0.75; }
 .intro-disc i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 56% 30%, transparent 30%, var(--bg-shade) 100%); }
-.target-mark, .target-ping { fill: none; stroke: var(--amber); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.target-mark, .target-ping { fill: none; stroke: var(--action); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .target-back { fill: var(--scrim); }
-.target-dot { fill: var(--amber); }
+.target-dot { fill: var(--action); }
 .target-name { fill: var(--text); font: 500 21px var(--font); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
 .is-beam { transform-origin: 60% 21.4%; }
 .is-beam path { fill: var(--text); fill-opacity: 0.13; stroke: var(--text); stroke-opacity: 0.4; stroke-width: 1; }
@@ -36,7 +36,7 @@
 .dish-ribs { fill: none; stroke: var(--metal); stroke-width: 1; opacity: 0.7; }
 .dish-rim { fill: none; stroke: var(--text); stroke-width: 3; }
 .is-waves path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.is-waves .wave-out { stroke: var(--amber); stroke-width: 4; }
+.is-waves .wave-out { stroke: var(--action); stroke-width: 4; }
 .is-waves .wave-back { stroke: var(--text); stroke-width: 2.5; }
 
 .intro-card { position: absolute; top: 20%; right: var(--edge); width: 262px; perspective: 900px; }
@@ -55,7 +55,7 @@
 .intro-change, .intro-ground, .intro-sweep { will-change: transform; }
 /* The same crop as the lens screen, so nothing jumps when the intro ends. */
 .intro-real img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
-.intro-sweep { position: absolute; inset: 0 auto 0 -2px; width: 2px; background: var(--amber); }
+.intro-sweep { position: absolute; inset: 0 auto 0 -2px; width: 2px; background: var(--action); }
 /* Only the ground behind the words is darkened. */
 .intro-shade { background: linear-gradient(90deg, var(--bg) 4%, var(--bg-shade) 30%, transparent 48%); }
 /* The whole radar square, so a clue point keeps its place on the cropped image. */
@@ -68,13 +68,13 @@
   aspect-ratio: 1;
 }
 .intro-reading { position: absolute; transform-origin: 0 0; }
-.intro-reading > i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border: 3px solid var(--amber); border-radius: 50%; }
+.intro-reading > i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border: 3px solid var(--action); border-radius: 50%; }
 .intro-reading p { position: absolute; left: 24px; top: -20px; width: max-content; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel-solid); color: var(--text); font-size: 15px; }
-.intro-reading strong { display: block; color: var(--amber); font-size: clamp(28px, 2.6vw, 40px); font-weight: 400; line-height: 1.2; letter-spacing: -0.03em; }
+.intro-reading strong { display: block; color: var(--text); font-size: clamp(28px, 2.6vw, 40px); font-weight: 400; line-height: 1.2; letter-spacing: -0.03em; }
 .intro-reading small { color: var(--body); font-size: 13.5px; }
 
 .intro-copy { position: absolute; left: var(--edge); top: 50%; width: min(33vw, 480px); translate: 0 -50%; }
-.intro-sar { width: 92px; margin-bottom: 18px; }
+.intro-sar { width: 132px; margin-bottom: 18px; }
 .intro-copy h1 { font-size: clamp(32px, 3.9vw, 60px); line-height: 1.06; letter-spacing: -0.04em; }
 .intro-copy p { margin-top: 18px; font-size: clamp(16px, 1.35vw, 20px); }
 
@@ -108,7 +108,7 @@
 .intro-time span { color: var(--text); }
 .intro-track { flex: 1; display: flex; gap: 5px; }
 .intro-track button { flex: 1 1 0; height: 44px; border: none; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 4px no-repeat; }
-.intro-track i { display: block; height: 4px; background: var(--amber); transform: scaleX(0); transform-origin: left; }
+.intro-track i { display: block; height: 4px; background: var(--action); transform: scaleX(0); transform-origin: left; }
 
 @media (max-width: 860px) and (orientation: portrait) {
   .intro { --lens-size: 104px; --size: min(122vw, 66dvh); }
@@ -123,8 +123,8 @@
   .intro::after { content: ""; position: absolute; inset: 58% 0 0; background: linear-gradient(0deg, var(--bg) 58%, transparent); }
   .intro[data-beat="3"]::after { display: none; }
   .intro-copy { top: auto; bottom: 64px; z-index: 1; width: calc(100% - 2 * var(--edge)); translate: none; }
-  .intro-sar { position: absolute; right: 0; top: 2px; width: 68px; margin: 0; }
-  .intro-copy h1 { max-width: 78%; font-size: clamp(30px, 8.6vw, 44px); }
+  .intro-sar { position: absolute; right: 0; top: 2px; width: 78px; margin: 0; }
+  .intro-copy h1 { max-width: 74%; font-size: clamp(30px, 8.6vw, 44px); }
   .intro-copy p { min-height: 3.1em; margin-top: 12px; }
   .intro-note { z-index: 1; bottom: 14px; }
   .intro-note-real { left: var(--edge); padding: 0; background: none; font-size: 13px; }
@@ -139,7 +139,7 @@
   .intro-world { top: 40px; }
   .target-name { font-size: 34px; }
   .intro-copy { top: 54%; }
-  .intro-sar { width: 54px; margin-bottom: 8px; }
+  .intro-sar { width: 72px; margin-bottom: 8px; }
   .intro-copy h1 { font-size: 26px; }
   .intro-copy p { margin-top: 10px; font-size: 15px; }
   .intro-card { top: auto; bottom: 14px; width: 214px; }

@@ -6,7 +6,7 @@
 .emblem .emblem-grid { stroke: var(--line); stroke-width: 0.9; }
 .emblem .emblem-land { stroke: var(--muted); stroke-width: 1; }
 .emblem .emblem-sat { fill: var(--bg); }
-.emblem .emblem-pulse { stroke: var(--amber); stroke-width: 2.4; transform-origin: 120px 45px; animation: emblem-pulse 3.2s 1.5s linear infinite backwards; }
+.emblem .emblem-pulse { stroke: var(--action); stroke-width: 2.4; transform-origin: 120px 45px; animation: emblem-pulse 3.2s 1.5s linear infinite backwards; }
 /* NISAR comes round its orbit once, then holds its place. */
 .emblem-orbiter { transform: rotate(24deg); transform-origin: 120px 142px; animation: emblem-orbit 1.5s var(--settle) backwards; }
 @keyframes emblem-orbit { from { transform: rotate(-70deg); } }

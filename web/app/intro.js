@@ -8,7 +8,7 @@ import { coordinates, loadCase } from "./data.js";
 import { escapeHtml, formatData } from "./format.js";
 import { globePaths, project } from "./globe.js";
 import { REST, scene } from "./lens.js";
-import { createUnit } from "./unit.js";
+import { createPresenter } from "./presenter.js";
 
 const LENGTH = 20;
 const BEATS = [
@@ -19,8 +19,8 @@ const BEATS = [
   { from: 13, still: 18.2, title: "Radar shows what changed",
     say: "Twelve days apart, this river corridor sends back a far weaker echo. Why?" },
 ];
-// Sar watches along: [second, visor].
-const FACES = [[0, "idle"], [2.7, "curious"], [4.8, "missed"], [7, "idle"], [9.8, "scanning"], [13, "scanning"], [15.8, "curious"]];
+// Sar watches along: [second, state].
+const FACES = [[0, "idle"], [2.7, "alert"], [4.8, "missed"], [7, "idle"], [9.8, "alert"], [13, "alert"], [15.8, "pointing"]];
 const SETTLE = "cubic-bezier(0.22, 0.61, 0.36, 1)";
 const SPRING = "cubic-bezier(0.3, 1.5, 0.5, 1)";
 
@@ -95,7 +95,7 @@ export async function mountIntro(host, { cases }) {
   aim();
   window.addEventListener("resize", aim);
 
-  const unit = createUnit(q(".intro-sar"));
+  const presenter = createPresenter(q(".intro-sar"));
   let face = "idle";
   const tracks = score(root);
   const caption = voice.createCaption(q(".intro-copy p"));
@@ -125,7 +125,7 @@ export async function mountIntro(host, { cases }) {
       if (!playing) voice.pause();
     }
     const mood = FACES.findLast(([from]) => (reduced.matches ? BEATS[beat].still : time) >= from)[1];
-    if (mood !== face) { face = mood; unit.set(face); }
+    if (mood !== face) { face = mood; presenter.set(face); }
     const at = reduced.matches ? BEATS[beat].still : time;
     tracks.forEach((t) => { if (!playing || reduced.matches || Math.abs(t.currentTime / 1000 - at) > 0.1) t.currentTime = at * 1000; });
     q(".intro-time span").textContent = `0:${String(Math.floor(time)).padStart(2, "0")}`;
@@ -184,6 +184,7 @@ export async function mountIntro(host, { cases }) {
   frame = requestAnimationFrame(tick);
   return () => {
     over = true;
+    presenter.destroy();
     cancelAnimationFrame(frame);
     tracks.forEach((t) => t.cancel());
     window.removeEventListener("resize", aim);

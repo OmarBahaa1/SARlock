@@ -2,13 +2,13 @@
 // It stays on one page, because browsers silence speech after a page change.
 import * as voice from "../voice/voice.js";
 import { globePaths } from "../app/globe.js";
-import { createUnit } from "../app/unit.js";
+import { createPresenter } from "../app/presenter.js";
 import { escapeHtml, formatData } from "../app/format.js";
 import { CASE_FOLDER, SCENES } from "./scenes.js";
 
 let dialog = null;
 let caption = null;
-let unit = null;
+let presenter = null;
 let syncControls = () => {};
 let onClosed = null;
 let index = 0;
@@ -59,7 +59,7 @@ function build() {
       </div>
     </footer>`;
   document.body.append(dialog);
-  unit = createUnit(dialog.querySelector(".tour-unit"));
+  presenter = createPresenter(dialog.querySelector(".tour-unit"), "idle", { close: true });
   caption = voice.createCaption(dialog.querySelector(".tour-caption"), { single: true });
   syncControls = voice.mountControls(dialog.querySelector(".tour-voice"), {
     isPlaying: () => playing,
@@ -102,7 +102,7 @@ function show(next) {
   });
   dialog.querySelector('[data-tour="back"]').disabled = index === 0;
   dialog.querySelector('[data-tour="next"]').disabled = index === SCENES.length - 1;
-  unit.set(scene.face);
+  presenter.set(scene.face);
   playing = true;
   voice.say(scene.say, { caption, timed: true, onEnd: hold });
   syncControls();

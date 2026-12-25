@@ -35,7 +35,7 @@ async function start() {
     view.innerHTML = `<section class="message"><h1>The cases couldn't load</h1><p>Check your connection, then reload the page.</p></section>`;
     return;
   }
-  const context = { cases, bonus, getMapMode: () => mapMode, setMapMode };
+  const context = { cases, bonus, getMapMode: () => mapMode, setMapMode, reload: () => route({}) };
   const hud = createHud(document.querySelector(".hud"), context);
   if (window.AudioManager) window.AudioManager.mountControl(document.getElementById("sound-control"));
 

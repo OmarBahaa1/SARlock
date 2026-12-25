@@ -1,29 +1,34 @@
 /* SARlock: tokens, shared controls, mission bar, dialogs. Design rules: CLAUDE.md. */
 :root {
-  /* Carbon, and the panels in front of it */
-  --bg: #07090b;
-  --bg-0: rgba(7, 9, 11, 0);
-  --bg-veil: rgba(7, 9, 11, 0.42);
-  --bg-shade: rgba(7, 9, 11, 0.84);
-  --panel: rgba(13, 16, 19, 0.92);
-  --panel-solid: #0d1013;
-  --raised: #1a1f24;
+  /* Deep navy, and the panels in front of it */
+  --bg: #050b14;
+  --bg-0: rgba(5, 11, 20, 0);
+  --bg-veil: rgba(5, 11, 20, 0.42);
+  --bg-shade: rgba(5, 11, 20, 0.84);
+  --panel: rgba(11, 23, 42, 0.92);
+  --panel-solid: #0b172a;
+  --raised: #15294a;
   --image-bg: #000;
-  --scrim: rgba(7, 9, 11, 0.84);
-  --line: rgba(200, 208, 214, 0.15);
-  --line-strong: rgba(200, 208, 214, 0.4);
-  --text: #f1f3f4;
-  --body: #c3c9cd;
-  --muted: #8d969d;
-  /* Metal: satellites, Sar and the globe drawing */
-  --metal: #cfd5d9;
-  --metal-mid: #7d868d;
-  --metal-dark: #2a3036;
-  /* The signal: targets, the marker, XP, right answers and the main action */
+  --scrim: rgba(5, 11, 20, 0.84);
+  --line: rgba(125, 167, 217, 0.18);
+  --line-strong: rgba(125, 167, 217, 0.45);
+  --text: #f1f6fc;
+  --body: #bccadb;
+  --muted: #8ba0b8;
+  /* Metal: satellites, Sar's headset and the globe drawing */
+  --metal: #cbd8e6;
+  --metal-mid: #7389a3;
+  --metal-dark: #22344d;
+  /* Signal blue: the main action, whatever is selected, targets and the marker */
+  --action: #38bdf8;
+  --action-high: #7dd3fc;
+  --on-accent: #04101f;
+  /* A case takes its own colour once its cause is known, never before: it would give the answer away */
+  --case: var(--action);
+  --flood: #22d3ee;
+  --volcano: #f97316;
+  /* XP and uncertainty, in small amounts */
   --amber: #f5a623;
-  --amber-high: #ffc05a;
-  --amber-soft: rgba(245, 166, 35, 0.15);
-  --on-accent: #140d02;
   /* Signal lost: misses and wrong answers, always with a word */
   --bad: #d4695c;
   /* Change map colours. Data only */
@@ -44,6 +49,9 @@
   --hud: 64px;
   --edge: clamp(14px, 2.4vw, 36px);
 }
+[data-case="case-01"]:is(.is-known, .is-solved) { --case: var(--flood); --action: var(--flood); --action-high: #67e8f9; }
+[data-case="case-02"]:is(.is-known, .is-solved) { --case: var(--volcano); --action: var(--volcano); --action-high: #fb923c; }
+[data-case="bonus"] { --case: var(--amber); }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--bg); color-scheme: dark; }
@@ -60,11 +68,11 @@ h2 { font-size: 18px; letter-spacing: -0.01em; }
 h3 { font-size: 16px; letter-spacing: 0; }
 p { text-wrap: pretty; }
 a { color: var(--text); text-underline-offset: 3px; }
-a:hover { color: var(--amber); }
+a:hover { color: var(--action); }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-::selection { background: var(--amber); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+::selection { background: var(--action); color: var(--on-accent); }
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -100,8 +108,8 @@ body:has(.view-case, .view-bonus) .sky { opacity: 0.45; }
   transition: background-color var(--fast), border-color var(--fast), transform var(--fast) var(--settle);
 }
 .btn:hover, .btn-secondary:hover, .tool-btn:hover:not(:disabled) { border-color: var(--text); color: var(--text); }
-.btn-primary { border-color: var(--amber); background: var(--amber); color: var(--on-accent); font-weight: 600; }
-.btn-primary:hover:not(:disabled) { border-color: var(--amber-high); background: var(--amber-high); color: var(--on-accent); }
+.btn-primary { border-color: var(--action); background: var(--action); color: var(--on-accent); font-weight: 600; }
+.btn-primary:hover:not(:disabled) { border-color: var(--action-high); background: var(--action-high); color: var(--on-accent); }
 .btn:disabled { border-color: var(--line); background: var(--raised); color: var(--muted); }
 /* Every control answers the press itself, before anything else happens. */
 .btn:active:not(:disabled), .btn-primary:active:not(:disabled), .btn-secondary:active, .tool-btn:active:not(:disabled), .option:active:not(:disabled), .reading:active { transform: scale(0.97); }
@@ -111,8 +119,8 @@ body:has(.view-case, .view-bonus) .sky { opacity: 0.45; }
 
 /* Sliders: a flat track and a fader, not a round knob. */
 input[type="range"] { appearance: none; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 2px no-repeat; }
-input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 22px; border: none; border-radius: 0; background: var(--amber); }
-input[type="range"]::-moz-range-thumb { width: 12px; height: 22px; border: none; border-radius: 0; background: var(--amber); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 22px; border: none; border-radius: 0; background: var(--action); }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 22px; border: none; border-radius: 0; background: var(--action); }
 
 /* Two or more views of one thing. */
 .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
@@ -131,8 +139,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 22px; border: none;
 }
 .seg button:hover:not(:disabled) { color: var(--text); }
 .seg button:disabled { color: var(--muted); }
-.seg [aria-pressed="true"] { background: var(--amber); color: var(--on-accent); }
-.seg [aria-pressed="true"]:hover:not(:disabled) { color: var(--on-accent); }
+.seg [aria-pressed="true"] { background: var(--raised); color: var(--text); box-shadow: inset 0 -2px var(--case); }
 
 /* ---------- Mission bar ---------- */
 body:has(.view-home, .view-intro) .hud { display: none; }
@@ -185,8 +192,7 @@ body:has(.view-home, .view-intro) .hud { display: none; }
 }
 .toast .num, .toast i { margin-right: 6px; color: var(--amber); }
 .toast .stamp { display: inline-block; margin-left: 4px; }
-.toast.is-rank { border-color: var(--amber); background: var(--amber); color: var(--on-accent); }
-.toast.is-rank .num, .toast.is-rank i { color: inherit; }
+.toast.is-rank { border-color: var(--amber); }
 .stamp { animation: stamp 320ms 120ms var(--spring) backwards; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-10px); } }
 @keyframes toast-out { to { opacity: 0; } }
@@ -194,7 +200,7 @@ body:has(.view-home, .view-intro) .hud { display: none; }
 
 /* ---------- Sar ---------- */
 .comm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.comm-unit { width: 64px; }
+.comm-unit { width: 84px; }
 .comm-text { min-height: 3.1em; align-content: center; font-size: 15.5px; }
 .voice-controls { display: flex; gap: 8px; }
 .tool-btn.is-off { color: var(--muted); }
@@ -202,33 +208,41 @@ body:has(.view-home, .view-intro) .hud { display: none; }
 .caption { color: var(--text); }
 .caption.is-playing span:not(.is-said) { color: var(--muted); }
 
-/* Sar's unit. The visor is the only part that lights up. */
-.unit svg { display: block; width: 100%; overflow: visible; }
-.unit-body { transform-origin: 48px 50px; transition: transform var(--move) var(--settle); }
-.unit-hull { fill: var(--metal-dark); stroke: var(--metal); stroke-width: 1.8; }
-.unit-edge, .unit-strut, .unit-dish { fill: none; stroke: var(--metal-mid); stroke-width: 1.6; }
-.unit-wing { fill: var(--raised); stroke: var(--metal-mid); stroke-width: 1.4; }
-.unit-dish { stroke: var(--amber); stroke-width: 2.4; }
-.unit-tip { fill: var(--amber); }
-.unit-visor { fill: var(--image-bg); stroke: var(--metal-mid); stroke-width: 1.2; }
-.led { fill: var(--amber); }
-.led-line { fill: none; stroke: var(--amber); stroke-width: 4; }
-.unit-xp { fill: var(--amber); font-size: 18px; opacity: 0; }
-.unit.has-xp .unit-xp { opacity: 1; animation: visor 180ms steps(3); }
-.unit.has-xp .unit-face { opacity: 0; }
-.unit-face > g { transform-origin: 48px 50px; animation: visor 180ms steps(3); }
-@keyframes visor { from { transform: scaleY(0.1); } }
-.unit-scan { animation: unit-scan 620ms ease-in-out 4 alternate; }
-@keyframes unit-scan { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
-.unit-aim { transform: rotate(var(--aim, 180deg)); transform-origin: 48px 50px; }
-.unit[data-state="curious"] .unit-body { transform: rotate(-9deg); }
-.unit[data-state="pointing"] .unit-body { transform: translate(-3px, 0); }
-.unit[data-state="missed"] .unit-body { transform: translateY(4px) rotate(5deg); }
-.unit[data-state="missed"] .led-line, .unit[data-state="missed"] .unit-dish { stroke: var(--bad); }
-.unit[data-state="missed"] .unit-tip { fill: var(--bad); }
-.unit[data-state="celebrating"] svg { animation: unit-hop 420ms var(--spring); }
-@keyframes unit-hop { 40% { transform: translateY(-7px); } }
-@media (max-width: 860px) and (orientation: portrait) { .unit-aim { transform: rotate(var(--aim, -90deg)); } }
+/* Sar, on a comms feed. Natural colours for the person, slate for everything else. */
+.presenter { position: relative; overflow: hidden; border: 1px solid var(--line-strong); background: var(--raised); }
+.presenter svg { display: block; width: 100%; }
+.p-wall { fill: #1a232c; } .p-wall-2 { fill: #212c36; }
+.p-skin, .p-ear { fill: #bd8562; } .p-shade, .p-neck { fill: #96614a; } .p-light { fill: #cf9a77; } .p-neck-dark { fill: #7a4b39; }
+.p-hair { fill: #15191e; } .p-hair-light { fill: #2c343c; }
+.p-jacket { fill: #3a4a59; } .p-jacket-dark { fill: #2c3945; } .p-collar { fill: #485a6b; } .p-shirt { fill: #e3e8eb; } .p-patch { fill: #202a33; }
+.p-seam, .p-crease, .p-arc, .p-cup-line, .p-band, .p-boom, .p-lash { fill: none; stroke-linecap: round; }
+.p-seam { stroke: #202a33; stroke-width: 1.4; } .p-crease { stroke: #7a4b39; stroke-width: 1.3; } .p-arc { stroke: var(--action); stroke-width: 1.8; }
+.p-band { stroke: var(--metal); stroke-width: 4; } .p-boom { stroke: var(--metal); stroke-width: 2; }
+.p-cup { fill: var(--metal); } .p-cup-line { stroke: var(--metal-mid); stroke-width: 1.6; } .p-mic { fill: var(--metal-dark); }
+.p-white { fill: #eef0f0; } .p-iris circle { fill: #2b1a14; } .p-iris path { fill: #fff; }
+.p-lash { stroke: #15191e; stroke-width: 2; } .p-brow { fill: #15191e; }
+.p-inside { fill: #3d1b1b; } .p-lips { fill: none; stroke: #8a4a3f; stroke-width: 1.5; stroke-linejoin: round; } .p-teeth { fill: #eef0f0; } .p-low { fill: none; stroke: #a9705a; stroke-width: 1.6; stroke-linecap: round; }
+.p-head, .p-body, .p-brow, .p-hand, .p-iris { transition: transform var(--move) var(--settle); }
+.p-head { transform-origin: 81px 128px; }
+.p-eyes { transform: scaleY(var(--open, 1)); transform-origin: 81px 81px; }
+.p-iris { transform: translate(calc(var(--look-x, 0) * 2.6px), calc(var(--look-y, 0) * 1.6px)); }
+.p-hand { transform: translate(26px, 240px) rotate(-38deg); }
+[data-state="alert"] .p-brow { transform: translateY(-3.5px); }
+[data-state="alert"] .p-head { transform: translateY(-1px) rotate(2.5deg); }
+[data-state="pointing"] .p-head { transform: rotate(-3deg); }
+[data-state="pointing"]:not(.has-aim) .p-hand { transform: translate(34px, 132px) rotate(-38deg); }
+[data-state="celebrating"] .p-head { transform: translateY(-2px) rotate(-2deg); }
+[data-state="celebrating"] .p-brow { transform: translateY(-2px); }
+[data-state="missed"] .p-head { transform: translateY(2px) rotate(3deg); }
+[data-state="missed"] .p-brow.is-left { transform: translate(1px, -1px) rotate(-9deg); transform-origin: 68px 71px; }
+[data-state="missed"] .p-brow.is-right { transform: translate(-1px, -1px) rotate(9deg); transform-origin: 95px 71px; }
+.p-aim, .p-xp { position: absolute; opacity: 0; background: var(--panel-solid); color: var(--amber); }
+.p-aim { right: 0; bottom: 0; display: grid; place-items: center; width: 26px; height: 26px; }
+.p-aim i { color: var(--action); transform: rotate(var(--aim)); font-size: 14px; }
+.has-aim .p-aim { opacity: 1; }
+/* Over the hair, clear of the mouth. */
+.p-xp { inset: 0 0 auto; padding: 1px 0; font-size: 13px; text-align: center; transform: translateY(-100%); transition: transform var(--fast) var(--settle); }
+.has-xp .p-xp { opacity: 1; transform: none; }
 
 /* ---------- Dialogs ---------- */
 .sheet, .about {
@@ -280,7 +294,7 @@ body:has(.view-home, .view-intro) .hud { display: none; }
   border-radius: var(--radius);
   color: var(--muted);
 }
-.badges .is-earned i { border: 1px solid var(--amber); background: var(--amber-soft); color: var(--amber); }
+.badges .is-earned i { border: 1px solid var(--amber); color: var(--amber); }
 .badges strong { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; }
 .badges small { font-size: 13.5px; line-height: 1.3; }
 .message { max-width: 520px; margin: 0 auto; padding: 24vh var(--edge); display: grid; gap: 16px; justify-items: start; }
@@ -288,7 +302,7 @@ body:has(.view-home, .view-intro) .hud { display: none; }
 /* ---------- Cut corners ---------- */
 /* Browsers without corner-shape keep the plain sharp corner. */
 @supports (corner-shape: bevel) {
-  .btn, .btn-primary, .btn-secondary, .option, .toast, .sheet, .about, .comm, .intro-bar, .intro-flip > *, .intro-reading p, .targets ul, .badges i, .pin-label {
+  .btn, .btn-primary, .btn-secondary, .option, .strip-next, .toast, .sheet, .about, .comm, .intro-bar, .intro-flip > *, .intro-reading p, .targets ul, .badges i, .pin-label {
     border-bottom-right-radius: var(--cut);
     corner-shape: bevel;
   }
@@ -310,7 +324,7 @@ body:has(.view-home, .view-intro) .hud { display: none; }
   .hud .seg button { min-width: 36px; padding: 0 8px; }
   .toasts { right: 50%; transform: translateX(50%); justify-items: center; width: max-content; }
   .comm .tool-btn span { display: none; }
-  .comm-unit { width: 54px; }
+  .comm-unit { width: 72px; }
 }
 @media (max-height: 520px) { :root { --hud: 52px; } }
 @media (prefers-reduced-motion: reduce) {

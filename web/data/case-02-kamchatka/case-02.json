@@ -335,6 +335,15 @@
         },
         "method": "Mean dB over 3×3 pixels (90×90 m) at each point. Same window, grid and display stretch on all four dates.",
         "source_id": "s1"
+      },
+      "change_db": {
+        "images": {
+          "HH": "change-db_HH.webp",
+          "HV": "change-db_HV.webp"
+        },
+        "range_db": 10.0,
+        "method": "Later pass minus earlier pass in dB, after 3×3-pixel averaging. Changes under 1.5 dB stay grey; full colour is 10 dB or more.",
+        "source_id": "s1"
       }
     },
     {

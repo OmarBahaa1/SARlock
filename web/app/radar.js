@@ -16,7 +16,7 @@ const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "s
 export function createRadar(host, { entry, data, brief, stage }, { onCompared = () => {}, onChannels = () => {}, onPass = () => {} } = {}) {
   const discovery = stage("discovery");
   const { before, after } = discovery.slider_comparison;
-  const change = discovery.change_map;
+  const change = discovery.change_db;
   const zone = discovery.change_zone;
   const scaleKm = zone.scene_km >= 25 ? 5 : 3;
   const { west, south, east, north } = data.bbox;
@@ -42,6 +42,8 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
       <div class="radar-handle" aria-hidden="true"><i class="fa-solid fa-left-right"></i></div>
       <span class="radar-tag is-before">${formatData(before.date)}</span>
       <span class="radar-tag is-after">${formatData(after.date)}</span>
+      <span class="radar-tag is-db"></span>
+      <button type="button" class="radar-tag is-raw" data-sound="toggle"></button>
       <span class="radar-tag is-pass num"></span>
       <svg class="radar-line" viewBox="0 0 100 100" aria-hidden="true"><line></line></svg>
       <div class="radar-cross" aria-hidden="true"></div>
@@ -73,7 +75,8 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
 
   let channel = discovery.default_channel;
   let layer = "compare";
-  let position = 50;
+  const splits = { compare: 50, change: 68 }; // where the divider rests in each view, in percent
+  let raw = "after"; // the pass shown beside the change map
   let range = [50, 50];
   let mark = null; // { x, y } in percent while marking
   let onMark = null;
@@ -93,10 +96,19 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     images.change.src = asset(entry, change.images[channel]);
     images.before.alt = `Radar image, ${before.date}, ${channel}`;
     images.after.alt = `Radar image, ${after.date}, ${channel}`;
-    images.change.alt = change.alt;
+    images.change.alt = `Change in ${channel} brightness from ${before.date} to ${after.date}, in dB. Red fell, cyan rose.`;
+    drawRaw();
     if (layer === "passes") loadPasses();
     host.querySelectorAll("[data-channel]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.channel === channel)));
     if (seen.size === data.channels.length) onChannels();
+  }
+
+  function drawRaw() {
+    host.dataset.raw = raw;
+    view.querySelector(".is-db").innerHTML = `Change in <span class="num">${channel}</span>`;
+    const tag = view.querySelector(".is-raw");
+    tag.innerHTML = `Raw <span class="num">${channel} ${{ before, after }[raw].date}</span> <i class="fa-solid fa-right-left" aria-hidden="true"></i>`;
+    tag.setAttribute("aria-label", `Raw ${channel}, ${{ before, after }[raw].date}. Show the other date`);
   }
 
   /** A line crosses the board when the image under it changes, as if it were read again. */
@@ -122,16 +134,16 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     host.dataset.layer = layer;
     layerSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === layer)));
     legend.innerHTML = layer === "change"
-      ? `<span class="key-before">${formatData(key.before)}</span><span class="key-after">${formatData(key.after)}</span><span class="key-same">${formatData(key.same)}</span>`
+      ? `<span class="db-scale"><b>Darker</b> <span class="num">\u2212${change.range_db}</span><i></i><span class="num">+${change.range_db} dB</span> <b>Brighter</b></span>`
       : "Brighter means a stronger radar echo.";
-    const comparing = layer === "compare" && !onMark;
+    const comparing = layer in splits && !onMark;
     view.tabIndex = comparing || onMark ? 0 : -1;
     if (comparing) {
       view.setAttribute("role", "slider");
-      view.setAttribute("aria-label", "Compare the two dates");
+      view.setAttribute("aria-label", layer === "change" ? "Compare the change map with the raw radar image" : "Compare the two dates");
       view.setAttribute("aria-valuemin", "0");
       view.setAttribute("aria-valuemax", "100");
-      setPosition(position);
+      setPosition(splits[layer]);
     } else {
       view.setAttribute("role", "group");
       view.setAttribute("aria-label", onMark ? "Radar image. Use the arrow keys to move your marker." : "Radar image");
@@ -210,7 +222,8 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
   // ---------- compare slider ----------
 
   function setPosition(value) {
-    position = clamp(value);
+    const position = clamp(value);
+    if (layer in splits) splits[layer] = position;
     view.style.setProperty("--split", `${position}%`);
     if (view.getAttribute("role") === "slider") view.setAttribute("aria-valuenow", String(Math.round(position)));
   }
@@ -219,7 +232,8 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     cancelAnimationFrame(frame);
     host.classList.remove("is-sweeping");
     setPosition(value);
-    range = [Math.min(range[0], position), Math.max(range[1], position)];
+    if (layer !== "compare") return;
+    range = [Math.min(range[0], splits.compare), Math.max(range[1], splits.compare)];
     if (range[0] <= 25 && range[1] >= 75) onCompared();
   }
 
@@ -232,6 +246,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     const started = performance.now() + 500;
     host.classList.add("is-sweeping");
     const step = (now) => {
+      if (layer !== "compare") { host.classList.remove("is-sweeping"); return; } // moved on during the sweep
       const t = clamp((now - started) / 1800, 0, 1);
       setPosition(100 - 100 * (t * t * (3 - 2 * t)));
       if (t < 1) frame = requestAnimationFrame(step);
@@ -250,8 +265,8 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
   let dragging = false;
   const drag = (event) => (onMark ? placeMark(at(event)) : userMoves(at(event).x));
   view.addEventListener("pointerdown", (event) => {
-    if (!onMark && layer !== "compare") return;
-    if (event.target.closest(".radar-point")) return;
+    if (!onMark && !(layer in splits)) return;
+    if (event.target.closest("button")) return;
     dragging = true;
     view.setPointerCapture(event.pointerId);
     sfx("slider");
@@ -276,11 +291,12 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
       event.preventDefault();
       const from = mark || { x: 50, y: 50 };
       placeMark({ x: clamp(from.x + step[0]), y: clamp(from.y + step[1]) });
-    } else if (layer === "compare" && step[0]) {
+    } else if (layer in splits && step[0]) {
       event.preventDefault();
-      userMoves(position + step[0] * 2);
+      userMoves(splits[layer] + step[0] * 2);
     }
   });
+  view.querySelector(".is-raw").addEventListener("click", () => { raw = raw === "after" ? "before" : "after"; scan(); drawRaw(); });
   layerSeg.addEventListener("click", (event) => {
     const button = event.target.closest("[data-layer]");
     if (button) { sfx("toggle"); setLayer(button.dataset.layer); }
@@ -466,7 +482,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
   }
 
   setChannel(channel);
-  setPosition(position);
+  setPosition(splits.compare);
 
   return {
     setLayers, setLayer, setChannel, sweep, playPasses, showPass, getPass: () => pass, showPoints, selectPoint, startMark, stopMark, clearMark, scoreMark, ping, reveal, showZone,

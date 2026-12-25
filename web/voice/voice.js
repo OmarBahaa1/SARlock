@@ -17,7 +17,7 @@ import { CLIPS } from "./clips.js";
 
 const STORAGE_KEY = "sarlock.voice.v2";
 const MS_PER_CHAR = 62; // typical speaking pace, used when there are no word events
-const REVEAL_MS_PER_CHAR = 13; // captions without sound
+const REVEAL_MS_PER_CHAR = 22; // captions without sound
 const LINE_GAP_MS = 260;
 const START_TIMEOUT_MS = 3000;
 
@@ -65,6 +65,7 @@ function hasGesture() {
 function setState(next) {
   state = next;
   listeners.forEach((fn) => fn());
+  document.dispatchEvent(new CustomEvent("sarlock:speech"));
 }
 
 function pickVoice() {
@@ -256,6 +257,12 @@ export function play() {
   // Pressing Play on a silent page means the visitor wants to hear it.
   if (state === "idle" && !audible()) setVoice(true);
   else playLine();
+}
+
+/** The line being spoken or typed, and how far it is. Null when nothing plays. Sar's mouth uses it. */
+export function getSpeech() {
+  if (state !== "playing" || !session || session.i >= session.lines.length) return null;
+  return { line: session.lines[session.i], char: session.char };
 }
 
 export function getState() {

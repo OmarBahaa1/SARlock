@@ -1,76 +1,72 @@
-# SARlock frontend and design rules
+# SARlock design and frontend rules
 
-SARlock teaches people to read real NISAR radar data. It should feel like joining a real space mission: cinematic, interactive and precise. It must never look like a generated landing page, or like a spreadsheet. These rules are strict and apply to every change under `web/`. If a request conflicts with one, say so before writing code.
+SARlock is a detective game played on real NISAR radar data. It should feel like working a case from orbit: cinematic, tactile and exact. These rules apply to everything under `web/`. If a request conflicts with one, say so before writing code.
 
-## 1. No AI slop
+## 1. Art direction: radar is the world
 
-Never add:
+- **Commit to one world.** The radar scene is the setting, not an illustration in a card. Home is a full-screen NISAR scene. A case is a radar board you play on.
+- **One signature.** The lens (two dates in one place) and the ping (a ring that takes longer over a longer distance, as radar does) are the memorable parts. Keep everything around them quiet.
+- **Take motifs from the subject:** passes, swaths, echoes, range, targets. Don't add sci-fi decoration that means nothing.
+- **Lead with the finding or the question,** not with a topic label.
+- Before building, ask: "Would this look the same for any other product?" If so, change it. Then look at screenshots and remove one thing.
 
-- Purple, cyan or multi-colour neon gradients, on backgrounds, text or borders.
-- Neon glow: coloured `text-shadow` or `box-shadow`, or bright halo borders. Soft radial light is allowed only behind the globe and on the active target, with `--light-earth` and `--light-target`.
-- Glassmorphism: no `backdrop-filter`, no frosted or stacked translucent cards.
-- Generic centred SaaS heroes: vague subtitle, three feature cards. The landing hero is left-aligned, over the Earth, with Sar in it.
-- Marketing copy: "Unlock the power of", "Revolutionize", "Seamless", "Next-generation", "Dive into".
-- Decorative badges, pills, chips, icons or emoji. A label must carry information the user needs.
-- Fake telemetry: invented coordinates, scrolling numbers, or "SYSTEM ONLINE" text.
-- Bouncing, pulsing or hover-lift effects.
-- Walls of text. A stage opens with a headline and at most three short points. Full scientific text goes in a `.more` disclosure, never deleted.
+Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identical feature cards, stock hero layouts, emoji, marketing copy, invented telemetry, or an uppercase label above every heading.
 
-## 2. Cinematic and scientific UI
+## 2. Type, space and colour
 
-References: NASA Eyes on the Earth, SpaceX mission control, figures in scientific papers.
+- **Plus Jakarta Sans**, weights 400 to 600, never heavier. Large headings use 500 with tight letter-spacing. **JetBrains Mono** (`.num`, tabular numerals) only for measurements, dates, coordinates, scores and counts.
+- Sentence case everywhere. Lines stay under about 75 characters. Text longer than one line is left-aligned.
+- Group with space first, then a 1px line, then a surface. Don't put boxes inside boxes. Different things get different shapes.
+- `--amber` is the signal: targets, markers, XP and the main action. One main action per view.
+- `--ok` and `--bad` are for results only, always with a word or icon.
+- `--data-before` (red) and `--data-after` (cyan) belong to the change map and its readings.
+- Text contrast is at least 4.5:1. Never put reading text on a bare radar image.
+- Never tint or restyle radar data. On the home page the area outside the lens is dimmed, and the lens itself is untouched. Show the date, channel, scale and legend.
 
-- **Type:** Space Grotesk for headings, large and tight. Inter for body text. JetBrains Mono only for measurements, dates and counts.
-- **Surfaces:** deep space behind (`web/sky.js`), dark layered panels in front, fine translucent borders. Only the landing headline and lead may sit directly on the photo, over its dark sky.
-- **Dividers:** 1px hairlines in `var(--line)`. Prefer a divider or whitespace to another box. Don't nest boxes.
-- **Layout:** align to a shared grid with consistent left edges. Left-align text longer than one line.
-- **Colour:** `--amber` is the only accent, for active telemetry, SAR highlights and the main action. Everything else is neutral grey.
-- **Status colours** (`--ok` for correct or solved, `--bad` for incorrect) are allowed only for that status, always with text or an icon as well.
-- **Data colours** belong to the data. Red and cyan mean "brighter before" and "brighter after" in the change maps, so don't use them as interface colours near those maps.
-- **Numerals:** coordinates, dB values, dates, areas and counts use `var(--font-mono)` with `font-variant-numeric: tabular-nums` (class `.num`). Always show units, and use a real minus sign (−) in displayed values.
-- **Images:** never filter, tint or restyle radar images. Show date, polarization and a legend.
+## 3. Game rules
 
-## 3. Real content and restraint
+- The loop is Inspect, Mark, Deduce, Decide. XP, ranks and badges live in `web/app/game.js`. A case is worth 300 XP and each award counts once.
+- XP rewards reasoning: comparing, marking, deducing, deciding. Never reward clicking for its own sake.
+- "Mark the change" scores against `zone.png`, which `scripts/change_zones.py` measures from the data. Never hand-draw a zone.
+- Clue points and the change map stay closed until the visitor has marked the change, because they give it away.
+- A miss teaches: give the distance and direction. Wrong answers cost XP but never block progress.
+- Don't name the event before the Explanation stage, in text, alt text, labels or the page title.
 
-- Write like an analyst: short, direct and specific. Say "HV fell 7.0 dB west of the cone", not "dramatic changes were revealed".
-- Every number must come from the case data in `web/data/`, with its source. Never invent or round up a result.
-- Separate what was measured from what it might mean, and state the limitation.
-- Sar may be friendly but stays brief and factual. No hype, and no stacked exclamation marks.
-- Don't name the event before the Explanation stage, in text, alt text, labels or colours.
-- Interface motion shows cause and effect and stays under 300ms. Landing entrances may take 600ms, and a radar wipe up to 2s, because it shows the change itself.
-- Only three things may loop, all slow: the star drift, the landing photo drift and the globe's rotation. The globe stops on hover, drag and keyboard focus.
-- Always respect `prefers-reduced-motion`.
+## 4. Feedback and motion
 
-### Sar's voice
+- Answer the press itself within 100 ms (`:active` scale), then show the result.
+- Every reward has the same sequence: sound, spark to the rank bar, count up, one toast. It stays under about half a second, never blocks input and never stacks.
+- Save the biggest moments for the biggest events: a direct hit, a new rank, a solved case.
+- Things arrive with `--settle` and leave faster than they came. Use `--spring` only for things that land: a marker, a pin, a badge.
+- Motion must explain a change. Animate transform, opacity and clip-path, not layout.
+- Only the star drift and the globe's rotation may loop. The globe stops on hover, drag, focus and selection.
+- Respect `prefers-reduced-motion`. Everything must work without animation.
 
-- All speech goes through `web/voice/voice.js`. Every spoken line is also a caption, and nothing is said that isn't shown.
-- At most two or three short sentences per stage. Lines and short copy live in each case's `brief.json`. The tour is in `web/tour/scenes.js`.
-- To use recorded audio, add files to `web/voice/clips/` and list them in `web/voice/clips.js`.
-- Play, Pause and Voice on/off must always be reachable. The page must work fully with the voice off.
+## 5. Sar and words
 
-## 4. Consistency
+- Sar says one or two short sentences. Lines live in each case's `brief.json`, or in the stage code when they react to the player.
+- The voice is **off by default**. All speech goes through `web/voice/voice.js`, and every spoken line is also a caption. Recorded clips go in `web/voice/clips/` and are listed in `web/voice/clips.js`.
+- A stage shows a heading, one line and one action. Full scientific text goes in a `.more` disclosure, never deleted.
+- Buttons say what happens: "Mark the change", not "Continue".
 
-- Tokens live in `:root` in `web/style.css`. Use them on the landing, map and story pages.
-- Don't hard-code colours, fonts or radii. If a token is truly missing, add it to `:root` and say why.
-- Check for an existing class before writing a new one. Edit the original rule; don't override it further down the file.
+## 6. Data
 
-| Purpose | Tokens |
-|---|---|
-| Surfaces | `--bg`, `--panel`, `--panel-solid`, `--image-bg`, `--scrim` |
-| Light | `--light-earth`, `--light-target` |
-| Change map key | `--data-before`, `--data-after` (data only) |
-| Dividers | `--line`, `--line-strong` |
-| Text | `--text`, `--body`, `--muted` |
-| Type | `--font-display`, `--font-body`, `--font-mono` |
-| Shape and motion | `--radius`, `--ease` |
-| Accent | `--amber`, `--on-accent` (text on amber) |
-| Status | `--ok`, `--bad` |
+- Every number comes from `web/data/` with its source. Never invent or round up a result.
+- Report changes from measured boxes, with an unchanged reference, not from the average of a whole scene.
+- Separate what was measured from what it may mean, and state the limits.
+- Pass visible case text through `formatData()` in `web/app/format.js`. It escapes the text and sets measurements in tabular numerals with a real minus sign.
 
-In story templates, pass visible case text through `formatData()` in `web/story/story-format.js`. It escapes the text and sets measurements and dates in tabular numerals.
+## 7. Code
+
+- Plain HTML, CSS and ES modules. No build step. Tokens live in `:root` in `web/app/base.css`. Don't hard-code colours, fonts or radii.
+- Edit the original rule instead of overriding it further down. Remove code that nothing uses.
+- Touch targets are at least 44px for game controls. Keyboard focus is always visible.
 
 ## Before finishing a UI change
 
-1. Check the landing, map and all five story stages at phone and desktop widths.
-2. Confirm nothing covers the question, answers, radar images or change map.
-3. Confirm keyboard focus is visible and text contrast is at least 4.5:1.
-4. Remove anything that doesn't help the user read the evidence.
+1. Play a whole case at phone, landscape phone and desktop sizes.
+2. Check that nothing covers the radar board, the question or the main action.
+3. Check keyboard control of the slider, the marker and the clue points.
+4. Look at the screenshots and remove anything that doesn't help solve the case.
+
+Sources for these principles: Anthropic's `frontend-design` skill, `ui-ux-pro-max`, and a study of zij.watch (its commitment to one world and its restraint, not its look).

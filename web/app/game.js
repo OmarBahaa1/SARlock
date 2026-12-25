@@ -1,0 +1,97 @@
+// Game state: XP, rank, evidence and badges. Saved in this browser only.
+// Each award counts once per case, so replaying can't add points.
+
+const STORAGE_KEY = "sarlock.game.v1";
+
+export const XP = { dates: 10, channels: 10, point: 10, mark: 100, deduce: [100, 60, 30, 10], hint: 10, decide: [50, 25, 10], retry: 15 };
+export const CASE_MAX = 300; // 10 + 10 + 3 × 10 + 100 + 100 + 50
+
+export const RANKS = [
+  { name: "Cadet", from: 0 },
+  { name: "Analyst", from: 200 },
+  { name: "Lead Detective", from: 450 },
+];
+
+export const BADGES = [
+  { id: "dates", icon: "fa-clock-rotate-left", name: "Two-pass check", how: "Compare both dates", has: (c) => "dates" in c.xp },
+  { id: "channels", icon: "fa-layer-group", name: "Dual channel", how: "View HH and HV", has: (c) => "channels" in c.xp },
+  { id: "points", icon: "fa-magnifying-glass", name: "Field inspector", how: "Inspect every clue point", has: (c) => ["hs-1", "hs-2", "hs-3"].every((k) => k in c.xp) },
+  { id: "mark", icon: "fa-crosshairs", name: "Sharp eye", how: "Mark the change at 80 XP or more", has: (c) => c.xp.mark >= 80 },
+  { id: "deduce", icon: "fa-lightbulb", name: "First call", how: "Right first time, no hints", has: (c) => c.xp.deduce === XP.deduce[0] },
+  { id: "decide", icon: "fa-scale-balanced", name: "Sound judgement", how: "Best decision first time", has: (c) => c.xp.decide === XP.decide[0] },
+];
+
+let state = read();
+
+function read() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.cases) return saved;
+  } catch (err) {
+    // Blocked or damaged storage: start fresh.
+  }
+  return { cases: {} };
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    // Progress still holds until the page is closed.
+  }
+}
+
+function emit(detail = {}) {
+  document.dispatchEvent(new CustomEvent("sarlock:game", { detail }));
+}
+
+/** Saved record of one case. Use update() to change it. */
+export function record(id) {
+  if (!state.cases[id]) state.cases[id] = { xp: {}, stage: 0, wrong: [], hints: 0, solved: false };
+  return state.cases[id];
+}
+
+export function update(id, changes) {
+  Object.assign(record(id), changes);
+  save();
+  emit();
+}
+
+export const caseXp = (id) => Object.values(record(id).xp).reduce((sum, n) => sum + n, 0);
+export const totalXp = () => Object.keys(state.cases).reduce((sum, id) => sum + caseXp(id), 0);
+export const solvedCount = () => Object.values(state.cases).filter((c) => c.solved).length;
+export const badges = (id) => BADGES.map((b) => ({ ...b, earned: b.has(record(id)) }));
+
+export function rank(xp = totalXp()) {
+  const index = RANKS.findLastIndex((r) => xp >= r.from);
+  return { ...RANKS[index], index, next: RANKS[index + 1] || null };
+}
+
+/** Give XP for `key` once. Returns the XP gained, or 0 if it was already scored. */
+export function award(id, key, xp, label) {
+  const c = record(id);
+  if (key in c.xp) return 0;
+  const oldRank = rank().index;
+  const had = badges(id).filter((b) => b.earned).map((b) => b.id);
+  c.xp[key] = xp;
+  save();
+  emit({
+    gained: xp,
+    label,
+    rankUp: rank().index > oldRank ? rank().name : null,
+    badges: badges(id).filter((b) => b.earned && !had.includes(b.id)),
+  });
+  return xp;
+}
+
+export function reset() {
+  state = { cases: {} };
+  save();
+  emit({ reset: true });
+}
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== STORAGE_KEY) return;
+  state = read();
+  emit();
+});

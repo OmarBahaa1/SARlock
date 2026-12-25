@@ -4,8 +4,13 @@
     "question": "What turned this river valley dark in 12 days?"
   },
   "discovery": {
-    "instruction": "Drag to compare the two dates, then open the marked points.",
-    "legend": { "before": "Brighter on January 5", "after": "Brighter on January 17", "same": "Little change" }
+    "instruction": "Drag the slider and switch channels. Then mark the spot.",
+    "legend": {
+      "before": "Brighter on January 5",
+      "after": "Brighter on January 17",
+      "same": "Little change"
+    },
+    "mark": "Where did the ground go dark?"
   },
   "challenge": {
     "question": "What made the ground along this river go dark?",
@@ -18,15 +23,34 @@
     "headline": "Floodwater turned the valley into a radar mirror.",
     "points": [
       "Calm water reflects radar away from the satellite, so it looks dark.",
-      "HH and HV both dropped along the river and in the southeastern fields.",
-      "Water already there in the southwest was dark on both dates, so it shows no change."
+      "The river corridor and the southeastern fields both went dark in HH and HV.",
+      "The southwest basin was already dark, so it shows almost no change."
     ],
-    "readings_label": "Average brightness of the whole 30 km scene",
+    "readings_label": "HH brightness change, 900 × 900 m boxes",
     "readings": [
-      { "label": "HH", "before": "-11.98", "after": "-10.90", "change": "+1.08" },
-      { "label": "HV", "before": "-18.83", "after": "-18.40", "change": "+0.43" }
+      {
+        "label": "River corridor",
+        "point": "hs-1",
+        "before": "-8.08",
+        "after": "-17.70",
+        "change": "-9.62"
+      },
+      {
+        "label": "Farm fields",
+        "point": "hs-2",
+        "before": "-9.40",
+        "after": "-16.61",
+        "change": "-7.21"
+      },
+      {
+        "label": "Unchanged basin",
+        "point": "hs-3",
+        "before": "-16.76",
+        "after": "-16.83",
+        "change": "-0.07"
+      }
     ],
-    "readings_note": "The scene got slightly brighter overall, even though the flooded corridor got darker. Wetter soil around it or calibration differences may explain that.",
+    "readings_note": "Most other ground got brighter (median +2.66 dB). Wetter soil or calibration differences may explain that.",
     "detected": [
       "HH shows the contrast between rough land and smooth water.",
       "HV drops when low crops go under water.",
@@ -52,10 +76,25 @@
     ]
   },
   "voice": {
-    "encounter": ["Chókwè, on the Limpopo River.", "In twelve days, this valley went dark on radar. Let's find out why."],
-    "discovery": ["Drag the slider to compare the two dates.", "On the change map, red was brighter before."],
-    "challenge": ["It went dark along the river and across flat fields.", "What does that?"],
-    "explanation": ["It was a flood.", "Calm water acts like a mirror. It sends the radar away, so flooded ground looks dark."],
-    "impact": ["You have the map. Responders are waiting.", "Where do you send them?"]
+    "encounter": [
+      "Chókwè, on the Limpopo River.",
+      "In twelve days, this valley went dark on radar. Let's find out why."
+    ],
+    "discovery": [
+      "Drag the slider to compare the two dates.",
+      "Look for ground that went from bright to dark."
+    ],
+    "challenge": [
+      "It went dark along the river and across flat fields.",
+      "What does that?"
+    ],
+    "explanation": [
+      "It was a flood.",
+      "Calm water acts like a mirror. It sends the radar away, so flooded ground looks dark."
+    ],
+    "impact": [
+      "You have the map. Responders are waiting.",
+      "Where do you send them?"
+    ]
   }
 }

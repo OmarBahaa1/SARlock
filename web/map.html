@@ -2,86 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SARlock</title>
-    <link rel="icon" type="image/png" href="assets/images/logo_nobg_circular.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="audio/sound-control.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <script src="audio/audio-manager.js" defer></script>
-    <script src="about/about.js" defer></script>
-    <script src="progress/case-progress.js" defer></script>
-    <script src="map.js" defer></script>
-    <script type="module" src="sky.js"></script>
-    <script type="module" src="map-guide.js"></script>
+    <!-- Old address. The app now lives in index.html. -->
+    <script>location.replace("index.html#map");</script>
 </head>
-<body id="map-page">
-    <nav class="topbar" aria-label="Main">
-        <a class="logo" href="index.html" aria-label="SARlock home">
-            <img src="assets/images/logo_nobg_circular.png" alt="">
-        </a>
-        <div class="nav-tools">
-            <div id="sound-control"></div>
-            <button type="button" class="tool-btn" data-about>About</button>
-            <a class="tool-btn" href="https://github.com/OmarBahaa1/SARlock" target="_blank" rel="noopener" aria-label="GitHub repository">
-                <i class="fa-brands fa-github" aria-hidden="true"></i>
-            </a>
-        </div>
-    </nav>
-    <main class="explorer">
-        <div class="globe-bay">
-            <p id="globe-status" class="globe-status" role="status">Loading the globe…</p>
-            <model-viewer
-                id="earth"
-                class="viewer"
-                alt="A 3D model of the Earth"
-                camera-controls
-                camera-orbit="-107.5deg 61deg auto"
-                interaction-prompt="none"
-                interpolation-decay="160"
-                auto-rotate-delay="1200"
-                rotation-per-second="4deg"
-                touch-action="pan-y">
-
-                <!-- Replaces the viewer's own progress bar; #globe-status covers loading. -->
-                <div slot="progress-bar"></div>
-                <div class="hotspot" slot="hotspot-chokwe" data-case-id="case-01" data-visibility-attribute="visible"
-                    data-position="-0.495216m -0.415170m -0.763148m" 
-                    data-normal="-0.495216m -0.415170m -0.763148m"
-                    data-info="Chókwè District, Gaza Province, Mozambique">
-                    <a href="story.html?case=case-01" data-sound="case-select"></a>
-                    <p class="label">Mozambique</p>
-                </div>
-                <div class="hotspot" slot="hotspot-russia" data-case-id="case-02" data-visibility-attribute="visible"
-                    data-position="-0.19610626608373827m 0.823825883597045m 0.5316048287472055m" 
-                    data-normal="-0.20147444199664408m 0.8276511716682419m 0.5238335491912748m"
-                    data-info="Eastern Kamchatka Highlands, Russia">
-                    <a href="story.html?case=case-02" data-sound="case-select"></a>
-                    <p class="label">Russia</p> 
-                </div>
-
-            </model-viewer>
-        </div>
-        <section class="case-panel" aria-labelledby="case-panel-title">
-            <header>
-                <h1 id="case-panel-title">Case files</h1>
-                <span id="case-count" class="case-count num"></span>
-            </header>
-            <ul id="case-list" class="case-list"></ul>
-            <div class="comms">
-                <img src="assets/narrator/explaining_nobg.png" alt="">
-                <div>
-                    <p id="map-says"></p>
-                    <div id="map-voice"></div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js" onerror="globeFailed()"></script>
-</body>
+<body><a href="index.html#map">Open SARlock</a></body>
 </html>

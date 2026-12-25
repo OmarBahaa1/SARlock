@@ -52,12 +52,11 @@
 
   // Elements that get a hover sound when the mouse enters them.
   const HOVER_SELECTOR = [
-    ".story-btn", ".option", ".choice", ".channel-btn", ".tab",
-    ".hotspot", ".case-link", ".sar-next", ".sound-toggle", "#start-btn",
+    ".btn", ".option", ".reading", ".target", ".pin", ".radar-point", ".seg button", ".sound-toggle",
   ].join(", ");
 
   // Buttons that get a click sound unless they set data-sound themselves.
-  const DEFAULT_CLICK_SELECTOR = ".story-btn, .sar-next";
+  const DEFAULT_CLICK_SELECTOR = ".btn:not([data-sound])";
 
   // ---------- state ----------
 

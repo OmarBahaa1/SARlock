@@ -179,6 +179,13 @@
       "sar": {
         "pose": "amazed",
         "dialogue": "Switch to HV and slide between August 22 and October 9! Watch the central mound: a bright cyan finger pushed east while the slopes just west of it turned deep red."
+      },
+      "change_zone": {
+        "image": "zone.png",
+        "direction": "brighter",
+        "scene_km": 18.0,
+        "rule": "HH and HV both rose by at least 3 dB after 5×5-pixel averaging; parts under 40 pixels removed",
+        "source_id": "s1"
       }
     },
     {

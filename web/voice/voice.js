@@ -3,7 +3,11 @@
 // A line is played by the first source that works:
 //   1. a recorded clip from clips.js
 //   2. the browser's speech synthesis
-//   3. a silent timer, only when the caller asks for timed captions (the tour)
+//   3. a silent timer: reading pace for the tour, a quick reveal everywhere else
+//
+// The voice is off until the visitor turns it on. Browser voices vary a lot, so
+// captions carry the story and recorded clips can replace the speech later.
+//
 // Captions follow whichever source is running, so callers never care which.
 //
 // Browsers block speech until the visitor has clicked or pressed a key on the
@@ -11,8 +15,9 @@
 
 import { CLIPS } from "./clips.js";
 
-const STORAGE_KEY = "sarlock.voice.v1";
+const STORAGE_KEY = "sarlock.voice.v2";
 const MS_PER_CHAR = 62; // typical speaking pace, used when there are no word events
+const REVEAL_MS_PER_CHAR = 13; // captions without sound
 const LINE_GAP_MS = 260;
 const START_TIMEOUT_MS = 3000;
 
@@ -39,9 +44,9 @@ let speechBroken = false; // no working speech engine: stop waiting for it on ev
 
 function readSetting() {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== "off";
+    return localStorage.getItem(STORAGE_KEY) === "on";
   } catch (err) {
-    return true;
+    return false;
   }
 }
 
@@ -97,7 +102,7 @@ function advance(char) {
 }
 
 function playTimed(line, id) {
-  const ms = Math.max(700, (line.length - session.char) * MS_PER_CHAR);
+  const ms = (line.length - session.char) * (session.timed ? MS_PER_CHAR : REVEAL_MS_PER_CHAR);
   const stopPace = pace(line, session.char, ms);
   const timer = setTimeout(() => id === run && lineDone(), ms);
   stopSource = () => {
@@ -118,13 +123,13 @@ function playClip(line, id) {
   });
   audio.addEventListener("ended", () => id === run && lineDone());
   audio.addEventListener("error", () => id === run && playSpeech(line, id));
-  audio.play().catch(() => id === run && silent(line, id));
+  audio.play().catch(() => id === run && playTimed(line, id));
   stopSource = () => audio.pause();
 }
 
 function playSpeech(line, id) {
   if (!synth || speechBroken) {
-    silent(line, id);
+    playTimed(line, id);
     return;
   }
   const from = Math.floor(session.char);
@@ -144,7 +149,7 @@ function playSpeech(line, id) {
     clearTimeout(limit);
     stopPace();
     synth.cancel();
-    silent(line, id);
+    playTimed(line, id);
   };
 
   utterance.onstart = () => {
@@ -175,12 +180,6 @@ function playSpeech(line, id) {
   };
 }
 
-/** No sound for this line: keep timed captions moving, otherwise just show the text. */
-function silent(line, id) {
-  if (session.timed) playTimed(line, id);
-  else rest();
-}
-
 /** Stop, with the whole caption readable. Play starts it again. */
 function rest() {
   halt();
@@ -199,7 +198,7 @@ function playLine() {
   session.caption.line(session.i);
   setState("playing");
   waiting = audible() && !hasGesture();
-  if (!audible() || waiting) silent(line, id);
+  if (!audible() || waiting) playTimed(line, id);
   else if (CLIPS[line]) playClip(line, id);
   else playSpeech(line, id);
 }
@@ -210,7 +209,7 @@ function lineDone() {
   session.i += 1;
   session.char = 0;
   if (session.i < session.lines.length) {
-    const timer = setTimeout(playLine, LINE_GAP_MS);
+    const timer = setTimeout(playLine, audible() || session.timed ? LINE_GAP_MS : 90);
     stopSource = () => clearTimeout(timer);
     return;
   }
@@ -224,7 +223,7 @@ function lineDone() {
 /**
  * Speak one line or a list of lines, replacing whatever is playing.
  *   caption: from createCaption()
- *   timed:   keep going at reading pace when there is no sound
+ *   timed:   without sound, keep to reading pace instead of a quick reveal
  *   auto:    false shows the caption and waits for Play
  *   onEnd:   called after the last line, not when interrupted
  */
@@ -343,7 +342,8 @@ export function createCaption(el, { single = false } = {}) {
 
 /**
  * Play / Pause and Voice on / off buttons. The tour passes its own transport,
- * because it also has pauses between scenes. Returns a function that updates the buttons.
+ * because it also has pauses between scenes. Returns a function that updates the
+ * buttons (tour) or removes them (everywhere else).
  */
 export function mountControls(host, transport = {}) {
   const isPlaying = transport.isPlaying || (() => state === "playing");
@@ -353,7 +353,7 @@ export function mountControls(host, transport = {}) {
   host.setAttribute("aria-label", "Sar's voice");
   host.innerHTML = `
     <button type="button" class="tool-btn" data-sound="none"><i aria-hidden="true"></i><span></span></button>
-    <button type="button" class="tool-btn" data-sound="none"><i aria-hidden="true"></i><span>Voice</span></button>`;
+    <button type="button" class="tool-btn" data-sound="none"><i aria-hidden="true"></i><span></span></button>`;
   const [playBtn, voiceBtn] = host.querySelectorAll("button");
 
   function sync() {
@@ -363,6 +363,10 @@ export function mountControls(host, transport = {}) {
     playBtn.setAttribute("aria-label", playing ? "Pause Sar" : "Play Sar");
     playBtn.title = playing ? "Pause Sar" : "Play Sar";
     const on = audible();
+    // Without a voice there is nothing to pause, except in the tour.
+    playBtn.hidden = !on && !transport.toggle;
+    voiceBtn.lastElementChild.textContent = on ? "Voice on" : "Voice off";
+    voiceBtn.setAttribute("aria-pressed", String(on));
     voiceBtn.firstElementChild.className = `fa-solid ${on ? "fa-microphone" : "fa-microphone-slash"}`;
     voiceBtn.setAttribute("aria-label", on ? "Mute Sar's voice" : "Turn on Sar's voice");
     voiceBtn.title = voiceBtn.getAttribute("aria-label");
@@ -372,5 +376,6 @@ export function mountControls(host, transport = {}) {
   voiceBtn.addEventListener("click", () => setVoice(!audible()));
   listeners.add(sync);
   sync();
-  return sync;
+  if (transport.toggle) return sync;
+  return () => listeners.delete(sync);
 }

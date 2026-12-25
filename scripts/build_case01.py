@@ -1,6 +1,8 @@
-﻿import os, json, pathlib
+import json
 
-case_dir = pathlib.Path("data/case-01-chokwe")
+from change_zones import DATA, load_scene, measure_boxes, median_change, write_zone
+
+case_dir = DATA / "case-01-chokwe"
 case_dir.mkdir(parents=True, exist_ok=True)
 
 # 1. Verify all 6 GCOV images exist
@@ -11,6 +13,22 @@ required_images = [
 ]
 for img in required_images:
     assert (case_dir / img).exists(), f"Missing image: {case_dir / img}"
+
+# Brightness in three fixed 900 m x 900 m boxes (15 x 15 pixels of 60 m).
+# The corridor and field boxes sit inside the ground that went dark. The basin was
+# already dark on January 5, so it shows how much a stable surface moved.
+BOXES = {"corridor": (45, 34), "fields": (86, 76), "basin": (14, 80)}
+scene = load_scene("case-01")
+boxes = measure_boxes(scene, BOXES, 15)
+land_shift = {pol: median_change(scene, pol) for pol in ("HH", "HV")}
+print("boxes:", json.dumps(boxes), "| scene median change:", land_shift)
+
+def sentence(name, verb):
+    parts = [f"{pol} {verb} from {b:.2f} to {a:.2f} dB ({d:+.2f} dB)" for pol, (b, a, d) in boxes[name].items()]
+    return " and ".join(parts) + " over a 900 \u00d7 900 m box"
+
+def change(name, pol):
+    return f"{boxes[name][pol][2]:+.2f} dB"
 
 # 2. Build clean UTF-8 data/index.json
 index_data = {
@@ -47,7 +65,14 @@ index_data = {
     ]
 }
 
-with open("data/index.json", "w", encoding="utf-8") as f:
+# Keep the other cases and resources that are already in the index.
+index_path = DATA / "index.json"
+if index_path.exists():
+    current = json.loads(index_path.read_text(encoding="utf-8"))
+    others = [c for c in current["cases"] if c["id"] != "case-01"]
+    index_data = {**current, "cases": index_data["cases"] + others}
+
+with open(index_path, "w", encoding="utf-8", newline="\n") as f:
     json.dump(index_data, f, indent=2, ensure_ascii=False)
 
 # 3. Build clean UTF-8 data/case-01-chokwe/case-01.json
@@ -165,24 +190,24 @@ case_data = {
             "hotspots": [
                 {
                     "id": "hs-1",
-                    "x": 48,
-                    "y": 31,
-                    "label": "Winding River Corridor",
-                    "description": "A broad dark band flanks the main channel on January 17, appearing bright red in both HH and HV change maps."
+                    "x": BOXES["corridor"][0],
+                    "y": BOXES["corridor"][1],
+                    "label": "River Corridor",
+                    "description": f"Dark on January 17, bright on January 5. HH changed by {change('corridor', 'HH')} and HV by {change('corridor', 'HV')}."
                 },
                 {
                     "id": "hs-2",
-                    "x": 86,
-                    "y": 78,
+                    "x": BOXES["fields"][0],
+                    "y": BOXES["fields"][1],
                     "label": "Southeastern Rectangular Plots",
-                    "description": "Geometric irrigated farm blocks shifted sharply from moderate gray to dark in both polarizations."
+                    "description": f"Rectangular farm blocks went dark in both channels. HH changed by {change('fields', 'HH')} and HV by {change('fields', 'HV')}."
                 },
                 {
                     "id": "hs-3",
-                    "x": 18,
-                    "y": 84,
-                    "label": "Southwestern Dark Basins",
-                    "description": "Existing low-backscatter basins remain dark in both passes, showing near-zero change (gray/black) in the difference map."
+                    "x": BOXES["basin"][0],
+                    "y": BOXES["basin"][1],
+                    "label": "Southwestern Dark Basin",
+                    "description": f"Dark on both dates. HH changed by only {change('basin', 'HH')} and HV by {change('basin', 'HV')}, so it is the reference for no change."
                 }
             ],
             "sar": {
@@ -223,8 +248,10 @@ case_data = {
                 "event_label": "Flood",
                 "summary": "Overflow and inundation along the Limpopo River covered surrounding agricultural fields around Ch\u00f3kw\u00e8 between January 5 and January 17, 2026. Standing water replaced rough soil and low crops with a smooth surface that reflected NISAR's L-band radar pulses away from the sensor, producing the wide dark swath on January 17 and the bright red corridor in the change map.",
                 "metrics": [
-                    { "label": "Window Mean HH (dB)", "value": "Shifted from -11.98 dB to -10.90 dB (mean of dB pixels across 30 km window; see caveat on surrounding soil moisture)", "source_id": "s1" },
-                    { "label": "Window Mean HV (dB)", "value": "Shifted from -18.83 dB to -18.40 dB (mean of dB pixels across 30 km window)", "source_id": "s1" },
+                    { "label": "River Corridor (hs-1, 900 m box)", "value": sentence("corridor", "fell"), "source_id": "s1" },
+                    { "label": "Southeastern Fields (hs-2, 900 m box)", "value": sentence("fields", "fell"), "source_id": "s1" },
+                    { "label": "Unchanged Reference: Dark Basin (hs-3, 900 m box)", "value": sentence("basin", "went"), "source_id": "s1" },
+                    { "label": "Whole Scene, Median Pixel Change", "value": f"HH {land_shift['HH']:+.2f} dB and HV {land_shift['HV']:+.2f} dB: most ground outside the dark zone got brighter", "source_id": "s1" },
                     { "label": "Display Stretch (2%\u201398%)", "value": "-19.47 to -4.16 dB (HH) and -25.03 to -11.62 dB (HV)", "source_id": "s1" }
                 ]
             },
@@ -244,7 +271,7 @@ case_data = {
                 },
                 "polarization_note": "We report the observed brightness changes in both HH and HV for this specific BETA GCOV image pair without generalizing them into a universal classification rule, and we do not convert brightness differences directly into floodwater area."
             },
-            "limitations": "This analysis uses BETA (pre-calibration) NISAR L2 GCOV data, which is not yet fully calibrated and can show radiometric artifacts such as banding across the swath. Broad cyan brightening outside the river valley (which raised the window mean HH by +1.08 dB despite local darkening in flooded fields) likely reflects increased soil moisture across surrounding terrain or calibration differences between the two BETA files and cannot be separated without ground validation.",
+            "limitations": f"This analysis uses BETA (pre-calibration) NISAR L2 GCOV data, which is not yet fully calibrated and can show radiometric artifacts such as banding across the swath. Most ground outside the river valley brightened (median pixel change {land_shift['HH']:+.2f} dB in HH and {land_shift['HV']:+.2f} dB in HV), while the dark reference basin barely moved. The brightening likely reflects increased soil moisture across surrounding terrain or calibration differences between the two BETA files and cannot be separated without ground validation.",
             "sar": {
                 "pose": "explaining",
                 "dialogue": "Here is the science behind what you saw: calm standing water acts like a mirror to L-band microwaves, bouncing the signal away from my antenna so flooded fields turn dark."
@@ -298,7 +325,7 @@ with open(case_dir / "case-01.json", "w", encoding="utf-8") as f:
     json.dump(case_data, f, indent=2, ensure_ascii=False)
 
 # 4. Automated Verification (UTF-8 integrity + Anti-Spoiler + Schema + Images)
-raw_idx = open("data/index.json", encoding="utf-8").read()
+raw_idx = open(DATA / "index.json", encoding="utf-8").read()
 raw_c01 = open(case_dir / "case-01.json", encoding="utf-8").read()
 assert "Ch\u00f3kw\u00e8" in raw_idx and "Ch\u00f3kw\u00e8" in raw_c01, "UTF-8 check failed!"
 assert "\u00c3" not in raw_idx and "\u00c3" not in raw_c01, "Mojibake detected!"
@@ -323,5 +350,8 @@ pre_reveal_text = json.dumps({
 found_banned = [w for w in banned if w in pre_reveal_text]
 assert not found_banned, f"SPOILER FOUND: {found_banned}"
 assert [e["stage"] for e in case_data["experiences"]] == ["encounter", "discovery", "challenge", "explanation", "impact"]
+
+# The mask for the "Mark the change" game, written into the case file just saved.
+write_zone("case-01")
 
 print("ALL UTF-8, ANTI-SPOILER, IMAGE & SCHEMA CHECKS PASSED!")

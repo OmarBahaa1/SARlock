@@ -130,29 +130,36 @@
       "hotspots": [
         {
           "id": "hs-1",
-          "x": 48,
-          "y": 31,
-          "label": "Winding River Corridor",
-          "description": "A broad dark band flanks the main channel on January 17, appearing bright red in both HH and HV change maps."
+          "x": 45,
+          "y": 34,
+          "label": "River Corridor",
+          "description": "Dark on January 17, bright on January 5. HH changed by -9.62 dB and HV by -6.40 dB."
         },
         {
           "id": "hs-2",
           "x": 86,
-          "y": 78,
+          "y": 76,
           "label": "Southeastern Rectangular Plots",
-          "description": "Geometric irrigated farm blocks shifted sharply from moderate gray to dark in both polarizations."
+          "description": "Rectangular farm blocks went dark in both channels. HH changed by -7.21 dB and HV by -4.74 dB."
         },
         {
           "id": "hs-3",
-          "x": 18,
-          "y": 84,
-          "label": "Southwestern Dark Basins",
-          "description": "Existing low-backscatter basins remain dark in both passes, showing near-zero change (gray/black) in the difference map."
+          "x": 14,
+          "y": 80,
+          "label": "Southwestern Dark Basin",
+          "description": "Dark on both dates. HH changed by only -0.07 dB and HV by -0.02 dB, so it is the reference for no change."
         }
       ],
       "sar": {
         "pose": "amazed",
         "dialogue": "Slide between January 5 and January 17! Notice how a wide dark corridor suddenly appears along the river bends and fills those rectangular farm plots to the southeast."
+      },
+      "change_zone": {
+        "image": "zone.png",
+        "direction": "darker",
+        "scene_km": 30.0,
+        "rule": "HH and HV both fell by at least 3 dB after 5×5-pixel averaging; parts under 40 pixels removed",
+        "source_id": "s1"
       }
     },
     {
@@ -189,13 +196,23 @@
         "summary": "Overflow and inundation along the Limpopo River covered surrounding agricultural fields around Chókwè between January 5 and January 17, 2026. Standing water replaced rough soil and low crops with a smooth surface that reflected NISAR's L-band radar pulses away from the sensor, producing the wide dark swath on January 17 and the bright red corridor in the change map.",
         "metrics": [
           {
-            "label": "Window Mean HH (dB)",
-            "value": "Shifted from -11.98 dB to -10.90 dB (mean of dB pixels across 30 km window; see caveat on surrounding soil moisture)",
+            "label": "River Corridor (hs-1, 900 m box)",
+            "value": "HH fell from -8.08 to -17.70 dB (-9.62 dB) and HV fell from -17.25 to -23.65 dB (-6.40 dB) over a 900 × 900 m box",
             "source_id": "s1"
           },
           {
-            "label": "Window Mean HV (dB)",
-            "value": "Shifted from -18.83 dB to -18.40 dB (mean of dB pixels across 30 km window)",
+            "label": "Southeastern Fields (hs-2, 900 m box)",
+            "value": "HH fell from -9.40 to -16.61 dB (-7.21 dB) and HV fell from -19.81 to -24.55 dB (-4.74 dB) over a 900 × 900 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Unchanged Reference: Dark Basin (hs-3, 900 m box)",
+            "value": "HH went from -16.76 to -16.83 dB (-0.07 dB) and HV went from -23.63 to -23.65 dB (-0.02 dB) over a 900 × 900 m box",
+            "source_id": "s1"
+          },
+          {
+            "label": "Whole Scene, Median Pixel Change",
+            "value": "HH +2.66 dB and HV +1.32 dB: most ground outside the dark zone got brighter",
             "source_id": "s1"
           },
           {
@@ -224,7 +241,7 @@
         },
         "polarization_note": "We report the observed brightness changes in both HH and HV for this specific BETA GCOV image pair without generalizing them into a universal classification rule, and we do not convert brightness differences directly into floodwater area."
       },
-      "limitations": "This analysis uses BETA (pre-calibration) NISAR L2 GCOV data, which is not yet fully calibrated and can show radiometric artifacts such as banding across the swath. Broad cyan brightening outside the river valley (which raised the window mean HH by +1.08 dB despite local darkening in flooded fields) likely reflects increased soil moisture across surrounding terrain or calibration differences between the two BETA files and cannot be separated without ground validation.",
+      "limitations": "This analysis uses BETA (pre-calibration) NISAR L2 GCOV data, which is not yet fully calibrated and can show radiometric artifacts such as banding across the swath. Most ground outside the river valley brightened (median pixel change +2.66 dB in HH and +1.32 dB in HV), while the dark reference basin barely moved. The brightening likely reflects increased soil moisture across surrounding terrain or calibration differences between the two BETA files and cannot be separated without ground validation.",
       "sar": {
         "pose": "explaining",
         "dialogue": "Here is the science behind what you saw: calm standing water acts like a mirror to L-band microwaves, bouncing the signal away from my antenna so flooded fields turn dark."

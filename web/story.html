@@ -2,60 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SARlock — Case Story</title>
-    <link rel="icon" type="image/png" href="assets/images/logo_nobg_circular.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="story.css">
-    <link rel="stylesheet" href="audio/sound-control.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <script src="audio/audio-manager.js" defer></script>
-    <script src="about/about.js" defer></script>
-    <script src="progress/case-progress.js" defer></script>
-    <script type="module" src="sky.js"></script>
-    <script type="module" src="story/story.js"></script>
+    <title>SARlock</title>
+    <!-- Old address. The app now lives in index.html. -->
+    <script>location.replace("index.html#case/" + (new URLSearchParams(location.search).get("case") || ""));</script>
 </head>
-<body id="story-page" class="story-body">
-    <div id="story-scroll" class="story-scroll" tabindex="-1">
-    <nav class="topbar" aria-label="Main">
-        <a class="logo" href="index.html" aria-label="SARlock home">
-            <img src="assets/images/logo_nobg_circular.png" alt="">
-        </a>
-        <div class="nav-tools">
-            <div id="sound-control"></div>
-            <button type="button" class="tool-btn" data-about>About</button>
-            <a class="tool-btn" href="https://github.com/OmarBahaa1/SARlock" target="_blank" rel="noopener" aria-label="GitHub repository">
-                <i class="fa-brands fa-github" aria-hidden="true"></i>
-            </a>
-        </div>
-    </nav>
-
-    <main id="story-root" class="story-root" aria-live="polite">
-        <div id="story-loading" class="story-state">
-            <p>Loading the case...</p>
-        </div>
-        <div id="story-error" class="story-state story-error" hidden>
-            <p id="story-error-text"></p>
-            <a class="story-btn" href="map.html">Back to Earth Explorer</a>
-        </div>
-    </main>
-    </div>
-
-    <!-- Console: Sar and the stage dots. It has its own row under the scrolling
-         area, so it never covers the question, answers or radar images. -->
-    <footer class="console">
-        <aside id="sar" class="sar" data-state="idle" aria-label="Sar, your guide">
-            <img id="sar-img" src="assets/narrator/greeting_nobg.png" alt="Sar">
-            <div id="sar-bubble" class="sar-bubble" role="status">
-                <p id="sar-text"></p>
-                <button type="button" id="sar-next" class="sar-next" hidden>Continue</button>
-            </div>
-        </aside>
-        <div id="sar-voice"></div>
-        <nav id="stage-nav" class="stage-nav" aria-label="Story stages" hidden></nav>
-    </footer>
-</body>
+<body><a href="index.html#map">Open SARlock</a></body>
 </html>

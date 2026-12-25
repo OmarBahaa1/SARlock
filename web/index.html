@@ -4,48 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SARlock</title>
+    <meta name="description" content="Solve real cases with NASA-ISRO NISAR radar images: compare two passes, mark what changed, name the cause.">
+    <meta name="theme-color" content="#04070d">
+    <link rel="icon" type="image/png" href="assets/images/logo_nobg_circular.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="tour/tour.css">
+    <!-- Outside styles load without blocking, so a slow network can't hold up the start. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="audio/sound-control.css">
-    <link rel="icon" type="image/png" href="assets/images/logo_nobg_circular.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="app/base.css">
+    <link rel="stylesheet" href="app/home.css">
+    <link rel="stylesheet" href="app/map.css">
+    <link rel="stylesheet" href="app/case.css">
+    <link rel="stylesheet" href="tour/tour.css">
     <script src="audio/audio-manager.js" defer></script>
     <script src="about/about.js" defer></script>
     <script type="module" src="sky.js"></script>
-    <script type="module" src="landing.js"></script>
+    <script type="module" src="app/main.js"></script>
 </head>
-<body class="landing">
-    <nav class="topbar" aria-label="Main">
-        <a class="logo" href="index.html" aria-label="SARlock home">
-            <img src="assets/images/logo_nobg_circular.png" alt="">
-        </a>
-        <div class="nav-tools">
-            <div id="sound-control"></div>
-            <button type="button" class="tool-btn" data-about>About</button>
-            <a class="tool-btn" href="https://github.com/OmarBahaa1/SARlock" target="_blank" rel="noopener" aria-label="GitHub repository">
-                <i class="fa-brands fa-github" aria-hidden="true"></i>
-            </a>
-        </div>
-    </nav>
-    <main class="hero">
-        <div class="hero-copy">
-            <h1>Every Disaster Leaves a Trace</h1>
-            <p class="hero-lead">Two radar passes. One changed landscape. Work out what happened from real NISAR data.</p>
-            <div class="hero-actions">
-                <a href="map.html" id="start-btn" class="btn-primary" data-sound="enter">Start Mission</a>
-                <button type="button" id="tour-btn" class="btn-secondary" data-sound="none">60-Second Guided Tour</button>
-            </div>
-        </div>
-        <aside class="hero-sar" aria-label="Sar, your guide">
-            <img src="assets/narrator/greeting_nobg.png" width="144" height="178" alt="Sar, a small robot with a radar dish, waving">
-            <div class="hero-says">
-                <p id="hello"></p>
-                <div id="hello-voice"></div>
-            </div>
-        </aside>
-    </main>
+<body>
+    <header class="hud" aria-label="Mission bar"></header>
+    <main id="view" tabindex="-1"></main>
+    <div id="toasts" class="toasts" role="status"></div>
+    <noscript>SARlock needs JavaScript.</noscript>
 </body>
 </html>

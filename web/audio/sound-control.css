@@ -1,5 +1,5 @@
 /* Sound control (mute button + volume) and the nav wrapper that holds it.
-   Tokens come from style.css. */
+   Tokens come from app/base.css. */
 
 .nav-tools {
   display: flex;
@@ -25,7 +25,7 @@
   color: var(--body);
   font-size: 16px;
   cursor: pointer;
-  transition: border-color var(--ease);
+  transition: border-color var(--fast);
 }
 
 .sound-control .sound-toggle:hover {

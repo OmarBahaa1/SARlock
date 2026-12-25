@@ -1,7 +1,7 @@
 // The guided tour: plays the scenes in scenes.js in a full-screen dialog.
 // It stays on one page, because browsers silence speech after a page change.
 import * as voice from "../voice/voice.js";
-import { escapeHtml, formatData } from "../story/story-format.js";
+import { escapeHtml, formatData } from "../app/format.js";
 import { CASE_FOLDER, SCENES } from "./scenes.js";
 
 let dialog = null;
@@ -34,8 +34,8 @@ function build() {
         <h2></h2>
         <ul class="tour-options"></ul>
         <div class="tour-end">
-          <a class="btn-primary" href="story.html?case=case-02" data-sound="enter">Solve the next case</a>
-          <a class="btn-secondary" href="map.html" data-sound="enter">Open the globe</a>
+          <a class="btn-primary" href="#case/case-02" data-sound="none">Solve the next case</a>
+          <a class="btn-secondary" href="#map" data-sound="none">Open the globe</a>
         </div>
       </div>
     </div>

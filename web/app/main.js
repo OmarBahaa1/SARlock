@@ -1,6 +1,6 @@
 // SARlock app: one page, several views. The mission bar stays while views change.
 //   #            first screen
-//   #intro       the 20-second story
+//   #intro       the 15-second story
 //   #lens        the radar scene with the lens     #tour   the same, with the guided tour open
 //   #map         mission map
 //   #case/<id>   a case

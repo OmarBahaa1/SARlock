@@ -1,4 +1,4 @@
-/* The 20-second intro. Timing lives in intro.js, score(). */
+/* The 15-second intro. Timing lives in intro.js, score(). */
 .intro {
   --lens-size: clamp(96px, 16vw, 250px);
   --size: min(100dvh, 64vw);
@@ -9,10 +9,10 @@
 /* A square stage. The globe hangs off its lower edge. */
 .intro-world { position: absolute; top: 0; left: calc(64% - var(--size) / 2); width: var(--size); aspect-ratio: 1; }
 .intro-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
-.globe-sea { fill: var(--panel-solid); }
-.globe-land { fill: var(--metal-dark); stroke: var(--metal-mid); stroke-width: 1; }
+.globe-sea { fill: var(--raised); }
+.globe-land { fill: var(--map-town); stroke: var(--metal-mid); stroke-width: 1; }
 .globe-grid { fill: none; stroke: var(--line); stroke-width: 0.8; }
-.globe-rim { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.globe-rim { fill: none; stroke: var(--flood); stroke-width: 3; }
 /* Matches GLOBE in intro.js: centre 500, 700 and radius 430. */
 .intro-disc { position: absolute; left: 7%; top: 27%; width: 86%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
 .intro-disc canvas { position: absolute; left: 0; top: -2%; width: 150%; height: 104%; will-change: transform; }
@@ -36,8 +36,8 @@
 .dish-ribs { fill: none; stroke: var(--metal); stroke-width: 1; opacity: 0.7; }
 .dish-rim { fill: none; stroke: var(--text); stroke-width: 3; }
 .is-waves path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.is-waves .wave-out { stroke: var(--action); stroke-width: 4; }
-.is-waves .wave-back { stroke: var(--text); stroke-width: 2.5; }
+.is-waves .wave-out { stroke: var(--flood); stroke-width: 5; }
+.is-waves .wave-back { stroke: var(--amber); stroke-width: 3.5; }
 
 .intro-card { position: absolute; top: 20%; right: var(--edge); width: 262px; perspective: 900px; }
 .intro-flip { display: grid; transform-style: preserve-3d; }
@@ -47,7 +47,7 @@
 .intro-front dt { color: var(--muted); }
 .intro-front dd { color: var(--text); }
 .intro-back { display: grid; place-content: center; justify-items: center; gap: 12px; transform: rotateX(180deg); font-size: 15px; }
-.intro-back i { color: var(--muted); font-size: 26px; }
+.intro-back i { color: var(--amber); font-size: 26px; }
 
 .intro-real, .intro-pass, .intro-change, .intro-ground, .intro-change picture, .intro-shade { position: absolute; inset: 0; }
 .intro-real { background: var(--image-bg); }
@@ -55,7 +55,7 @@
 .intro-change, .intro-ground, .intro-sweep { will-change: transform; }
 /* The same crop as the lens screen, so nothing jumps when the intro ends. */
 .intro-real img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
-.intro-sweep { position: absolute; inset: 0 auto 0 -2px; width: 2px; background: var(--action); }
+.intro-sweep { position: absolute; inset: 0 auto 0 -2px; width: 4px; background: var(--flood); }
 /* Only the ground behind the words is darkened. */
 .intro-shade { background: linear-gradient(90deg, var(--bg) 4%, var(--bg-shade) 30%, transparent 48%); }
 /* The whole radar square, so a clue point keeps its place on the cropped image. */

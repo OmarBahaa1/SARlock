@@ -5,7 +5,7 @@ SARlock is a detective game played on real NISAR radar data. It should feel like
 ## 1. Art direction: radar is the world
 
 - **Commit to one world.** The radar scene is the setting, not an illustration in a card. The lens is a full-screen NISAR scene, the mission map is the real Earth, and a case is a radar board you play on.
-- **The way in:** first screen (`#`: emblem, Start Mission, Skip straight to map), a 20-second story in three beats (`#intro`), the lens (`#lens`), the mission map (`#map`), then a case. Every step can be skipped, and the story can be paused.
+- **The way in:** first screen (`#`: one radar sweep opens the cloud over a real scene, a second brings the later date; Start Mission, Skip straight to map), a 15-second story in three beats (`#intro`), the lens (`#lens`), the mission map (`#map`), then a case. Every step can be skipped, and the story can be paused.
 - **One signature.** The lens (two dates in one place) and the ping (a ring that takes longer over a longer distance, as radar does) are the memorable parts. Keep everything around them quiet.
 - **Take motifs from the subject:** passes, swaths, echoes, range, targets. Don't add sci-fi decoration that means nothing.
 - **Lead with the finding or the question,** not with a topic label.
@@ -47,7 +47,7 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 - Save the biggest moments for the biggest events: a direct hit, a new rank, a solved case.
 - Things arrive with `--settle` and leave faster than they came. Use `--spring` only for things that land: a marker, a pin, a badge.
 - Motion must explain a change. Animate transform, opacity and clip-path, not layout.
-- Only these may loop: the slow star drift, the pulse on the first screen's emblem, and Sar's small movements.
+- Only these may loop: the slow star drift and Sar's small movements. The first screen's sweeps play once and rest on a picture that still makes the point: radar on one side, cloud on the other.
 - The story runs on one clock, so pausing and jumping between beats can't pull it apart. It never delays the skip button.
 - The mission map flies to a target in about 2.4 seconds, and Escape or the whole-Earth button flies back.
 - Each case's cause arrives in its own way on the radar board (`explanation.motion` in its brief): a waterline for a flood, a shake for an eruption. It uses only the real images.
@@ -57,6 +57,7 @@ Never add: neon or multi-colour gradients, glows, glassmorphism, rows of identic
 
 - Sar is a person: a radar analyst with a headset and a navy flight jacket, drawn as SVG in `web/app/presenter.js`. Not a robot, a drone or a mascot.
 - Sar has five states: idle, alert, pointing, celebrating, missed. Talking is added on its own: the mouth follows the caption, whether the voice is on or off. With reduced motion Sar holds still.
+- Sar looks at the visitor. The eyes move by a pixel at most and are clipped to the eye, and a blink moves the lids, never the eyes.
 - Nothing covers Sar's face. The XP badge sits above their hair.
 - Sar says one or two short sentences. Lines live in each case's `brief.json`, or in the stage code when they react to the player.
 - The voice is **off by default**. All speech goes through `web/voice/voice.js`, and every spoken line is also a caption. Recorded clips go in `web/voice/clips/` and are listed in `web/voice/clips.js`.

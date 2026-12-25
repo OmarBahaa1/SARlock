@@ -1,7 +1,7 @@
-// The 20-second story between the first screen and the lens: cloud blocks an optical
+// The 15-second story between the first screen and the lens: cloud blocks an optical
 // satellite, NISAR sends its own signal through, and the real change map appears.
 //
-// Every moving part is one 20 s animation on the same clock (see score()), so pausing
+// Every moving part is one animation on the same clock (see score()), so pausing
 // and jumping can't pull the scene apart. With reduced motion, each beat is a still.
 import * as voice from "../voice/voice.js";
 import { coordinates, loadCase } from "./data.js";
@@ -10,7 +10,9 @@ import { globePaths, project } from "./globe.js";
 import { REST, scene } from "./lens.js";
 import { createPresenter } from "./presenter.js";
 
-const LENGTH = 20;
+const LENGTH = 20; // the score is written in 20 counts
+const PACE = 1.35; // counts a second, so it plays in 15 seconds
+const clock = (counts) => `0:${String(Math.round(counts / PACE)).padStart(2, "0")}`;
 const BEATS = [
   { from: 0, still: 6.4, title: "Ordinary satellites need a clear sky",
     say: "They see what our eyes see. When cloud rolls in, they see nothing." },
@@ -70,10 +72,10 @@ export async function mountIntro(host, { cases }) {
         <span><b class="is-before"></b>Brighter before</span> <span><b class="is-after"></b>Brighter after</span></p>
       <div class="intro-bar voice-controls" role="group" aria-label="Intro player">
         <div class="intro-play"></div>
-        <p class="intro-time num"><span>0:00</span> / 0:${LENGTH}</p>
+        <p class="intro-time num"><span>0:00</span> / ${clock(LENGTH)}</p>
         <div class="intro-track">${BEATS.map((b, i) => `
           <button type="button" data-beat="${i}" data-sound="none" style="flex-grow:${end(i) - b.from}" aria-label="Part ${i + 1}: ${b.title}"><i></i></button>`).join("")}</div>
-        <button type="button" class="tool-btn intro-skip" data-sound="none">Skip <span aria-hidden="true">→</span></button>
+        <button type="button" class="tool-btn intro-skip" data-sound="none">Skip to map <span aria-hidden="true">→</span></button>
       </div>
     </section>`;
 
@@ -102,13 +104,14 @@ export async function mountIntro(host, { cases }) {
   let playing = true;
   let over = false;
   let beat = -1;
-  let time = 0; // seconds
+  let time = 0; // counts
   let last = performance.now();
   let frame = 0;
 
   let ready = false; // the real images are decoded
   Promise.all([...root.querySelectorAll(".intro-real img")].map((img) => img.decode()))
     .then(() => { ready = true; }, () => finish());
+  const skip = () => finish("#map");
 
   const syncPlay = voice.mountControls(q(".intro-play"), { label: "intro", isPlaying: () => playing, toggle });
   // The bar reads: play, time, progress, voice, skip.
@@ -128,7 +131,7 @@ export async function mountIntro(host, { cases }) {
     if (mood !== face) { face = mood; presenter.set(face); }
     const at = reduced.matches ? BEATS[beat].still : time;
     tracks.forEach((t) => { if (!playing || reduced.matches || Math.abs(t.currentTime / 1000 - at) > 0.1) t.currentTime = at * 1000; });
-    q(".intro-time span").textContent = `0:${String(Math.floor(time)).padStart(2, "0")}`;
+    q(".intro-time span").textContent = clock(time);
     root.querySelectorAll(".intro-track i").forEach((el, i) => {
       const part = (time - BEATS[i].from) / (end(i) - BEATS[i].from);
       el.style.transform = `scaleX(${Math.min(1, Math.max(0, part))})`;
@@ -141,7 +144,7 @@ export async function mountIntro(host, { cases }) {
     if (over) return;
     if (playing) {
       const waiting = !ready && time >= BEATS[2].from - 0.1; // slow network: hold before the real image
-      if (!waiting) time = Math.min(LENGTH, time + Math.min(0.1, (now - last) / 1000));
+      if (!waiting) time = Math.min(LENGTH, time + Math.min(0.1, Math.max(0, now - last) / 1000) * PACE);
       draw();
       if (time >= LENGTH) { finish(); return; }
     }
@@ -157,13 +160,14 @@ export async function mountIntro(host, { cases }) {
     syncPlay();
   }
   function toggle() { setPlaying(!playing); }
-  function finish() {
+  /** The story ends on the lens. Skipping it goes straight to the map. */
+  function finish(to = "#lens") {
     if (over) return;
     over = true;
-    location.replace("#lens"); // Back then returns to the first screen, not into the intro
+    location.replace(to); // Back then returns to the first screen, not into the intro
   }
 
-  q(".intro-skip").addEventListener("click", finish);
+  q(".intro-skip").addEventListener("click", skip);
   q(".intro-track").addEventListener("click", (event) => {
     const button = event.target.closest("[data-beat]");
     if (!button) return;
@@ -172,7 +176,7 @@ export async function mountIntro(host, { cases }) {
     draw();
   });
   const onKey = (event) => {
-    if (event.key === "Escape") finish();
+    if (event.key === "Escape") skip();
     if (event.key === " " && !event.target.closest("button")) { event.preventDefault(); toggle(); }
   };
   const onHide = () => document.hidden && setPlaying(false);
@@ -209,6 +213,7 @@ function score(root) {
       full.map(([t, styles, easing = "linear"]) => ({ offset: t / LENGTH, easing, ...styles })),
       { duration: LENGTH * 1000, fill: "both" },
     );
+    a.playbackRate = PACE;
     a.pause();
     tracks.push(a);
   };
@@ -226,7 +231,7 @@ function score(root) {
   root.querySelectorAll(".intro-front div").forEach((row, i) => fade(row, [1.6 + i * 0.45, 0], [1.9 + i * 0.45, 1]));
   move(".intro-flip", [[4.7, { transform: "rotateX(0deg)" }, SETTLE], [5.3, { transform: "rotateX(180deg)" }]]);
 
-  // Beat 2: NISAR arrives, opens its dish and sends pulses. Amber goes out, white comes back.
+  // Beat 2: NISAR arrives, opens its dish and sends pulses. Cyan goes out, amber comes back.
   move(".is-nisar", [[7, shift(62, -26), SETTLE], [9, shift(0, 0)], [14, shift(-2, 0)]]);
   move(".nisar-boom", [[8.3, { transform: "rotate(62deg)" }, SETTLE], [9.2, { transform: "rotate(0deg)" }]]);
   move(".nisar-dish", [[8.8, { transform: "scaleX(0.07)" }, SETTLE], [9.8, { transform: "scaleX(1)" }]]);
@@ -331,8 +336,8 @@ function wavesSvg(ground) {
   return arc(DISH, angle, "wave-out").repeat(7) + arc(ground, angle + Math.PI, "wave-back").repeat(5);
 }
 
-/** A cloud deck from layered noise, with a ragged leading edge on the right. */
-function drawClouds(canvas, seed) {
+/** A cloud deck from layered noise, with a ragged leading edge on the right, or solid when `full`. */
+export function drawClouds(canvas, seed, { full = false } = {}) {
   const size = 420;
   canvas.width = canvas.height = size;
   const g = canvas.getContext("2d");
@@ -355,7 +360,7 @@ function drawClouds(canvas, seed) {
       const [u, v] = [(x / size) * 6, (y / size) * 5.5];
       const n = layers(u + layers(u + 9, v) * 1.6, v);
       const cover = Math.min(1, Math.max(0, (0.97 - x / size) / 0.3));
-      const alpha = smooth(Math.min(1, Math.max(0, (n - 0.72 + cover * 0.66) / 0.26)));
+      const alpha = full ? 1 : smooth(Math.min(1, Math.max(0, (n - 0.72 + cover * 0.66) / 0.26)));
       const light = 84 + 118 * Math.min(1, Math.max(0, (n - 0.28) / 0.42));
       const i = (y * size + x) * 4;
       image.data[i] = light * 0.93;

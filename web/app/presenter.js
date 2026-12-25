@@ -20,8 +20,12 @@ const SHAPES = [
 ];
 const REST = [9, 0];
 const shapeOf = (letter) => (SHAPES.find(([letters]) => letters.test(letter)) || [null, REST])[1];
-// How far the corners of the mouth lift, and how far the eyes open, in each state.
-const MOOD = { idle: [2.4, 1], alert: [0.8, 1.14], pointing: [2, 1], celebrating: [4, 0.72], missed: [-2, 0.86] };
+// How far the corners of the mouth lift, and how far the eyelids rest down (0 open, 1 shut), in each state.
+const MOOD = { idle: [2.4, 0], alert: [0.8, 0], pointing: [2, 0], celebrating: [4, 0.24], missed: [-2, 0.12] };
+// Sar looks at the visitor. A glance moves the eyes by a pixel at most, never to the edge of the eye.
+const GLANCE = [0.9, 0.35];
+const BLINK_GAP = 1600; // ms: never two blinks in a row
+const between = (low, high) => low + Math.random() * (high - low);
 
 function mouth([half, open], smile) {
   const [x, y] = [81, 107];
@@ -34,7 +38,7 @@ function mouth([half, open], smile) {
 
 const PORTRAIT = `
   <svg viewBox="0 0 160 172" role="img" aria-label="Sar, radar analyst">
-    <defs><clipPath id="ID-mouth"><path class="p-inside"/></clipPath></defs>
+    <defs><clipPath id="ID-mouth"><path class="p-inside"/></clipPath><clipPath id="ID-eyes"><path d="M61 81Q68 73 76 81.500Q68.5 87 61 81ZM87 81.500Q95 73 102 81Q94.5 87 87 81.500Z"/></clipPath></defs>
     <path class="p-wall" d="M0 0H160V172H0Z"/><path class="p-wall-2" d="M104 0H160V172H132Z"/>
     <g class="p-body">
       <path class="p-jacket" d="M10 172L16 153C20 143 40 138 60 131L81 148L102 131C122 138 141 143 145 153L151 172Z"/>
@@ -51,11 +55,12 @@ const PORTRAIT = `
       <path class="p-shade" d="M54 68C54 52 60 44 68 41C63 56 62.5 72 64 88C65.5 103 71 114 80 123.700Q78 123.5 76 122.500L68 116C60 109 56 99 55 88Z"/>
       <path class="p-light" d="M92 90L106 84C105.5 92 103 99 99 104C95 101 92.5 96 92 90Z"/>
       <path class="p-shade" d="M80 78L75 96.500L80.5 99.500L86 97.500L81.5 96Z"/><path class="p-crease" d="M75.5 97Q81 101 87 97"/>
-      <g class="p-eyes">
-        <path class="p-white" d="M61 81Q68 74 76 81.500Q68.5 86 61 81ZM87 81.500Q95 74 102 81Q94.5 86 87 81.500Z"/>
+      <g clip-path="url(#ID-eyes)">
+        <path class="p-white" d="M58 70H105V90H58Z"/>
         <g class="p-iris"><circle cx="69" cy="80.2" r="3.7"/><circle cx="94.5" cy="80.2" r="3.7"/><path d="M70 78.200h1.600v1.600h-1.600ZM95.5 78.200h1.600v1.600h-1.600Z"/></g>
-        <path class="p-lash" d="M60 81.500Q68 73 77 81.500M86 81.500Q95 73 103 81.5"/>
+        <path class="p-lid" d="M58 64H105V76.500H58Z"/>
       </g>
+      <path class="p-lash" d="M60 81.500Q68 73 77 81.500M86 81.500Q95 73 103 81.5"/>
       <path class="p-brow is-left" d="M58.5 73L62 69.500Q69 66.5 77 70.500L76.5 73Q68 70 58.5 73Z"/>
       <path class="p-brow is-right" d="M104.5 73L101 69.500Q94 66.5 86 70.500L86.5 73Q95 70 104.5 73Z"/>
       <path class="p-inside"/><g clip-path="url(#ID-mouth)"><path class="p-teeth"/></g><path class="p-inside p-lips"/><path class="p-low"/>
@@ -82,7 +87,7 @@ export function createPresenter(host, first = "idle", { close = false } = {}) {
   host.innerHTML = PORTRAIT.replaceAll("ID-", `p${(count += 1)}-`);
   if (close) host.firstElementChild.setAttribute("viewBox", "14 14 126 130");
   const q = (s) => host.querySelector(s);
-  const parts = { inside: host.querySelectorAll(".p-inside"), low: q(".p-low"), teeth: q(".p-teeth"), eyes: q(".p-eyes") };
+  const parts = { inside: host.querySelectorAll(".p-inside"), low: q(".p-low"), teeth: q(".p-teeth"), lid: q(".p-lid"), lash: q(".p-lash") };
   let state = first;
   let now = [...REST, MOOD[first][0]]; // half width, opening, smile
   let goal = REST;
@@ -91,6 +96,9 @@ export function createPresenter(host, first = "idle", { close = false } = {}) {
   let line = "";
   let at = 0;
   let timer = 0;
+  let rest = 0; // timer between small eye movements
+  let blinked = 0;
+  let look = [0, 0]; // where the state points the eyes, -1 to 1
 
   function paint() {
     const m = mouth(now, now[2]);
@@ -100,10 +108,30 @@ export function createPresenter(host, first = "idle", { close = false } = {}) {
     parts.teeth.style.opacity = m.teeth;
   }
 
+  /** The lids close over the eyes. The eyes themselves never change shape. */
+  const lids = (shut) => [{ transform: `translateY(${shut * 9}px)` }, { transform: `scaleY(${1 - shut * 1.35})` }];
   function blink() {
-    if (reduced.matches || !parts.eyes.animate) return;
-    const open = MOOD[state][1];
-    parts.eyes.animate([{ transform: `scaleY(${open})` }, { transform: "scaleY(0.08)" }, { transform: `scaleY(${open})` }], { duration: 170, easing: "ease-in-out" });
+    const time = performance.now();
+    if (reduced.matches || time - blinked < BLINK_GAP) return;
+    blinked = time;
+    const open = lids(MOOD[state][1]);
+    const shut = lids(1);
+    [parts.lid, parts.lash].forEach((el, i) => el.animate([open[i], { ...shut[i], offset: 0.4 }, { ...shut[i], offset: 0.5 }, open[i]], { duration: 190, easing: "ease-in-out" }));
+  }
+  function gaze(x, y) {
+    host.style.setProperty("--look-x", `${(x * GLANCE[0]).toFixed(2)}px`);
+    host.style.setProperty("--look-y", `${(y * GLANCE[1]).toFixed(2)}px`);
+  }
+  /** Every few seconds: a blink, and sometimes a very small shift of the eyes that comes back. */
+  function live() {
+    rest = setTimeout(() => {
+      if (!reduced.matches && !document.hidden) {
+        blink();
+        const steady = Math.random() < 0.6;
+        gaze(steady ? look[0] : look[0] * 0.7 + between(-0.3, 0.3), look[1]);
+      }
+      live();
+    }, between(2800, 5200));
   }
 
   /** Runs only while there is something to say, then settles and stops. */
@@ -111,7 +139,7 @@ export function createPresenter(host, first = "idle", { close = false } = {}) {
     const speech = getSpeech();
     const talking = Boolean(speech);
     host.classList.toggle("is-talking", talking);
-    if (talking && speech.line !== line) { line = speech.line; at = 0; blink(); }
+    if (talking && speech.line !== line) { line = speech.line; at = 0; }
     if (talking && time - lastStep > STEP) {
       lastStep = time;
       // Stay close behind the caption, one letter at a time where possible.
@@ -121,14 +149,13 @@ export function createPresenter(host, first = "idle", { close = false } = {}) {
       const letter = line[Math.min(line.length - 1, Math.floor(at))] || " ";
       const next = shapeOf(letter);
       goal = next === goal && next !== REST ? [next[0], next[1] * 0.6] : next;
-      if (/[,.?]/.test(letter) && at > 20) blink();
     }
     if (!talking) { goal = REST; line = ""; }
     const target = [...goal, MOOD[state][0]];
-    const rest = target.reduce((sum, v, i) => sum + Math.abs(v - now[i]), 0);
+    const left = target.reduce((sum, v, i) => sum + Math.abs(v - now[i]), 0);
     now = now.map((v, i) => v + (target[i] - v) * 0.42);
     paint();
-    frame = talking || rest > 0.05 ? requestAnimationFrame(tick) : 0;
+    frame = talking || left > 0.05 ? requestAnimationFrame(tick) : 0;
   }
   function wake() {
     if (reduced.matches) { now = [...REST, MOOD[state][0]]; paint(); return; }
@@ -142,10 +169,11 @@ export function createPresenter(host, first = "idle", { close = false } = {}) {
     host.dataset.state = next;
     host.classList.toggle("has-aim", aim !== null);
     host.style.setProperty("--aim", `${aim ?? 180}deg`);
-    // The eyes follow.
-    host.style.setProperty("--look-x", aim === null ? (next === "pointing" ? -1 : 0) : Math.cos((aim * Math.PI) / 180).toFixed(2));
-    host.style.setProperty("--look-y", aim === null ? 0 : Math.sin((aim * Math.PI) / 180).toFixed(2));
-    host.style.setProperty("--open", MOOD[next][1]);
+    // The arrow gives the direction. The eyes only glance that way.
+    const angle = ((aim ?? 180) * Math.PI) / 180;
+    look = next === "pointing" ? [Math.cos(angle), Math.sin(angle)] : [0, 0];
+    gaze(...look);
+    [parts.lid, parts.lash].forEach((el, i) => { el.style.transform = lids(MOOD[next][1])[i].transform; });
     blink();
     wake();
   }
@@ -158,10 +186,12 @@ export function createPresenter(host, first = "idle", { close = false } = {}) {
   }
   set(first);
   paint();
+  live();
   return {
     set, gain,
     destroy() {
       clearTimeout(timer);
+      clearTimeout(rest);
       cancelAnimationFrame(frame);
       document.removeEventListener("sarlock:speech", wake);
     },

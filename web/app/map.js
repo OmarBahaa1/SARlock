@@ -180,6 +180,14 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
     else map.flyTo({ ...to, duration: FLIGHT, curve: 1.5 });
   }
 
+  /** The map opens from a little further out, as if still on the way down. */
+  function arrive() {
+    if (selected || touched || reduced.matches) return;
+    const to = wholeEarth();
+    map.jumpTo({ ...to, center: [to.center[0] - 24, to.center[1]], zoom: to.zoom - 0.7 });
+    map.easeTo({ ...to, duration: 1100, easing: (t) => 1 - (1 - t) ** 3 });
+  }
+
   function select(id) {
     if (selected && selected === id) return;
     selected = id;
@@ -299,6 +307,7 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
         if (gone || root.dataset.ready) return;
         root.dataset.ready = "true";
         q(".map-status").textContent = "";
+        arrive();
         // On a small map the credits fold behind their button.
         if (room().width < 700) q(".maplibregl-ctrl-attrib").classList.remove("maplibregl-compact-show");
         frame = requestAnimationFrame(rotate);

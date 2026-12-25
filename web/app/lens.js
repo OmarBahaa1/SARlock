@@ -25,7 +25,7 @@ export function mountLens(host, { cases, tour }) {
         <h1>Every disaster leaves a trace</h1>
         <p class="lead">You're an orbital radar detective. Study real NISAR images, mark what changed and crack the case.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#map" data-sound="none">Choose a case</a>
+          <a class="btn btn-primary" href="#map" data-sound="none">Open the map <span aria-hidden="true">→</span></a>
           ${started && next ? `<a class="btn" href="#case/${next.id}" data-sound="none">Continue case</a>` : ""}
           <button type="button" class="btn" id="tour-btn" data-sound="none">60-second tour</button>
         </div>

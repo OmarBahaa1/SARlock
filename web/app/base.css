@@ -233,8 +233,10 @@ body:has(.view-home, .view-intro) .hud { display: none; }
 .p-inside { fill: #3d1b1b; } .p-lips { fill: none; stroke: #8a4a3f; stroke-width: 1.5; stroke-linejoin: round; } .p-teeth { fill: #eef0f0; } .p-low { fill: none; stroke: #a9705a; stroke-width: 1.6; stroke-linecap: round; }
 .p-head, .p-body, .p-brow, .p-hand, .p-iris { transition: transform var(--move) var(--settle); }
 .p-head { transform-origin: 81px 128px; }
-.p-eyes { transform: scaleY(var(--open, 1)); transform-origin: 81px 81px; }
-.p-iris { transform: translate(calc(var(--look-x, 0) * 2.6px), calc(var(--look-y, 0) * 1.6px)); }
+/* The lids move over still eyes. presenter.js keeps the gaze within a pixel of the visitor. */
+.p-lid { fill: #a9705a; }
+.p-lash { transform-origin: 81px 81.5px; }
+.p-iris { transform: translate(var(--look-x, 0px), var(--look-y, 0px)); }
 .p-hand { transform: translate(26px, 240px) rotate(-38deg); }
 [data-state="alert"] .p-brow { transform: translateY(-3.5px); }
 [data-state="alert"] .p-head { transform: translateY(-1px) rotate(2.5deg); }

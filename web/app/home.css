@@ -1,33 +1,78 @@
-/* First screen: the emblem, the name, one line and one action. */
-.home { min-height: 100dvh; display: grid; align-content: center; justify-items: center; padding: 24px var(--edge); }
-.emblem { width: clamp(132px, 23vh, 216px); margin-bottom: clamp(10px, 2.4vh, 26px); overflow: visible; }
-.emblem path, .emblem circle { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.emblem .emblem-orbit { stroke: var(--line-strong); stroke-width: 1; }
-.emblem .emblem-grid { stroke: var(--line); stroke-width: 0.9; }
-.emblem .emblem-land { stroke: var(--muted); stroke-width: 1; }
-.emblem .emblem-sat { fill: var(--bg); }
-.emblem .emblem-pulse { stroke: var(--action); stroke-width: 2.4; transform-origin: 120px 45px; animation: emblem-pulse 3.2s 1.5s linear infinite backwards; }
-/* NISAR comes round its orbit once, then holds its place. */
-.emblem-orbiter { transform: rotate(24deg); transform-origin: 120px 142px; animation: emblem-orbit 1.5s var(--settle) backwards; }
-@keyframes emblem-orbit { from { transform: rotate(-70deg); } }
-@keyframes emblem-pulse {
-  0% { transform: scale(0.3); opacity: 0; }
-  8% { opacity: 1; }
-  45% { transform: scale(1); opacity: 0.9; }
-  60%, 100% { transform: scale(1); opacity: 0; }
-}
-.home h1 { font-size: clamp(60px, 12vw, 168px); line-height: 1; letter-spacing: -0.055em; }
-.home p { margin: clamp(14px, 2.4vh, 26px) 0 clamp(30px, 6vh, 60px); color: var(--text); font-size: clamp(16px, 1.7vw, 23px); }
+/* First screen. The seam between radar and cloud rests at --seam, so the still picture tells the story too. */
+.home { --seam: 76%; --sweep: 1.15s cubic-bezier(0.45, 0.05, 0.35, 1); position: relative; min-height: 100dvh; display: grid; align-content: center; padding: 24px var(--edge); overflow: hidden; }
+.home-scene, .home-scene > :is(picture, .home-later, .home-cloud, .home-shade), .home-later picture { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home-scene { background: var(--image-bg); }
+.home-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+.home-later { clip-path: inset(0 calc(100% - var(--seam)) 0 0); }
+.home-cloud { object-fit: cover; clip-path: inset(0 0 0 var(--seam)); }
+/* Only the ground behind the words is darkened. */
+.home-shade { background: linear-gradient(90deg, var(--bg) 6%, var(--bg-shade) 36%, transparent 56%); }
+/* The radar's edge. The wedge falls ahead of it, on the cloud, never on the radar image. */
+.home-sweep { position: absolute; inset: 0 auto 0 0; width: 100%; transform: translateX(var(--seam)); border-left: 3px solid var(--flood); }
+.home-sweep.is-first::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 130px; background: linear-gradient(90deg, var(--flood), transparent); opacity: 0; }
+.home-sweep.is-second { opacity: 0; }
+.home-tag { position: absolute; top: 24px; padding: 6px 12px; background: var(--panel-solid); color: var(--text); font-size: 14px; white-space: nowrap; }
+.home-tag.is-radar { right: calc(100% - var(--seam) + 14px); display: grid; column-gap: 8px; border-bottom: 2px solid var(--flood); }
+.home-tag.is-camera { left: calc(var(--seam) + 14px); border-bottom: 2px solid var(--amber); }
+.home-tag i { margin-right: 4px; color: var(--amber); }
+.home-tag .num { grid-area: 1 / 2; }
+.home-first { opacity: 0; }
+
+.home:not(.is-ready) :is(.home-later, .home-sweep, .home-tag) { visibility: hidden; }
+.home:not(.is-ready) .home-cloud { clip-path: none; }
+.is-ready .home-cloud { animation: home-lift var(--sweep) 350ms backwards; }
+.is-ready .home-sweep.is-first { animation: home-pass var(--sweep) 350ms backwards; }
+.is-ready .home-sweep.is-first::after { animation: home-wedge 1.15s 350ms linear; }
+.is-ready .home-later { animation: home-open var(--sweep) 2.2s backwards; }
+.is-ready .home-sweep.is-second { animation: home-pass var(--sweep) 2.2s, home-wedge 1.15s 2.2s linear; }
+.is-ready .home-tag { animation: rise 300ms 1.4s var(--settle) backwards; }
+.is-ready .home-first { animation: home-date 2.8s step-end; }
+.is-ready .home-second { animation: home-date-next 2.8s step-end; }
+@keyframes home-lift { from { clip-path: inset(0 0 0 0%); } }
+@keyframes home-open { from { clip-path: inset(0 100% 0 0); } }
+@keyframes home-pass { from { transform: translateX(0); } }
+@keyframes home-wedge { 0%, 85% { opacity: 0.8; } 100% { opacity: 0; } }
+@keyframes home-date-next { from { opacity: 0; } to { opacity: 1; } }
+@keyframes home-date { from { opacity: 1; } to { opacity: 0; } }
+
+.home-copy { position: relative; width: min(43vw, 640px); }
+.home-name { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(18px, 4vh, 40px); color: var(--text); font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+.home-name img { width: 44px; height: 44px; }
+.home h1 { font-size: clamp(36px, 4.7vw, 76px); line-height: 1.04; letter-spacing: -0.045em; }
+.home-line { max-width: 32em; margin: clamp(14px, 2.6vh, 26px) 0 clamp(22px, 4vh, 40px); color: var(--text); font-size: clamp(16px, 1.3vw, 20px); }
+.home .actions { align-items: center; gap: 10px 20px; }
 .home .btn { min-height: 56px; padding: 0 30px; font-size: 17px; }
-.home-skip { display: grid; place-items: center; min-height: 44px; margin-top: 12px; padding: 0 12px; color: var(--muted); font-size: 15px; text-decoration: none; }
-.home-skip:hover { color: var(--text); text-decoration: underline; }
-.home > * { animation: rise 620ms var(--settle) backwards; }
-.home > :nth-child(3) { animation-delay: 90ms; }
-.home > :nth-child(n + 4) { animation-delay: 180ms; }
+.home-skip { display: grid; place-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; white-space: nowrap; }
+.home-credit { position: absolute; left: var(--edge); bottom: 18px; font-size: 13px; }
+.home-copy > * { animation: rise 480ms var(--settle) backwards; }
+.home-copy > :nth-child(n + 3) { animation-delay: 90ms; }
+
+@media (max-width: 860px) and (orientation: portrait) {
+  .home { --seam: 60%; align-content: end; padding-bottom: 62px; }
+  .home-scene img { object-position: 62% 0; }
+  .home-shade { background: linear-gradient(0deg, var(--bg) 42%, var(--bg-shade) 54%, transparent 70%); }
+  .home-copy { width: auto; }
+  /* The seam stops above the words. */
+  .home-sweep { bottom: 48%; }
+  .home-name { margin-bottom: 14px; font-size: 20px; }
+  .home-name img { width: 34px; height: 34px; }
+  .home h1 { font-size: clamp(32px, 9.4vw, 48px); }
+  .home .actions { flex-wrap: nowrap; gap: 14px; }
+  .home .btn { flex: 1; padding: 0 14px; white-space: nowrap; }
+  .home-skip { padding: 0; font-size: 15px; }
+  .home-tag { top: 16px; padding: 5px 8px; font-size: 13px; }
+  .home-tag.is-radar { right: calc(100% - var(--seam) + 8px); }
+  .home-tag.is-camera { left: calc(var(--seam) + 8px); }
+  .home-credit { right: var(--edge); bottom: 10px; line-height: 1.35; }
+}
+@media (max-height: 740px) and (orientation: portrait) { .home-sweep { bottom: 62%; } .home-line { font-size: 15px; } }
 @media (max-height: 520px) {
-  .emblem { width: 96px; margin-bottom: 4px; }
-  .home h1 { font-size: 58px; }
-  .home p { margin: 8px 0 14px; }
-  .home .btn { min-height: 48px; }
-  .home-skip { margin-top: 2px; }
+  .home-copy { width: 50vw; }
+  .home-name { margin-bottom: 8px; font-size: 17px; }
+  .home-name img { width: 28px; height: 28px; }
+  .home h1 { font-size: 30px; }
+  .home-line { margin: 8px 0 12px; font-size: 14.5px; line-height: 1.4; }
+  .home .btn { min-height: 46px; padding: 0 20px; }
+  .home-tag { top: 12px; }
+  .home-credit { right: var(--edge); left: auto; bottom: 10px; padding: 2px 8px; background: var(--scrim); }
 }

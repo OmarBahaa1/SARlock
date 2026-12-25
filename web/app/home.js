@@ -1,35 +1,38 @@
-// First screen: the name, one line and one action, on the star field.
-import { globePaths } from "./globe.js";
+// First screen: the whole idea in one look. Cloud hides the ground from a camera, one radar
+// sweep opens it, and a second brings the same ground 12 days later.
+import { drawClouds } from "./intro.js";
 import { scene } from "./lens.js";
-
-/** Earth, NISAR above it, and one pulse on its way down. */
-function emblem() {
-  const { land, grid } = globePaths({ x: 120, y: 142, r: 64, lat: -8, lng: 26 }, 30);
-  return `
-    <svg class="emblem" viewBox="0 0 240 224" aria-hidden="true">
-      <circle class="emblem-orbit" cx="120" cy="142" r="108"/>
-      <path class="emblem-grid" d="${grid}"/><path class="emblem-land" d="${land}"/>
-      <circle class="emblem-line" cx="120" cy="142" r="64"/>
-      <g class="emblem-orbiter">
-        <path class="emblem-pulse" d="M102 70A31 31 0 0 0 138 70"/>
-        <path class="emblem-sat" d="M113 27h14v13h-14ZM113 33.5h-6M127 33.5h6M81 28h26v11h-26ZM133 28h26v11h-26ZM94 28v11M146 28v11M120 40v5M108 45Q120 55 132 45Z"/>
-      </g>
-    </svg>`;
-}
 
 export function mountHome(host) {
   host.innerHTML = `
     <section class="home">
-      ${emblem()}
-      <h1>SARlock</h1>
-      <p>See what clouds hide. Solve it with radar.</p>
-      <a class="btn btn-primary" href="#intro" data-sound="none">Start Mission <span aria-hidden="true">→</span></a>
-      <a class="home-skip" href="#map" data-sound="none">Skip straight to map</a>
+      <div class="home-scene" role="img" aria-label="Cloud covers a river valley. A radar sweep shows the ground underneath, then the same ground 12 days later.">
+        ${scene("before", "")}
+        <div class="home-later">${scene("after", "")}</div>
+        <canvas class="home-cloud"></canvas>
+        <div class="home-shade"></div>
+        <div class="home-sweep is-first"></div>
+        <div class="home-sweep is-second"></div>
+        <p class="home-tag is-radar">Radar <span class="num home-first">2026-01-05</span><span class="num home-second">2026-01-17</span></p>
+        <p class="home-tag is-camera"><i class="fa-solid fa-cloud" aria-hidden="true"></i> Camera: no view</p>
+      </div>
+      <div class="home-copy">
+        <p class="home-name"><img src="assets/images/mark.svg" alt=""> SARlock</p>
+        <h1>Radar sees through the cloud. Can you spot the change?</h1>
+        <p class="home-line">NISAR, the NASA and ISRO radar satellite, sees disasters through cloud, smoke and darkness. You work out what happened.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#intro" data-sound="none">Start Mission <span aria-hidden="true">→</span></a>
+          <a class="home-skip" href="#map" data-sound="none">Skip straight to map</a>
+        </div>
+      </div>
+      <p class="home-credit">Real NISAR images of Chókwè, Mozambique. The cloud is drawn.</p>
     </section>`;
-  // Fetch the radar scene while the visitor reads, so the intro never waits for it.
-  const warm = setTimeout(() => {
-    const box = document.createElement("div");
-    box.innerHTML = ["before", "after", "change"].map((pass) => scene(pass, "")).join("");
-  }, 600);
+  drawClouds(host.querySelector(".home-cloud"), 7, { full: true });
+  // The sweeps wait for the images, so they never open onto nothing.
+  const root = host.querySelector(".home");
+  const start = () => root.classList.add("is-ready");
+  Promise.all([...root.querySelectorAll(".home-scene img")].map((img) => img.decode())).then(start, start);
+  // Fetch the story's last image while the visitor reads.
+  const warm = setTimeout(() => { document.createElement("div").innerHTML = scene("change", ""); }, 600);
   return () => clearTimeout(warm);
 }

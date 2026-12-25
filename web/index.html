@@ -9,6 +9,33 @@
     <link rel="icon" type="image/png" href="assets/images/logo_nobg_circular.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fetch the home scene early, but not when the link opens the map or a case. -->
+    <script>
+      if (!location.hash || location.hash === "#") {
+        const size = matchMedia("(max-width: 860px)").matches ? "small" : "large";
+        ["before", "after"].forEach((pass) => {
+          const link = document.createElement("link");
+          Object.assign(link, { rel: "preload", as: "image", href: `assets/home/${pass}-${size}.webp` });
+          document.head.append(link);
+        });
+      }
+    </script>
+    <link rel="modulepreload" href="app/data.js">
+    <link rel="modulepreload" href="app/hud.js">
+    <link rel="modulepreload" href="app/home.js">
+    <link rel="modulepreload" href="app/map.js">
+    <link rel="modulepreload" href="app/case.js">
+    <link rel="modulepreload" href="app/bonus.js">
+    <link rel="modulepreload" href="app/game.js">
+    <link rel="modulepreload" href="app/format.js">
+    <link rel="modulepreload" href="app/sar.js">
+    <link rel="modulepreload" href="app/radar.js">
+    <link rel="modulepreload" href="app/land.js">
+    <link rel="modulepreload" href="app/sound.js">
+    <link rel="modulepreload" href="tour/tour.js">
+    <link rel="modulepreload" href="tour/scenes.js">
+    <link rel="modulepreload" href="voice/voice.js">
+    <link rel="modulepreload" href="voice/clips.js">
     <!-- Outside styles load without blocking, so a slow network can't hold up the start. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" media="print" onload="this.media='all'">

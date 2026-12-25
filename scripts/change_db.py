@@ -9,28 +9,28 @@ import json
 
 import numpy as np
 from PIL import Image
-from scipy import ndimage
 
-from change_zones import DATA, POLS, SCENES, load_scene, to_db
+from change_zones import DATA, POLS, SCENES, load_scene, published, smooth, to_db
 
 SMOOTH_PX = 3
 FLOOR_DB = 1.5
 RANGE_DB = 10.0
 RED, CYAN = np.array([234, 74, 68.0]), np.array([103, 216, 216.0])  # --data-before, --data-after
 
-for case_id, scene in SCENES.items():
-    folder = DATA / scene["folder"]
+
+def write_change_db(case_id, folder=None):
+    folder = folder or DATA / SCENES[case_id]["folder"]
     arrays = load_scene(case_id)
     images = {}
     for pol in POLS:
-        before, after = (to_db(ndimage.uniform_filter(arrays[(key, pol)], SMOOTH_PX)) for key in ("before", "after"))
+        before, after = (to_db(smooth(arrays[(key, pol)], SMOOTH_PX)) for key in ("before", "after"))
         change = after - before
         low, high = np.nanpercentile(after, [2, 98])
         grey = (0.10 + 0.52 * np.clip((after - low) / (high - low), 0, 1))[..., None] * 255
         amount = np.clip((np.abs(change) - FLOOR_DB) / (RANGE_DB - FLOOR_DB), 0, 1) ** 0.6
         colour = np.where(change[..., None] < 0, RED, CYAN)
         rgb = grey * (1 - amount[..., None]) + colour * amount[..., None]
-        rgb[~np.isfinite(change)] = 0
+        rgb[~np.isfinite(rgb)] = 0
         images[pol] = f"change-db_{pol}.webp"
         Image.fromarray(rgb.astype("uint8")).save(folder / images[pol], quality=82, method=6)
         print(case_id, pol, "median", round(float(np.nanmedian(change)), 2), "dB", (folder / images[pol]).stat().st_size // 1024, "KB")
@@ -45,3 +45,8 @@ for case_id, scene in SCENES.items():
         "source_id": "s1",
     }
     path.write_text(json.dumps(case, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    for case_id in published():
+        write_change_db(case_id)

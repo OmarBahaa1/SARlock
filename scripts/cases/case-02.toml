@@ -1,0 +1,54 @@
+# Krasheninnikov, Kamchatka. Published. Settings recovered from build_case02.py and time_series.py.
+id = "case-02"
+folder = "case-02-kamchatka"
+event_type = "volcano"
+spoilers = ["volcan", "lava", "erupt", "ash"]
+
+[site]
+lat = 54.593
+lng = 160.273
+window_km = 30
+
+[passes]
+before = "2026-08-22"
+after = "2026-10-09"
+extra = ["2026-06-23", "2026-07-17"]
+
+[granules]
+"2026-06-23" = "NISAR_L2_PR_GCOV_023_132_D_061_4005_DHDH_A_20260623T084110_20260623T084146_P05023_N_F_J_001"
+"2026-07-17" = "NISAR_L2_PR_GCOV_025_132_D_061_4005_DHDH_A_20260717T084109_20260717T084145_P05023_N_F_J_001"
+"2026-08-22" = "NISAR_L2_PR_GCOV_028_132_D_061_4005_DHDH_A_20260822T084107_20260822T084143_P05023_N_F_J_001"
+"2026-10-09" = "NISAR_L2_PR_GCOV_032_132_D_061_4005_DHDH_A_20261009T084107_20261009T084142_P05023_N_F_J_001"
+
+[image]
+crop = [600, 2400]     # the middle 18 km of the 30 km download
+block = 3              # 30 m, 600 x 600 px
+
+[zone]
+direction = "brighter"
+full_km = 0.4          # the strip is narrower than the marker, so close counts as a hit
+zero_km = 4.5
+
+[boxes]
+size_px = 3            # 90 m
+average = "db"
+channel = "HV"
+[boxes.points]
+hs-1 = [63, 30]
+hs-2 = [50, 37]
+hs-3 = [45, 28]
+southwest = [29, 76]
+
+[files]
+"2026-06-23" = "volcano/2026-06-23_{pol}.npy"
+"2026-07-17" = "volcano/2026-07-17_{pol}.npy"
+"2026-08-22" = "volcano/2026-08-22_{pol}.npy"
+"2026-10-09" = "volcano/2026-10-09_{pol}.npy"
+
+[grid]
+epsg = 32657
+x0 = 447845.0
+y0 = 6188395.0
+step = 10.0
+row = 12315
+col = 11941

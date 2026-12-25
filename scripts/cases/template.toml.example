@@ -1,0 +1,39 @@
+# Copy to scripts/cases/case-NN.toml. "case_pipeline.py search" prints [passes] and [granules] for you.
+id = "case-03"
+folder = "case-03-place"
+event_type = "wildfire"          # never shown before the Explanation stage
+title = "Place, Country"         # must not name the event
+place = "Place, Region, Country"
+description = "One sentence for the mission map that doesn't name the event."
+spoilers = ["fire", "burn"]      # beginnings of words that would give the answer away
+
+[site]
+lat = 0.0
+lng = 0.0
+window_km = 30
+
+[passes]
+before = "YYYY-MM-DD"
+after = "YYYY-MM-DD"
+# extra = ["YYYY-MM-DD"]         # more real passes on the same track, for a time series
+
+[granules]
+"YYYY-MM-DD" = "NISAR_L2_PR_GCOV_..."
+
+[image]
+block = 6                        # native 10 m pixels averaged per image pixel
+# crop = [600, 2400]             # keep only the middle of the download (native pixels)
+
+[zone]
+direction = "darker"             # or "brighter": the change the player has to find
+full_km = 0                      # distance from the zone that still scores 100 %
+zero_km = 6                      # distance that scores 0
+
+# Leave [boxes] out of the first build: it suggests three points for you to check and paste here.
+# hs-1 and hs-2 sit in the change. hs-3 is the unchanged reference.
+# [boxes]
+# size_px = 15
+# average = "power"
+# channel = "HV"
+# [boxes.points]
+# hs-1 = [50, 50]

@@ -1,0 +1,49 @@
+# Limpopo River, Mozambique. Published. Settings recovered from build_case01.py.
+id = "case-01"
+folder = "case-01-chokwe"
+event_type = "flood"
+spoilers = ["flood", "water", "inundat"]
+
+[site]
+lat = -24.53
+lng = 32.98
+window_km = 30
+
+[passes]
+before = "2026-01-05"
+after = "2026-01-17"
+
+[granules]
+"2026-01-05" = "NISAR_L2_PR_GCOV_009_114_A_165_4005_DHDH_A_20260105T034232_20260105T034253_X05010_N_P_J_001"
+"2026-01-17" = "NISAR_L2_PR_GCOV_010_114_A_165_4005_DHDH_A_20260117T034232_20260117T034254_X05010_N_P_J_001"
+
+[image]
+block = 6              # native 10 m pixels averaged per image pixel: 60 m, 500 x 500 px
+
+[zone]
+direction = "darker"
+full_km = 0
+zero_km = 6
+
+[boxes]
+size_px = 15           # 900 m
+average = "power"
+channel = "HH"
+[boxes.points]         # x %, y % from the top left
+hs-1 = [45, 34]
+hs-2 = [86, 76]
+hs-3 = [14, 80]
+
+# Kept here because this case was downloaded before the pipeline existed.
+# New cases don't need [files] or [grid]: "fetch" records them in cache/<id>/.
+[files]
+"2026-01-05" = "before_{pol}.npy"
+"2026-01-17" = "event_{pol}.npy"
+
+[grid]
+epsg = 32736
+x0 = 329765.0
+y0 = 7390795.0
+step = 10.0
+row = 8870
+col = 15321

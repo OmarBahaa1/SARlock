@@ -10,30 +10,30 @@
 .intro-world { position: absolute; top: 0; left: calc(64% - var(--size) / 2); width: var(--size); aspect-ratio: 1; }
 .intro-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
 .globe-sea { fill: var(--panel-solid); }
-.globe-land { fill: #2b3a4f; stroke: #4a5d78; stroke-width: 1; }
+.globe-land { fill: var(--metal-dark); stroke: var(--metal-mid); stroke-width: 1; }
 .globe-grid { fill: none; stroke: var(--line); stroke-width: 0.8; }
 .globe-rim { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
 /* Matches GLOBE in intro.js: centre 500, 700 and radius 430. */
 .intro-disc { position: absolute; left: 7%; top: 27%; width: 86%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
 .intro-disc canvas { position: absolute; left: 0; top: -2%; width: 150%; height: 104%; will-change: transform; }
 .cloud-high { opacity: 0.75; }
-.intro-disc i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 56% 30%, transparent 30%, rgba(4, 7, 13, 0.72) 100%); }
+.intro-disc i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 56% 30%, transparent 30%, var(--bg-shade) 100%); }
 .target-mark, .target-ping { fill: none; stroke: var(--amber); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .target-back { fill: var(--scrim); }
 .target-dot { fill: var(--amber); }
 .target-name { fill: var(--text); font: 500 21px var(--font); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
 .is-beam { transform-origin: 60% 21.4%; }
 .is-beam path { fill: var(--text); fill-opacity: 0.13; stroke: var(--text); stroke-opacity: 0.4; stroke-width: 1; }
-.sat-body { fill: #d5dde7; }
-.sat-side { fill: #8b99aa; }
-.sat-line { fill: none; stroke: #b9c5d3; stroke-width: 3; stroke-linejoin: round; }
+.sat-body { fill: var(--metal); }
+.sat-side { fill: var(--metal-mid); }
+.sat-line { fill: none; stroke: var(--metal); stroke-width: 3; stroke-linejoin: round; }
 .sat-lens { stroke: var(--bg); stroke-width: 5; }
-.sat-panel { fill: #22344e; stroke: #b9c5d3; stroke-width: 2; }
-.sat-cells { fill: none; stroke: #5d7492; stroke-width: 1.2; }
+.sat-panel { fill: var(--metal-dark); stroke: var(--metal); stroke-width: 2; }
+.sat-cells { fill: none; stroke: var(--metal-mid); stroke-width: 1.2; }
 .nisar-dish, .nisar-boom { transform-origin: 0 0; }
-.dish-bowl { fill: #3a4655; }
-.dish-mesh { fill: #6c7a8b; }
-.dish-ribs { fill: none; stroke: #c6d0dc; stroke-width: 1; opacity: 0.7; }
+.dish-bowl { fill: var(--metal-dark); }
+.dish-mesh { fill: var(--metal-mid); }
+.dish-ribs { fill: none; stroke: var(--metal); stroke-width: 1; opacity: 0.7; }
 .dish-rim { fill: none; stroke: var(--text); stroke-width: 3; }
 .is-waves path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .is-waves .wave-out { stroke: var(--amber); stroke-width: 4; }
@@ -57,7 +57,7 @@
 .intro-real img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
 .intro-sweep { position: absolute; inset: 0 auto 0 -2px; width: 2px; background: var(--amber); }
 /* Only the ground behind the words is darkened. */
-.intro-shade { background: linear-gradient(90deg, var(--bg) 4%, rgba(4, 7, 13, 0.86) 30%, transparent 48%); }
+.intro-shade { background: linear-gradient(90deg, var(--bg) 4%, var(--bg-shade) 30%, transparent 48%); }
 /* The whole radar square, so a clue point keeps its place on the cropped image. */
 .intro-square {
   --side: max(100vw, 100dvh);
@@ -74,6 +74,7 @@
 .intro-reading small { color: var(--body); font-size: 13.5px; }
 
 .intro-copy { position: absolute; left: var(--edge); top: 50%; width: min(33vw, 480px); translate: 0 -50%; }
+.intro-sar { width: 92px; margin-bottom: 18px; }
 .intro-copy h1 { font-size: clamp(32px, 3.9vw, 60px); line-height: 1.06; letter-spacing: -0.04em; }
 .intro-copy p { margin-top: 18px; font-size: clamp(16px, 1.35vw, 20px); }
 
@@ -96,10 +97,10 @@
   width: min(620px, calc(100% - 2 * var(--edge)));
   padding: 4px 6px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--panel-solid);
 }
-.intro-bar .tool-btn { min-width: 44px; min-height: 44px; border-color: transparent; border-radius: 999px; background: none; white-space: nowrap; }
+.intro-bar .tool-btn { min-width: 44px; min-height: 44px; border-color: transparent; border-radius: var(--radius); background: none; white-space: nowrap; }
 .intro-bar .tool-btn:hover { background: var(--raised); }
 .intro-play .tool-btn span { display: none; }
 .intro-bar .intro-skip { color: var(--text); }
@@ -118,11 +119,12 @@
   .intro-front div { padding: 3px 0; }
   .intro-real img { object-position: 62% 0; }
   .intro-square { left: calc((100vw - var(--side)) * 0.62); top: 0; }
-  .intro-shade { background: linear-gradient(0deg, var(--bg) 26%, rgba(4, 7, 13, 0.8) 36%, transparent 48%); }
+  .intro-shade { background: linear-gradient(0deg, var(--bg) 26%, var(--bg-shade) 36%, transparent 48%); }
   .intro::after { content: ""; position: absolute; inset: 58% 0 0; background: linear-gradient(0deg, var(--bg) 58%, transparent); }
   .intro[data-beat="3"]::after { display: none; }
   .intro-copy { top: auto; bottom: 64px; z-index: 1; width: calc(100% - 2 * var(--edge)); translate: none; }
-  .intro-copy h1 { font-size: clamp(30px, 8.6vw, 44px); }
+  .intro-sar { position: absolute; right: 0; top: 2px; width: 68px; margin: 0; }
+  .intro-copy h1 { max-width: 78%; font-size: clamp(30px, 8.6vw, 44px); }
   .intro-copy p { min-height: 3.1em; margin-top: 12px; }
   .intro-note { z-index: 1; bottom: 14px; }
   .intro-note-real { left: var(--edge); padding: 0; background: none; font-size: 13px; }
@@ -137,7 +139,8 @@
   .intro-world { top: 40px; }
   .target-name { font-size: 34px; }
   .intro-copy { top: 54%; }
-  .intro-copy h1 { font-size: 28px; }
+  .intro-sar { width: 54px; margin-bottom: 8px; }
+  .intro-copy h1 { font-size: 26px; }
   .intro-copy p { margin-top: 10px; font-size: 15px; }
   .intro-card { top: auto; bottom: 14px; width: 214px; }
   .intro-front { padding: 4px 12px; font-size: 13px; }

@@ -58,7 +58,8 @@
   border-radius: var(--radius);
   background: var(--image-bg);
 }
-.tour-view img {
+.tour-view img,
+.tour-view svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -66,9 +67,6 @@
   object-fit: contain;
   opacity: 0;
   transition: opacity 400ms ease-out;
-}
-.tour-view .v-earth {
-  object-fit: cover;
 }
 .tour-view .v-after {
   clip-path: inset(0 100% 0 0);
@@ -114,7 +112,7 @@
   font-size: 18px;
 }
 .tour-options .is-correct {
-  color: var(--ok);
+  color: var(--amber);
 }
 .tour-options .is-correct::after {
   content: " \2713";
@@ -128,10 +126,9 @@
 .tour.is-end .tour-end {
   display: flex;
 }
-.tour-foot img {
-  width: 64px;
-  height: 80px;
-  object-fit: contain;
+.tour-unit {
+  flex: none;
+  width: 72px;
 }
 .tour-caption {
   flex: 1;
@@ -173,9 +170,8 @@
     gap: 12px;
     padding-bottom: 16px;
   }
-  .tour-foot img {
-    width: 48px;
-    height: 60px;
+  .tour-unit {
+    width: 54px;
   }
   /* Room for three lines, so the controls don't move between captions. */
   .tour-caption {
@@ -191,7 +187,7 @@
   .tour-foot {
     padding-block: 8px;
   }
-  .tour-foot img {
+  .tour-unit {
     display: none;
   }
   .tour-view {

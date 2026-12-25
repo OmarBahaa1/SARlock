@@ -23,7 +23,7 @@ document.addEventListener("pointerdown", (event) => { lastPoint = [event.clientX
 
 export function createHud(host, { cases, bonus, getMapMode, setMapMode }) {
   host.innerHTML = `
-    <a class="hud-logo" href="#" aria-label="SARlock home"><img src="assets/images/logo_nobg_circular.png" alt=""><span>SARlock</span></a>
+    <a class="hud-logo" href="#" aria-label="SARlock home"><img src="assets/images/mark.svg" alt=""><span>SARlock</span></a>
     <button type="button" class="hud-rank" data-log data-sound="click" aria-haspopup="dialog">
       <span class="hud-rank-name"></span>
       <span class="hud-xp num"></span>

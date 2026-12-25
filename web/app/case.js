@@ -6,7 +6,7 @@ import { badgeList, countUp } from "./hud.js";
 import { escapeHtml, formatData } from "./format.js";
 import { createRadar } from "./radar.js";
 import { createSar } from "./sar.js";
-import { sfx } from "./sound.js";
+import { haptic, sfx } from "./sound.js";
 
 const STAGES = ["Encounter", "Discovery", "Challenge", "Explanation", "Impact"];
 const MARK_TRIES = 3;
@@ -128,7 +128,7 @@ export async function mountCase(host, { cases, bonus, id }) {
       <div class="actions">${primary("Inspect the evidence", "next")}</div>
       ${more("About this place and the data", `${paragraphs(context)}<dl>${facts.map((f) =>
         `<dt>${escapeHtml(f.label)}</dt><dd>${formatData(f.value)}</dd>`).join("")}</dl>`)}`, { next: advance });
-    sar.say(brief.voice.encounter, "greeting");
+    sar.say(brief.voice.encounter, "idle");
   }
 
   // ---------- 2 Discovery: compare, mark, inspect ----------
@@ -157,7 +157,7 @@ export async function mountCase(host, { cases, bonus, id }) {
       <p class="lead">${formatData(brief.discovery.instruction)}</p>
       ${checks()}
       <div class="actions">${primary("Mark the change", "mark")}</div>`, { mark: () => { sfx("enter"); startMark(1); } });
-    sar.say(brief.voice.discovery, "amazed");
+    sar.say(brief.voice.discovery, "scanning");
   }
 
   function startMark(attempt) {
@@ -173,7 +173,7 @@ export async function mountCase(host, { cases, bonus, id }) {
     { lock: () => lockMark(attempt) });
     radar.startMark(() => { body.querySelector('[data-do="lock"]').disabled = false; });
     radar.setLayer("after"); // now that marking is on
-    if (attempt === 1) sar.say("Place your marker where the change is strongest.", "thinking");
+    if (attempt === 1) sar.say("Place your marker where the change is strongest.", "pointing");
   }
 
   async function lockMark(attempt) {
@@ -200,7 +200,7 @@ export async function mountCase(host, { cases, bonus, id }) {
         <p class="lead">${found}</p>
         <p>The amber area is where HH and HV both ${rule} by at least ${formatData("3 dB")}.</p>
         <div class="actions">${primary("Inspect the clues", "inspect")}</div>`, { inspect: () => { sfx("transition"); radar.clearMark(); inspect(); } });
-      sar.say(hit ? "Direct hit. Now check what's inside the zone." : "There it is. Now check what's inside the zone.", hit ? "celebrating" : "explaining");
+      sar.say(hit ? "Direct hit. Now check what's inside the zone." : "There it is. Now check what's inside the zone.", hit ? "celebrating" : "missed");
     };
     sfx(hit ? "success" : "error");
     if (hit || attempt === MARK_TRIES) { finish(); return; }
@@ -212,7 +212,7 @@ export async function mountCase(host, { cases, bonus, id }) {
         ${primary(`Try again (−${game.XP.retry} XP)`, "retry")}
         <button type="button" class="btn" data-do="finish" data-sound="none">Keep this score</button>
       </div>`, { retry: () => startMark(attempt + 1), finish });
-    sar.say(`Close in on it. Look ${result.direction} of your marker.`, "thinking");
+    sar.say(`Close in on it. Look ${result.direction} of your marker.`, "pointing", { aim: result.bearing });
   }
 
   function inspect() {
@@ -232,7 +232,7 @@ export async function mountCase(host, { cases, bonus, id }) {
       clue(p.id, game.XP.point, `Inspected: ${p.label}`);
       box.scrollIntoView({ block: "nearest" });
     });
-    sar.say("Red got darker. Cyan got brighter. Does each point fit the pattern?", "explaining");
+    sar.say("Red got darker. Cyan got brighter. Does each point fit the pattern?", "scanning");
   }
 
   // ---------- 3 Challenge ----------
@@ -271,7 +271,7 @@ export async function mountCase(host, { cases, bonus, id }) {
           } else {
             game.update(id, { wrong: [...wrong, i] });
             sfx("error");
-            sar.say("The evidence doesn't support that. Check the shape of the changed area.", "thinking");
+            sar.say("The evidence doesn't support that. Check the shape of the changed area.", "missed");
           }
           draw(false);
         },
@@ -285,7 +285,7 @@ export async function mountCase(host, { cases, bonus, id }) {
       }
     }
     draw(true);
-    sar.say(brief.voice.challenge, "thinking");
+    sar.say(brief.voice.challenge, "curious");
   }
 
   // ---------- 4 Explanation ----------
@@ -334,11 +334,22 @@ export async function mountCase(host, { cases, bonus, id }) {
         host.querySelector(".radar-view").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       } });
     drawSeries();
+    // The event arrives on the board, then its strongest reading answers in the console.
+    const [strongest] = e.readings;
+    radar.reveal(e.motion, points.find((p) => p.id === strongest.point)).then(() => {
+      const row = body.querySelector(`.reading[data-id="${strongest.point}"]`);
+      if (!row || current !== 3) return;
+      pick(strongest.point);
+      row.classList.add("is-hit");
+      sfx("enter");
+      haptic(20);
+    });
     function pick(pointId) {
-      radar.selectPoint(pointId);
+      const { change } = e.readings.find((r) => r.point === pointId) || {};
+      radar.selectPoint(pointId, change ? `${e.readings_label.split(" ")[0]} ${change} dB`.replace("-", "\u2212") : "");
       body.querySelectorAll(".reading").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === pointId)));
     }
-    sar.say(brief.voice.explanation, "explaining");
+    sar.say(brief.voice.explanation, "pointing");
   }
 
   /** One small line per box, all on the same dB scale, with the value on the pass shown. */
@@ -412,7 +423,7 @@ export async function mountCase(host, { cases, bonus, id }) {
           } else {
             tried.add(last);
             sfx("error");
-            sar.say("The evidence doesn't support that step. Read why, then try another.", "thinking");
+            sar.say("The evidence doesn't support that step. Read why, then try another.", "missed");
             draw(false);
           }
         },
@@ -443,7 +454,7 @@ export async function mountCase(host, { cases, bonus, id }) {
         ${more("Full case summary", paragraphs(summary.what_happened, summary.what_nisar_observed, summary.looking_forward))}`;
     }
     draw(true);
-    sar.say(brief.voice.impact, "explaining");
+    sar.say(brief.voice.impact, "curious");
   }
 
   go(current);

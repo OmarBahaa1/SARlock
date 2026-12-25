@@ -1,14 +1,15 @@
 // The radar board: one square image that every stage of a case plays on.
 // It can compare two dates, show the change map, hold clue points, and take
 // the visitor's marker and score it against the measured change zone.
-import { asset } from "./data.js";
+import { asset, coordinates, longitude } from "./data.js";
 import { escapeHtml, formatData } from "./format.js";
-import { sfx } from "./sound.js";
+import { haptic, sfx } from "./sound.js";
 
 const clamp = (n, lo = 0, hi = 100) => Math.min(hi, Math.max(lo, n));
 const COMPASS = ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"];
 const PLAY_STEP = 1100; // ms each pass stays on screen
 const DAY = 86400000;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 /** "2026-06-23" -> "Jun 23" */
 const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -18,6 +19,9 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
   const change = discovery.change_map;
   const zone = discovery.change_zone;
   const scaleKm = zone.scene_km >= 25 ? 5 : 3;
+  const { west, south, east, north } = data.bbox;
+  /** Position on the board, in percent, to latitude and longitude. */
+  const place = ({ x, y }) => ({ lat: north - ((north - south) * y) / 100, lng: west + ((east - west) * x) / 100 });
   const key = brief.discovery.legend;
   const passes = discovery.time_series ? discovery.time_series.passes : [];
   const days = passes.map((p) => (new Date(p.date) - new Date(passes[0].date)) / DAY);
@@ -40,11 +44,15 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
       <span class="radar-tag is-after">${formatData(after.date)}</span>
       <span class="radar-tag is-pass num"></span>
       <svg class="radar-line" viewBox="0 0 100 100" aria-hidden="true"><line></line></svg>
+      <div class="radar-cross" aria-hidden="true"></div>
+      <div class="radar-line-scan" aria-hidden="true"></div>
       <div class="radar-points"></div>
       <div class="radar-ping" aria-hidden="true"></div>
       <div class="radar-marker" hidden aria-hidden="true"></div>
       <div class="radar-scale num" style="width:${(scaleKm / zone.scene_km) * 100}%">${scaleKm} km</div>
+      <span class="radar-readout num" aria-hidden="true"></span>
     </div>
+    <div class="radar-ruler num" aria-hidden="true">${[25, 50, 75].map((x) => `<span style="left:${x}%">${longitude(place({ x, y: 0 }).lng)}</span>`).join("")}</div>
     ${passes.length ? `
       <div class="radar-time">
         <button type="button" class="btn time-play" data-sound="none"></button>
@@ -77,6 +85,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
   // ---------- layers and channels ----------
 
   function setChannel(next) {
+    if (next !== channel) scan();
     channel = next;
     seen.add(next);
     images.before.src = asset(entry, before.images[channel]);
@@ -88,6 +97,15 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     if (layer === "passes") loadPasses();
     host.querySelectorAll("[data-channel]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.channel === channel)));
     if (seen.size === data.channels.length) onChannels();
+  }
+
+  /** A line crosses the board when the image under it changes, as if it were read again. */
+  function scan() {
+    if (reduced.matches) return;
+    view.querySelector(".radar-line-scan").animate(
+      [{ transform: "translateY(0)", opacity: 1 }, { transform: `translateY(${view.clientHeight}px)`, opacity: 1, offset: 0.95 }, { opacity: 0 }],
+      { duration: 280, easing: "cubic-bezier(0.4, 0, 0.6, 1)" },
+    );
   }
 
   /** layers: [{ key, label, locked }] */
@@ -199,6 +217,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
 
   function userMoves(value) {
     cancelAnimationFrame(frame);
+    host.classList.remove("is-sweeping");
     setPosition(value);
     range = [Math.min(range[0], position), Math.max(range[1], position)];
     if (range[0] <= 25 && range[1] >= 75) onCompared();
@@ -206,15 +225,17 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
 
   /** Wipe from the first date to the second, once, to show that something changed. */
   function sweep() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reduced.matches) {
       setPosition(50);
       return;
     }
     const started = performance.now() + 500;
+    host.classList.add("is-sweeping");
     const step = (now) => {
       const t = clamp((now - started) / 1800, 0, 1);
       setPosition(100 - 100 * (t * t * (3 - 2 * t)));
       if (t < 1) frame = requestAnimationFrame(step);
+      else host.classList.remove("is-sweeping");
     };
     setPosition(100);
     frame = requestAnimationFrame(step);
@@ -236,8 +257,18 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     sfx("slider");
     drag(event);
   });
-  view.addEventListener("pointermove", (event) => dragging && drag(event));
+  /** Crosshair and coordinates, for the pointer or the marker. */
+  function readout(point) {
+    view.style.setProperty("--cx", `${point.x}%`);
+    view.style.setProperty("--cy", `${point.y}%`);
+    view.querySelector(".radar-readout").textContent = coordinates(place(point));
+  }
+  view.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "mouse" && !onMark) readout(at(event));
+    if (dragging) drag(event);
+  });
   ["pointerup", "pointercancel"].forEach((type) => view.addEventListener(type, () => { dragging = false; }));
+  view.addEventListener("pointerup", () => { if (onMark && mark) land(); });
   view.addEventListener("keydown", (event) => {
     const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[event.key];
     if (!step || event.target !== view) return;
@@ -263,7 +294,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
 
   function showPoints(points, isFound, onOpen) {
     pointLayer.innerHTML = points.map((p, i) => `
-      <button type="button" class="radar-point${isFound(p) ? " is-found" : ""}" data-id="${escapeHtml(p.id)}" data-sound="toggle"
+      <button type="button" class="radar-point${isFound(p) ? " is-found" : ""}${p.x > 62 ? " is-right" : ""}" data-id="${escapeHtml(p.id)}" data-sound="toggle"
         style="left:${clamp(p.x)}%;top:${clamp(p.y)}%" aria-label="Clue ${i + 1}: ${escapeHtml(p.label)}"><span class="num">${i + 1}</span></button>`).join("");
     pointLayer.onclick = (event) => {
       const button = event.target.closest(".radar-point");
@@ -271,10 +302,13 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     };
   }
 
-  function selectPoint(id) {
+  /** value: a measurement to show beside the point */
+  function selectPoint(id, value = "") {
     pointLayer.querySelectorAll(".radar-point").forEach((b) => {
       b.classList.toggle("is-active", b.dataset.id === id);
       if (b.dataset.id === id) b.classList.add("is-found");
+      if (b.dataset.id === id && value) b.dataset.value = value;
+      else delete b.dataset.value;
     });
   }
 
@@ -285,7 +319,29 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
     marker.hidden = false;
     marker.style.left = `${point.x}%`;
     marker.style.top = `${point.y}%`;
+    readout(point);
     onMark(point);
+  }
+
+  /** The marker locks on: its corners snap in and a ring leaves it. */
+  function land() {
+    sfx("click");
+    haptic(12);
+    if (reduced.matches) return;
+    marker.animate([{ transform: "translate(-50%, -50%) scale(1.5)" }, { transform: "translate(-50%, -50%) scale(1)" }], { duration: 200, easing: "cubic-bezier(0.3, 1.5, 0.5, 1)" });
+    pulse(mark, 9, 320);
+  }
+
+  /** One ring, out from a point. `reach` is its radius in percent of the board. */
+  function pulse(from, reach, duration) {
+    const ring = view.querySelector(".radar-ping");
+    ring.style.left = `${from.x}%`;
+    ring.style.top = `${from.y}%`;
+    ring.style.width = `${reach * 2}%`;
+    return ring.animate(
+      [{ transform: "translate(-50%, -50%) scale(0)", opacity: 1 }, { transform: "translate(-50%, -50%) scale(1)", opacity: 1, offset: 0.85 }, { transform: "translate(-50%, -50%) scale(1)", opacity: 0 }],
+      { duration, easing: "linear" },
+    ).finished;
   }
 
   function startMark(callback) {
@@ -338,6 +394,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
       accuracy: Math.round(100 * (1 - clamp((km - full) / (zero - full), 0, 1))),
       inside: distance === 0,
       km,
+      bearing: Math.round((angle * 180) / Math.PI), // 0 is east, 90 is south
       direction: COMPASS[(Math.round(angle / (Math.PI / 4)) + 8) % 8],
       nearest: { x: nearest[0], y: nearest[1] },
     };
@@ -348,17 +405,54 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
    * It takes longer over a longer distance, which is how radar measures range.
    */
   async function ping({ nearest }) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduced.matches) return;
     const reachPct = Math.max(6, Math.hypot(nearest.x - mark.x, nearest.y - mark.y));
-    const ring = view.querySelector(".radar-ping");
-    ring.style.left = `${mark.x}%`;
-    ring.style.top = `${mark.y}%`;
-    ring.style.width = `${reachPct * 2}%`;
-    await ring.animate(
-      [{ transform: "translate(-50%, -50%) scale(0)", opacity: 1 }, { transform: "translate(-50%, -50%) scale(1)", opacity: 1, offset: 0.85 }, { transform: "translate(-50%, -50%) scale(1)", opacity: 0 }],
-      { duration: 380 + Math.min(620, reachPct * 14), easing: "linear" },
-    ).finished;
+    await pulse(mark, reachPct, 380 + Math.min(620, reachPct * 14));
   }
+
+  // ---------- the reveal: how each event arrives (brief.explanation.motion) ----------
+
+  /** A waterline rises over the first pass and leaves the second one behind it. Only the real images are used. */
+  async function waterline() {
+    if (reduced.matches) return;
+    const wash = document.createElement("div");
+    wash.className = "radar-wash";
+    wash.innerHTML = `<img alt="" src="${images.before.src}"><img alt="" src="${images.after.src}">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline></polyline></svg><span class="radar-tag num"></span>`;
+    view.append(wash);
+    const [, water] = wash.querySelectorAll("img");
+    const edge = wash.querySelector("polyline");
+    const tag = wash.querySelector(".radar-tag");
+    await Promise.all([...wash.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+    const started = performance.now();
+    await new Promise((done) => {
+      const step = (now) => {
+        const t = clamp((now - started - 250) / 1300, 0, 1);
+        const level = 104 - 110 * (t * t * (3 - 2 * t));
+        const points = Array.from({ length: 41 }, (_, i) => {
+          const x = i * 2.5;
+          return [x, level + 1.5 * Math.sin(x * 0.16 + now * 0.007) + 0.8 * Math.sin(x * 0.37 - now * 0.011)];
+        });
+        water.style.clipPath = `polygon(${points.map(([x, y]) => `${x}% ${y}%`).join(",")}, 100% 101%, 0% 101%)`;
+        edge.setAttribute("points", points.map((p) => p.join(",")).join(" "));
+        tag.textContent = t < 0.5 ? before.date : after.date;
+        if (t < 1 && wash.isConnected) { requestAnimationFrame(step); return; }
+        done();
+        wash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 350, fill: "forwards" }).finished.then(() => wash.remove(), () => {});
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /** One short shake, and a ring from the point that changed most. */
+  function seismic(from) {
+    haptic([30, 40, 18]);
+    if (reduced.matches) return Promise.resolve();
+    const kicks = [0, -7, 6, -5, 4, -2, 1, 0];
+    pulse(from, 70, 760);
+    return view.animate(kicks.map((x, i) => ({ transform: `translate(${x}px, ${i % 2 ? 3 : -2}px)` })), { duration: 380 }).finished;
+  }
+  const reveal = (motion, from) => (motion === "waterline" ? waterline() : motion === "seismic" ? seismic(from) : Promise.resolve());
 
   function showZone(on, target = null) {
     // The zone opens outward from the point the echo came back from.
@@ -375,7 +469,7 @@ export function createRadar(host, { entry, data, brief, stage }, { onCompared = 
   setPosition(position);
 
   return {
-    setLayers, setLayer, setChannel, sweep, playPasses, showPass, getPass: () => pass, showPoints, selectPoint, startMark, stopMark, clearMark, scoreMark, ping, showZone,
+    setLayers, setLayer, setChannel, sweep, playPasses, showPass, getPass: () => pass, showPoints, selectPoint, startMark, stopMark, clearMark, scoreMark, ping, reveal, showZone,
     clearPoints: () => { pointLayer.innerHTML = ""; },
     destroy: () => { cancelAnimationFrame(frame); stopPlay(); },
   };

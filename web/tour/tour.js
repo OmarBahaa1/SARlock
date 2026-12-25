@@ -1,16 +1,26 @@
 // The guided tour: plays the scenes in scenes.js in a full-screen dialog.
 // It stays on one page, because browsers silence speech after a page change.
 import * as voice from "../voice/voice.js";
+import { globePaths } from "../app/globe.js";
+import { createUnit } from "../app/unit.js";
 import { escapeHtml, formatData } from "../app/format.js";
 import { CASE_FOLDER, SCENES } from "./scenes.js";
 
 let dialog = null;
 let caption = null;
+let unit = null;
 let syncControls = () => {};
 let onClosed = null;
 let index = 0;
 let holdTimer = 0;
 let playing = false;
+
+/** The Earth as line art, facing the first case. Colours are in intro.css. */
+function earth() {
+  const { land, grid } = globePaths({ x: 500, y: 500, r: 400, lat: -12, lng: 30 });
+  return `<svg class="v-earth" viewBox="0 0 1000 1000" aria-hidden="true"><circle class="globe-sea" cx="500" cy="500" r="400"/>
+    <path class="globe-grid" d="${grid}"/><path class="globe-land" d="${land}"/><circle class="globe-rim" cx="500" cy="500" r="400"/></svg>`;
+}
 
 function build() {
   dialog = document.createElement("dialog");
@@ -23,7 +33,7 @@ function build() {
     </header>
     <div class="tour-body">
       <figure class="tour-view">
-        <img class="v-earth" src="assets/images/landiiiiiing.jpg" alt="">
+        ${earth()}
         <img class="v-before" src="${CASE_FOLDER}before_HH.png" alt="Radar image, January 5, 2026">
         <img class="v-after" src="${CASE_FOLDER}after_HH.png" alt="Radar image, January 17, 2026">
         <img class="v-change" src="${CASE_FOLDER}change_HH.png" alt="Change map between the two dates">
@@ -40,7 +50,7 @@ function build() {
       </div>
     </div>
     <footer class="tour-foot">
-      <img src="assets/narrator/explaining_nobg.png" alt="">
+      <div class="tour-unit"></div>
       <p class="tour-caption"></p>
       <div class="tour-controls">
         <button type="button" class="tool-btn" data-tour="back" aria-label="Previous scene"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
@@ -49,6 +59,7 @@ function build() {
       </div>
     </footer>`;
   document.body.append(dialog);
+  unit = createUnit(dialog.querySelector(".tour-unit"));
   caption = voice.createCaption(dialog.querySelector(".tour-caption"), { single: true });
   syncControls = voice.mountControls(dialog.querySelector(".tour-voice"), {
     isPlaying: () => playing,
@@ -91,6 +102,7 @@ function show(next) {
   });
   dialog.querySelector('[data-tour="back"]').disabled = index === 0;
   dialog.querySelector('[data-tour="next"]').disabled = index === SCENES.length - 1;
+  unit.set(scene.face);
   playing = true;
   voice.say(scene.say, { caption, timed: true, onEnd: hold });
   syncControls();

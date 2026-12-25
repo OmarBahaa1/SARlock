@@ -2,7 +2,7 @@
 .map { position: relative; height: 100dvh; padding-top: var(--hud); overflow: hidden; }
 .map-stage { position: absolute; inset: var(--hud) 0 0; }
 .globe, .flat { position: absolute; inset: 0; transition: opacity 200ms, visibility 200ms; }
-.globe { left: 380px; background: radial-gradient(circle min(56vh, 40vw), var(--light-earth) 55%, transparent); }
+.globe { left: 380px; }
 .globe model-viewer { width: 100%; height: 100%; --poster-color: transparent; --min-hotspot-opacity: 0; }
 .globe-status { position: absolute; inset: 45% 0 auto; text-align: center; }
 .globe[data-ready] .globe-status { display: none; }
@@ -17,18 +17,29 @@
 .map[data-mode="flat"] .globe { visibility: hidden; opacity: 0; }
 .map[data-mode="globe"] .flat { visibility: hidden; transition: clip-path 300ms ease-in, visibility 0s 300ms; }
 .flat svg { width: 100%; height: 100%; }
+.flat-ticks span { position: absolute; bottom: 10px; padding: 0 5px; transform: translateX(-50%); background: var(--bg); color: var(--muted); font-size: 12px; }
 .flat-grid { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .flat-land { fill: url(#dots); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
-#dots circle { fill: #55708f; }
+#dots circle { fill: var(--metal-mid); }
 
 /* Targets */
 .pin { position: relative; width: 44px; height: 44px; border: none; background: none; }
 .flat .pin { position: absolute; transform: translate(-50%, -50%); }
-.pin::before { content: ""; position: absolute; inset: 10px; border: 2px solid var(--amber); border-radius: 50%; background: radial-gradient(circle, var(--amber) 0 4px, var(--scrim) 5px); transition: transform var(--move) var(--spring); }
-.pin::after { content: ""; position: absolute; inset: -20px; border-radius: 50%; background: radial-gradient(closest-side, var(--light-target), transparent); opacity: 0; transform: scale(0.5); transition: opacity var(--move), transform var(--move) var(--settle); pointer-events: none; }
-.pin:hover::before, .pin.is-active::before { transform: scale(1.3); }
-.pin:hover::after, .pin.is-active::after { opacity: 1; transform: none; }
-.pin.is-solved::before { content: "\2713"; border-color: var(--ok); background: var(--panel-solid); color: var(--ok); font-size: 13px; font-weight: 700; line-height: 20px; }
+/* A target reticle: four corners that close in when it is picked. */
+.pin::before { content: ""; position: absolute; inset: 17px; background: var(--amber); rotate: 45deg; outline: 4px solid var(--scrim); }
+.pin::after {
+  --l: linear-gradient(var(--amber), var(--amber));
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: var(--l) 0 0 / 9px 2px, var(--l) 0 0 / 2px 9px, var(--l) 100% 0 / 9px 2px, var(--l) 100% 0 / 2px 9px, var(--l) 0 100% / 9px 2px, var(--l) 0 100% / 2px 9px, var(--l) 100% 100% / 9px 2px, var(--l) 100% 100% / 2px 9px;
+  background-repeat: no-repeat;
+  transition: transform var(--fast) var(--settle);
+}
+.pin:hover::after, .pin.is-active::after { transform: scale(0.72); }
+.pin:hover .pin-label, .pin.is-active .pin-label { border-color: var(--amber); }
+.pin.is-solved::after { --l: linear-gradient(var(--text), var(--text)); }
+.pin.is-solved::before { content: "\2713"; inset: 11px; rotate: 0deg; outline: none; background: var(--panel-solid); color: var(--text); font-size: 14px; font-weight: 600; line-height: 22px; text-align: center; }
 .pin-label { position: absolute; left: 44px; top: 50%; z-index: 1; transform: translateY(-50%); padding: 4px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-small); background: var(--panel-solid); color: var(--text); font-size: 14px; white-space: nowrap; }
 .pin-label { text-align: left; line-height: 1.45; }
 .pin-label small { display: block; color: var(--body); font-size: 12.5px; }
@@ -39,8 +50,8 @@
 .targets h1 { margin-bottom: 18px; font-size: clamp(28px, 2.6vw, 38px); }
 .targets ul { list-style: none; }
 .target { position: relative; display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding: 14px; border: 1px solid transparent; border-bottom-color: var(--line); background: var(--panel); transition: background-color var(--fast), border-color var(--fast); }
-.target:first-child { border-radius: 16px 16px 0 0; }
-.target:last-child { border-radius: 0 0 16px 16px; border-bottom-color: transparent; }
+.target:first-child { border-radius: 0; }
+.target:last-child { border-radius: 0; border-bottom-color: transparent; }
 .target.is-active { border-color: var(--amber); background: var(--panel-solid); }
 .target img { width: 96px; height: 96px; border-radius: var(--radius); object-fit: cover; }
 .target a { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; text-decoration: none; }
@@ -49,20 +60,20 @@
 .target .num { font-size: 13px; }
 .target > div > .num { margin: 4px 0 6px; color: var(--muted); }
 .status { margin-right: 8px; color: var(--amber); font-size: 14px; }
-.status.is-solved { color: var(--ok); }
+.status.is-solved { color: var(--text); }
 .target.is-bonus { grid-template-columns: 96px 1fr; min-height: 64px; padding: 10px 14px; }
 .target.is-bonus:hover { border-color: var(--amber); }
 .target.is-bonus > i { justify-self: center; color: var(--muted); font-size: 20px; }
 .target.is-bonus .status { margin-right: 4px; }
 .target.is-bonus p { font-size: 14px; }
-.map-sar { margin-top: 14px; padding: 10px 14px; border-radius: 16px; background: var(--panel); }
+.map-sar { margin-top: 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--panel); }
 
 /* The chart fades out under the target list. */
 @media (min-width: 861px), (orientation: landscape) { .flat svg { mask-image: linear-gradient(90deg, transparent 120px, #000 440px); } }
 @media (max-width: 860px) and (orientation: portrait) {
   .map { height: auto; min-height: 100dvh; }
   .map-stage { position: relative; inset: 0; height: 41dvh; }
-  .globe { left: 0; background: radial-gradient(circle 23dvh, var(--light-earth) 55%, transparent); }
+  .globe { left: 0; }
   .targets { width: auto; margin: 0 var(--edge); padding: 14px 0 16px; overflow: visible; }
   .targets h1 { margin-bottom: 10px; font-size: 24px; }
   .target { grid-template-columns: 72px 1fr; padding: 10px; gap: 14px; }

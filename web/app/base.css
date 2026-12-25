@@ -1,31 +1,38 @@
 /* SARlock: tokens, shared controls, mission bar, dialogs. Design rules: CLAUDE.md. */
 :root {
-  /* Space, and the panels in front of it */
-  --bg: #04070d;
-  --panel: rgba(10, 16, 26, 0.88);
-  --panel-solid: #0b121d;
-  --raised: #162132;
+  /* Carbon, and the panels in front of it */
+  --bg: #07090b;
+  --bg-0: rgba(7, 9, 11, 0);
+  --bg-veil: rgba(7, 9, 11, 0.42);
+  --bg-shade: rgba(7, 9, 11, 0.84);
+  --panel: rgba(13, 16, 19, 0.92);
+  --panel-solid: #0d1013;
+  --raised: #1a1f24;
   --image-bg: #000;
-  --scrim: rgba(3, 6, 11, 0.82);
-  --line: rgba(190, 212, 240, 0.15);
-  --line-strong: rgba(190, 212, 240, 0.38);
-  --text: #f3f6fa;
-  --body: #c6d0dc;
-  --muted: #94a2b3;
-  /* The signal: targets, the marker, XP and the main action */
-  --amber: #ffb648;
-  --amber-soft: rgba(255, 182, 72, 0.16);
-  --on-accent: #1a1202;
-  --light-earth: rgba(120, 160, 215, 0.17);
-  --light-target: rgba(255, 182, 72, 0.4);
-  /* Result only, always with a word or icon */
-  --ok: #67c79a;
-  --bad: #f08e72;
+  --scrim: rgba(7, 9, 11, 0.84);
+  --line: rgba(200, 208, 214, 0.15);
+  --line-strong: rgba(200, 208, 214, 0.4);
+  --text: #f1f3f4;
+  --body: #c3c9cd;
+  --muted: #8d969d;
+  /* Metal: satellites, Sar and the globe drawing */
+  --metal: #cfd5d9;
+  --metal-mid: #7d868d;
+  --metal-dark: #2a3036;
+  /* The signal: targets, the marker, XP, right answers and the main action */
+  --amber: #f5a623;
+  --amber-high: #ffc05a;
+  --amber-soft: rgba(245, 166, 35, 0.15);
+  --on-accent: #140d02;
+  /* Signal lost: misses and wrong answers, always with a word */
+  --bad: #d4695c;
   /* Change map colours. Data only */
   --data-before: #ea4a44;
   --data-after: #67d8d8;
-  --radius: 10px;
-  --radius-small: 7px;
+  /* Sharp corners. Where the browser can bevel, one corner is cut (see "Cut corners"). */
+  --radius: 2px;
+  --radius-small: 0px;
+  --cut: 10px;
   /* Things settle like an instrument: fast start, soft stop. Leaving is quicker. */
   --settle: cubic-bezier(0.22, 0.61, 0.36, 1);
   --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
@@ -94,13 +101,18 @@ body:has(.view-case, .view-bonus) .sky { opacity: 0.45; }
 }
 .btn:hover, .btn-secondary:hover, .tool-btn:hover:not(:disabled) { border-color: var(--text); color: var(--text); }
 .btn-primary { border-color: var(--amber); background: var(--amber); color: var(--on-accent); font-weight: 600; }
-.btn-primary:hover:not(:disabled) { border-color: #ffd08a; background: #ffd08a; color: var(--on-accent); }
+.btn-primary:hover:not(:disabled) { border-color: var(--amber-high); background: var(--amber-high); color: var(--on-accent); }
 .btn:disabled { border-color: var(--line); background: var(--raised); color: var(--muted); }
 /* Every control answers the press itself, before anything else happens. */
 .btn:active:not(:disabled), .btn-primary:active:not(:disabled), .btn-secondary:active, .tool-btn:active:not(:disabled), .option:active:not(:disabled), .reading:active { transform: scale(0.97); }
 .tool-btn { min-width: 40px; min-height: 40px; padding: 0 12px; border-color: var(--line); border-radius: var(--radius-small); color: var(--body); font-size: 14px; }
 .tool-btn:disabled { opacity: 0.45; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Sliders: a flat track and a fader, not a round knob. */
+input[type="range"] { appearance: none; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 2px no-repeat; }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 22px; border: none; border-radius: 0; background: var(--amber); }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 22px; border: none; border-radius: 0; background: var(--amber); }
 
 /* Two or more views of one thing. */
 .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
@@ -153,12 +165,12 @@ body:has(.view-home, .view-intro) .hud { display: none; }
 .hud-rank:hover { background: var(--raised); }
 .hud-rank-name { color: var(--text); font-size: 14px; font-weight: 500; white-space: nowrap; }
 .hud-xp { justify-self: end; font-size: 12.5px; }
-.hud-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
-.hud-bar i { display: block; height: 100%; border-radius: 2px; background: var(--amber); transform-origin: left; transition: transform 600ms var(--settle); }
+.hud-bar { grid-column: 1 / -1; height: 3px; background: var(--raised); overflow: hidden; }
+.hud-bar i { display: block; height: 100%; background: var(--amber); transform-origin: left; transition: transform 600ms var(--settle); }
 .hud-solved { margin-right: auto; font-size: 14px; white-space: nowrap; }
 .hud-solved .num { color: var(--text); }
 .hud-tools { display: flex; gap: 10px; }
-.spark { position: fixed; top: -6px; left: -6px; z-index: 30; width: 12px; height: 12px; border-radius: 50%; background: var(--amber); pointer-events: none; }
+.spark { position: fixed; top: -6px; left: -6px; z-index: 30; width: 10px; height: 10px; rotate: 45deg; background: var(--amber); pointer-events: none; }
 
 .toasts { position: fixed; top: calc(var(--hud) + 8px); right: var(--edge); z-index: 20; display: grid; justify-items: end; gap: 8px; pointer-events: none; }
 .toast {
@@ -182,7 +194,7 @@ body:has(.view-home, .view-intro) .hud { display: none; }
 
 /* ---------- Sar ---------- */
 .comm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.comm img { width: 44px; height: 58px; object-fit: contain; }
+.comm-unit { width: 64px; }
 .comm-text { min-height: 3.1em; align-content: center; font-size: 15.5px; }
 .voice-controls { display: flex; gap: 8px; }
 .tool-btn.is-off { color: var(--muted); }
@@ -190,13 +202,41 @@ body:has(.view-home, .view-intro) .hud { display: none; }
 .caption { color: var(--text); }
 .caption.is-playing span:not(.is-said) { color: var(--muted); }
 
+/* Sar's unit. The visor is the only part that lights up. */
+.unit svg { display: block; width: 100%; overflow: visible; }
+.unit-body { transform-origin: 48px 50px; transition: transform var(--move) var(--settle); }
+.unit-hull { fill: var(--metal-dark); stroke: var(--metal); stroke-width: 1.8; }
+.unit-edge, .unit-strut, .unit-dish { fill: none; stroke: var(--metal-mid); stroke-width: 1.6; }
+.unit-wing { fill: var(--raised); stroke: var(--metal-mid); stroke-width: 1.4; }
+.unit-dish { stroke: var(--amber); stroke-width: 2.4; }
+.unit-tip { fill: var(--amber); }
+.unit-visor { fill: var(--image-bg); stroke: var(--metal-mid); stroke-width: 1.2; }
+.led { fill: var(--amber); }
+.led-line { fill: none; stroke: var(--amber); stroke-width: 4; }
+.unit-xp { fill: var(--amber); font-size: 18px; opacity: 0; }
+.unit.has-xp .unit-xp { opacity: 1; animation: visor 180ms steps(3); }
+.unit.has-xp .unit-face { opacity: 0; }
+.unit-face > g { transform-origin: 48px 50px; animation: visor 180ms steps(3); }
+@keyframes visor { from { transform: scaleY(0.1); } }
+.unit-scan { animation: unit-scan 620ms ease-in-out 4 alternate; }
+@keyframes unit-scan { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+.unit-aim { transform: rotate(var(--aim, 180deg)); transform-origin: 48px 50px; }
+.unit[data-state="curious"] .unit-body { transform: rotate(-9deg); }
+.unit[data-state="pointing"] .unit-body { transform: translate(-3px, 0); }
+.unit[data-state="missed"] .unit-body { transform: translateY(4px) rotate(5deg); }
+.unit[data-state="missed"] .led-line, .unit[data-state="missed"] .unit-dish { stroke: var(--bad); }
+.unit[data-state="missed"] .unit-tip { fill: var(--bad); }
+.unit[data-state="celebrating"] svg { animation: unit-hop 420ms var(--spring); }
+@keyframes unit-hop { 40% { transform: translateY(-7px); } }
+@media (max-width: 860px) and (orientation: portrait) { .unit-aim { transform: rotate(var(--aim, -90deg)); } }
+
 /* ---------- Dialogs ---------- */
 .sheet, .about {
   width: min(680px, calc(100% - 28px));
   max-height: min(84dvh, 780px);
   margin: auto;
   border: 1px solid var(--line-strong);
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--panel-solid);
   color: var(--body);
   overflow-y: auto;
@@ -237,13 +277,23 @@ body:has(.view-home, .view-intro) .hud { display: none; }
   width: 42px;
   height: 42px;
   border: 1px dashed var(--line-strong);
-  border-radius: 50%;
+  border-radius: var(--radius);
   color: var(--muted);
 }
 .badges .is-earned i { border: 1px solid var(--amber); background: var(--amber-soft); color: var(--amber); }
 .badges strong { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; }
 .badges small { font-size: 13.5px; line-height: 1.3; }
 .message { max-width: 520px; margin: 0 auto; padding: 24vh var(--edge); display: grid; gap: 16px; justify-items: start; }
+
+/* ---------- Cut corners ---------- */
+/* Browsers without corner-shape keep the plain sharp corner. */
+@supports (corner-shape: bevel) {
+  .btn, .btn-primary, .btn-secondary, .option, .toast, .sheet, .about, .comm, .intro-bar, .intro-flip > *, .intro-reading p, .targets ul, .badges i, .pin-label {
+    border-bottom-right-radius: var(--cut);
+    corner-shape: bevel;
+  }
+  .targets .target:last-child { border-bottom-right-radius: var(--cut); corner-shape: bevel; }
+}
 
 ::view-transition-old(root) { animation-duration: 120ms; }
 ::view-transition-new(root) { animation-duration: 260ms; }
@@ -260,6 +310,7 @@ body:has(.view-home, .view-intro) .hud { display: none; }
   .hud .seg button { min-width: 36px; padding: 0 8px; }
   .toasts { right: 50%; transform: translateX(50%); justify-items: center; width: max-content; }
   .comm .tool-btn span { display: none; }
+  .comm-unit { width: 54px; }
 }
 @media (max-height: 520px) { :root { --hud: 52px; } }
 @media (prefers-reduced-motion: reduce) {

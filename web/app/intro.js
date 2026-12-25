@@ -8,6 +8,7 @@ import { coordinates, loadCase } from "./data.js";
 import { escapeHtml, formatData } from "./format.js";
 import { globePaths, project } from "./globe.js";
 import { REST, scene } from "./lens.js";
+import { createUnit } from "./unit.js";
 
 const LENGTH = 20;
 const BEATS = [
@@ -18,6 +19,8 @@ const BEATS = [
   { from: 13, still: 18.2, title: "Radar shows what changed",
     say: "Twelve days apart, this river corridor sends back a far weaker echo. Why?" },
 ];
+// Sar watches along: [second, visor].
+const FACES = [[0, "idle"], [2.7, "curious"], [4.8, "missed"], [7, "idle"], [9.8, "scanning"], [13, "scanning"], [15.8, "curious"]];
 const SETTLE = "cubic-bezier(0.22, 0.61, 0.36, 1)";
 const SPRING = "cubic-bezier(0.3, 1.5, 0.5, 1)";
 
@@ -61,7 +64,7 @@ export async function mountIntro(host, { cases }) {
         <div class="intro-square"><div class="intro-reading" style="left:${spot.x}%;top:${spot.y}%"><i></i>
           <p>${escapeHtml(corridor.label)}<strong>${formatData(`${corridor.change} dB`)}</strong><small>Unchanged ground: ${formatData(`${reference.change} dB`)}</small></p></div></div>
       </div>
-      <div class="intro-copy"><h1></h1><p></p></div>
+      <div class="intro-copy"><div class="intro-sar"></div><h1></h1><p></p></div>
       <p class="intro-note intro-note-drawn">Illustration, not a real pass</p>
       <p class="intro-note intro-note-real">${formatData(`NISAR HH change, ${first} to ${second}, 30 km scene.`)}
         <span><b class="is-before"></b>Brighter before</span> <span><b class="is-after"></b>Brighter after</span></p>
@@ -92,6 +95,8 @@ export async function mountIntro(host, { cases }) {
   aim();
   window.addEventListener("resize", aim);
 
+  const unit = createUnit(q(".intro-sar"));
+  let face = "idle";
   const tracks = score(root);
   const caption = voice.createCaption(q(".intro-copy p"));
   let playing = true;
@@ -119,6 +124,8 @@ export async function mountIntro(host, { cases }) {
       voice.say(BEATS[beat].say, { caption, timed: true });
       if (!playing) voice.pause();
     }
+    const mood = FACES.findLast(([from]) => (reduced.matches ? BEATS[beat].still : time) >= from)[1];
+    if (mood !== face) { face = mood; unit.set(face); }
     const at = reduced.matches ? BEATS[beat].still : time;
     tracks.forEach((t) => { if (!playing || reduced.matches || Math.abs(t.currentTime / 1000 - at) > 0.1) t.currentTime = at * 1000; });
     q(".intro-time span").textContent = `0:${String(Math.floor(time)).padStart(2, "0")}`;

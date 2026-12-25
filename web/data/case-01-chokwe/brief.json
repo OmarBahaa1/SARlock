@@ -20,6 +20,7 @@
     ]
   },
   "explanation": {
+    "motion": "waterline",
     "headline": "Floodwater turned the valley into a radar mirror.",
     "points": [
       "Calm water reflects radar away from the satellite, so it looks dark.",

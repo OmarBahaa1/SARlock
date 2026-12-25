@@ -21,9 +21,9 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, var(--bg) 4%, rgba(4, 7, 13, 0.86) 34%, transparent 66%),
+    linear-gradient(90deg, var(--bg) 4%, var(--bg-shade) 34%, transparent 66%),
     linear-gradient(0deg, var(--bg), transparent 26%),
-    rgba(4, 7, 13, 0.42);
+    var(--bg-veil);
   mask-image: radial-gradient(circle var(--lens-size) at var(--x) var(--y), transparent 99%, #000 100%);
 }
 .lens-ring {
@@ -52,7 +52,7 @@
 .lens-view h1 { font-size: clamp(40px, 5.4vw, 78px); font-weight: 500; line-height: 1.04; letter-spacing: -0.042em; }
 .lens-view .lead { margin: 22px 0 30px; font-size: clamp(17px, 1.35vw, 20px); color: var(--text); }
 .lens-view .btn { min-height: 54px; padding: 0 26px; }
-.lens-sar { max-width: 470px; margin-top: 34px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.lens-sar { max-width: 470px; margin-top: 34px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .lens-copy > * { animation: rise 520ms var(--settle) backwards; }
 .lens-copy > :nth-child(2) { animation-delay: 80ms; }
 .lens-copy > :nth-child(3) { animation-delay: 160ms; }
@@ -65,7 +65,7 @@
 @media (max-width: 860px) and (orientation: portrait) {
   .lens-view { --lens-size: 104px; padding-bottom: 16px; }
   .lens-view::before {
-    background: linear-gradient(0deg, var(--bg) 46%, rgba(4, 7, 13, 0.72) 62%, transparent 82%), rgba(4, 7, 13, 0.3);
+    background: linear-gradient(0deg, var(--bg) 46%, var(--bg-shade) 62%, transparent 82%), var(--bg-veil);
   }
   .lens img { object-position: 62% 0; }
   .lens-copy { align-self: end; }

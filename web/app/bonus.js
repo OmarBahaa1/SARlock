@@ -137,7 +137,7 @@ export async function mountBonus(host, { cases, bonus }) {
       else sfx("toggle");
       draw();
       body.querySelector(`[data-test="${open}"]`).focus({ preventScroll: true });
-      if (allRan()) sar.say(["Two theories still fit.", "What can you honestly report?"], "thinking");
+      if (allRan()) sar.say(["Two theories still fit.", "What can you honestly report?"], "curious");
     } else if (ask) {
       const key = ask.dataset.ask;
       const i = Number(ask.dataset.index);
@@ -152,7 +152,7 @@ export async function mountBonus(host, { cases, bonus }) {
         wrong[key].push(i);
         game.update(bonus.id, { missed: wrong });
         sfx("error");
-        sar.say("The evidence doesn't go that far. Try again.", "thinking");
+        sar.say("The evidence doesn't go that far. Try again.", "missed");
       }
       draw();
       (body.querySelector(".option:not(:disabled)") || body).focus({ preventScroll: true });
@@ -162,7 +162,7 @@ export async function mountBonus(host, { cases, bonus }) {
   });
 
   draw();
-  sar.say(info.voice.start, "explaining");
+  sar.say(info.voice.start, "curious");
   return () => {
     radar.destroy();
     sar.destroy();

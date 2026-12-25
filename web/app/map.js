@@ -61,6 +61,7 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
             <path class="flat-grid" d="${gridPath()}"/>
             <path class="flat-land" d="${LAND}"/>
           </svg>
+          <div class="flat-ticks num" aria-hidden="true"></div>
           ${cases.map((c) => pin(c, "", `<small class="num">${coordinates(c)}</small><small>${game.record(c.id).solved ? "Solved" : "Unsolved"}, <span class="num">${game.caseXp(c.id)} / ${game.CASE_MAX} XP</span></small>`)).join("")}
         </div>
       </div>
@@ -88,7 +89,7 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
   const sar = createSar(root.querySelector(".map-sar"));
   sar.say(allSolved
     ? ["Every case solved. Good work, detective."]
-    : ["Two places changed between radar passes.", "Pick a target and find out why."], allSolved ? "celebrating" : "explaining");
+    : ["Two places changed between radar passes.", "Pick a target and find out why."], allSolved ? "celebrating" : "curious");
   cases.forEach((c) => loadCase(c).catch(() => {})); // ready before the visitor clicks
 
   // ---------- globe ----------
@@ -96,8 +97,8 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
   const failed = () => { root.querySelector(".globe-status").textContent = "The globe couldn't load. Use the 2D map or the list."; };
   globe.addEventListener("load", () => { globeBox.dataset.ready = "true"; }, { once: true });
   globe.addEventListener("error", failed);
-  // 194 KB texture on small screens, 446 KB otherwise.
-  globe.setAttribute("src", `models/earth-${matchMedia("(max-width: 860px)").matches ? 2048 : 4096}.glb`);
+  // A smaller texture on small screens. Graded by scripts/grade_globe.py.
+  globe.setAttribute("src", `models/earth-slate-${matchMedia("(max-width: 860px)").matches ? 2048 : 4096}.glb`);
   if (!customElements.get("model-viewer") && !document.querySelector(`script[src="${VIEWER}"]`)) {
     const script = document.createElement("script");
     script.type = "module";
@@ -143,6 +144,11 @@ export async function mountMap(host, { cases, bonus, getMapMode }) {
     const left = Math.min(180 - w, Math.max(-180, (west + east) / 2 - (w * (covered + free / 2)) / width));
     const top = 11 + h / 2;
     flat.querySelector("svg").setAttribute("viewBox", `${left + 180} ${90 - top} ${w} ${h}`);
+    // Longitudes of the grid lines in view.
+    flat.querySelector(".flat-ticks").innerHTML = Array.from({ length: 13 }, (_, i) => i * 30 - 180)
+      .map((lng) => [lng, ((lng - left) / w) * 100])
+      .filter(([, x]) => (x * width) / 100 > covered + 30 && x < 97)
+      .map(([lng, x]) => `<span style="left:${x}%">${Math.abs(lng)}°${lng % 180 ? (lng < 0 ? " W" : " E") : ""}</span>`).join("");
     flat.querySelectorAll(".pin").forEach((el) => {
       const c = cases.find((item) => item.id === el.dataset.case);
       const x = ((c.lng - left) / w) * 100;

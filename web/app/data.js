@@ -30,7 +30,8 @@ export function loadCase(entry) {
 export const loadIndex = () => json("index.json");
 export const loadBonus = (bonus) => json(bonus.json_file);
 
+export const longitude = (lng) => `${Math.abs(lng).toFixed(2)}° ${lng < 0 ? "W" : "E"}`;
 /** "24.53° S, 32.98° E" */
 export function coordinates({ lat, lng }) {
-  return `${Math.abs(lat).toFixed(2)}° ${lat < 0 ? "S" : "N"}, ${Math.abs(lng).toFixed(2)}° ${lng < 0 ? "W" : "E"}`;
+  return `${Math.abs(lat).toFixed(2)}° ${lat < 0 ? "S" : "N"}, ${longitude(lng)}`;
 }

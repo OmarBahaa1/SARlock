@@ -36,7 +36,7 @@ export function mountLens(host, { cases, tour }) {
     </section>`;
 
   const sar = createSar(host.querySelector(".lens-sar"));
-  const greet = () => sar.say(["I'm Sar. Move the lens across the ground.", "Inside it, 12 days have passed."], "greeting");
+  const greet = () => sar.say(["I'm Sar. Move the lens across the ground.", "Inside it, 12 days have passed."], "idle");
   greet();
   const start = () => openTour({ onClose: greet });
   host.querySelector("#tour-btn").addEventListener("click", start);

@@ -1,6 +1,6 @@
 /* A case: radar board on the left, mission console on the right. */
 .case {
-  --board: min(calc(100dvh - var(--hud) - 170px), 56vw);
+  --board: min(calc(100dvh - var(--hud) - 192px), 56vw);
   min-height: 100dvh;
   display: grid;
   grid-template-columns: var(--board) minmax(0, 560px);
@@ -13,7 +13,7 @@
 .track ol { flex: 1; display: flex; gap: 6px; list-style: none; }
 .track li { flex: 1; }
 .track button { position: relative; width: 100%; min-height: 44px; padding: 8px 0 0; border: none; background: none; color: var(--body); font-size: 14px; text-align: left; white-space: nowrap; }
-.track button::before { content: ""; position: absolute; inset: 4px 0 auto; height: 3px; border-radius: 2px; background: var(--line-strong); }
+.track button::before { content: ""; position: absolute; inset: 4px 0 auto; height: 3px; background: var(--line-strong); }
 .track button:disabled { color: var(--muted); }
 .track button:disabled::before { background: var(--raised); }
 .track button[aria-current] { color: var(--amber); opacity: 1; }
@@ -42,13 +42,15 @@
 .case-radar:not([data-layer="passes"]) .radar-time, [data-layer="passes"] .radar-legend { display: none; }
 .time-play { min-width: 104px; min-height: 44px; padding: 0 14px; }
 .time-track input { display: block; width: 100%; height: 26px; margin: 0; accent-color: var(--amber); cursor: pointer; }
-.time-ticks { position: relative; height: 20px; margin: 0 8px; font-size: 12.5px; }
+.time-ticks { position: relative; height: 20px; margin: 0 6px; font-size: 12.5px; }
 .time-ticks span { position: absolute; left: calc(var(--at) * 100%); transform: translateX(calc(var(--at) * -100%)); }
 .time-ticks span::before { content: ""; position: absolute; top: -5px; left: calc(var(--at) * 100%); width: 1px; height: 5px; background: var(--body); }
 .time-ticks .is-now { color: var(--text); }
 
 .radar-handle { position: absolute; inset: 0 auto 0 var(--split); width: 2px; background: var(--text); transform: translateX(-50%); pointer-events: none; }
-.radar-handle i { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--text); color: var(--on-accent); transform: translate(-50%, -50%); }
+.radar-handle i { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 30px; border-radius: var(--radius); background: var(--text); color: var(--on-accent); transform: translate(-50%, -50%); }
+.is-sweeping .radar-handle { background: var(--amber); }
+.is-sweeping .radar-handle i { opacity: 0; }
 .case-radar:not([data-layer="compare"]) .radar-handle { display: none; }
 .radar-tag { position: absolute; top: 10px; padding: 3px 9px; border-radius: var(--radius-small); background: var(--scrim); color: var(--text); font-size: 14px; pointer-events: none; }
 .radar-tag.is-before { left: 10px; }
@@ -56,28 +58,60 @@
 [data-layer="before"] .is-after, [data-layer="after"] .is-before, [data-layer="change"] .radar-tag { display: none; }
 .radar-scale { position: absolute; left: 12px; bottom: 10px; border-bottom: 3px solid var(--text); color: var(--text); font-size: 13px; line-height: 1.6; text-align: center; background: var(--scrim); pointer-events: none; }
 .radar-legend { display: flex; flex-wrap: wrap; gap: 2px 18px; min-height: 24px; margin-top: 8px; font-size: 14px; }
-.radar-legend [class]::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 3px; background: var(--muted); }
+.radar-legend [class]::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px;  background: var(--muted); }
 .radar-legend .key-before::before { background: var(--data-before); }
 .radar-legend .key-after::before { background: var(--data-after); }
 
 /* Marking: the board takes over the pointer. */
 .is-marking .radar-view { cursor: crosshair; touch-action: none; outline: 2px solid var(--amber); outline-offset: 3px; }
-.radar-marker { position: absolute; width: 46px; height: 46px; border: 2px solid var(--amber); border-radius: 50%; background: radial-gradient(circle, var(--amber) 0 3px, transparent 4px); outline: 2px solid var(--scrim); transform: translate(-50%, -50%); pointer-events: none; animation: drop 260ms var(--spring); }
+.radar-marker {
+  --l: linear-gradient(var(--amber), var(--amber));
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  background:
+    var(--l) 50% 50% / 6px 6px, var(--l) 50% 0 / 2px 12px, var(--l) 50% 100% / 2px 12px, var(--l) 0 50% / 12px 2px, var(--l) 100% 50% / 12px 2px,
+    var(--l) 0 0 / 9px 2px, var(--l) 0 0 / 2px 9px, var(--l) 100% 0 / 9px 2px, var(--l) 100% 0 / 2px 9px,
+    var(--l) 0 100% / 9px 2px, var(--l) 0 100% / 2px 9px, var(--l) 100% 100% / 9px 2px, var(--l) 100% 100% / 2px 9px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 2px var(--bg)); /* legible on bright ground */
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: drop 260ms var(--spring);
+}
 @keyframes drop { from { opacity: 0; transform: translate(-50%, -50%) scale(2); } }
-.radar-ping { position: absolute; aspect-ratio: 1; border: 2px solid var(--amber); border-radius: 50%; background: var(--amber-soft); opacity: 0; pointer-events: none; }
+.radar-ping { position: absolute; aspect-ratio: 1; border: 2px solid var(--amber); border-radius: 50%; opacity: 0; pointer-events: none; }
+/* Crosshair and coordinates: under a mouse, and on the marker. */
+.radar-cross { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(var(--amber), var(--amber)) var(--cx) 0 / 1px 100% no-repeat, linear-gradient(var(--amber), var(--amber)) 0 var(--cy) / 100% 1px no-repeat; }
+.radar-readout { position: absolute; right: 10px; bottom: 10px; padding: 2px 8px; background: var(--scrim); color: var(--text); font-size: 13px; opacity: 0; pointer-events: none; }
+.radar-readout:empty { display: none; }
+.is-marking .radar-view:has(.radar-marker:not([hidden])) :is(.radar-cross, .radar-readout) { opacity: 1; }
+.is-marking .radar-view:has(.radar-marker:not([hidden])) .radar-cross { opacity: 0.55; }
+@media (hover: hover) { .radar-view:hover .radar-readout { opacity: 1; } .radar-view:hover .radar-cross { opacity: 0.4; } }
+.radar-line-scan { position: absolute; inset: 0 0 auto; height: 2px; background: var(--amber); opacity: 0; pointer-events: none; }
+.radar-ruler { position: relative; height: 20px; font-size: 12px; color: var(--muted); }
+.radar-ruler span { position: absolute; top: 6px; line-height: 1.2; transform: translateX(-50%); }
+.radar-ruler span::before { content: ""; position: absolute; top: -6px; left: 50%; width: 1px; height: 5px; background: var(--line-strong); }
+.radar-wash, .radar-wash img, .radar-wash svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.radar-wash polyline { fill: none; stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.radar-wash .radar-tag { display: block; left: 10px; }
 .radar-line { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .has-line .radar-line { opacity: 1; }
 .radar-line line { stroke: var(--text); stroke-width: 2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 
 .radar-point { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: none; background: none; transform: translate(-50%, -50%); }
-.radar-point span { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--amber); border-radius: 50%; background: var(--scrim); color: var(--text); font-size: 14px; transition: transform var(--move) var(--spring), background-color var(--fast); }
+.radar-point span { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--amber); border-radius: var(--radius); background: var(--scrim); color: var(--text); font-size: 14px; transition: transform var(--move) var(--spring), background-color var(--fast); }
+/* The measured change, on the point itself. Only the change map shows both dates, so only it shows this. */
+[data-layer="change"] .radar-point[data-value]::after { content: attr(data-value); position: absolute; left: 44px; padding: 4px 10px; background: var(--panel-solid); border: 1px solid var(--amber); color: var(--amber); font: 400 20px/1.3 var(--font-mono); letter-spacing: -0.03em; white-space: nowrap; pointer-events: none; animation: hit 300ms var(--spring); transform-origin: left; }
+[data-layer] .radar-point.is-right[data-value]::after { left: auto; right: 44px; transform-origin: right; }
+.radar-point.is-active { z-index: 1; }
 .radar-point.is-found span { border-color: var(--text); }
 .radar-point:hover span, .radar-point.is-active span { transform: scale(1.25); }
 .radar-point.is-active span { border-color: var(--amber); background: var(--amber); color: var(--on-accent); }
 
 /* ---------- Console ---------- */
 .case-console { display: flex; flex-direction: column; gap: 22px; padding-bottom: 24px; min-width: 0; }
-.case-sar { padding: 8px 14px; border-radius: 16px; background: var(--panel-solid); }
+.case-sar { padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-solid); }
 .case-body:focus { outline: none; }
 .case-body.is-new > * { animation: rise 300ms var(--settle) backwards; }
 .case-body.is-new > :nth-child(n + 3) { animation-delay: 70ms; }
@@ -99,10 +133,10 @@
 
 .options { display: grid; gap: 10px; }
 .option { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 56px; padding: 12px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel-solid); color: var(--text); text-align: left; transition: border-color var(--fast), background-color var(--fast), transform var(--fast) var(--settle); }
-.option:hover:not(:disabled) { border-color: var(--amber); background: var(--raised); }
+.option:hover:not(:disabled) { border-color: var(--amber); background: var(--raised); box-shadow: inset 3px 0 var(--amber); }
 .option em { font-size: 14px; font-style: normal; white-space: nowrap; }
-.option.is-right { border-color: var(--ok); }
-.option.is-right em { color: var(--ok); }
+.option.is-right { border-color: var(--amber); background: var(--amber-soft); }
+.option.is-right em { color: var(--amber); }
 .option.is-wrong { border-color: var(--line); color: var(--muted); animation: refuse 260ms ease-out; }
 .option.is-wrong em { color: var(--bad); }
 @keyframes refuse { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
@@ -118,18 +152,20 @@
 .tests { display: flex; flex-wrap: wrap; gap: 8px; }
 .tests .btn { min-height: 44px; padding: 0 14px; font-size: 15px; }
 .tests [aria-pressed="true"] { border-color: var(--amber); }
-.feedback.is-right { border-color: var(--ok); }
+.feedback.is-right { border-color: var(--amber); }
 .feedback { padding-left: 14px; border-left: 3px solid var(--bad); }
 
 /* Each bar grows from the centre: left is darker, right is brighter. */
 .readings { display: grid; }
 .reading { display: grid; grid-template-columns: 1fr 1.1fr auto; gap: 0 16px; align-items: center; padding: 11px 8px; border: none; border-bottom: 1px solid var(--line); background: none; text-align: left; transition: background-color var(--fast), transform var(--fast) var(--settle); }
 .reading:hover, .reading[aria-pressed="true"] { background: var(--raised); }
+.reading.is-hit strong { color: var(--amber); animation: hit 360ms var(--spring); }
+@keyframes hit { from { transform: scale(1.5); } }
 .reading > span:first-child { color: var(--text); }
 .reading strong { min-width: 5.4em; font-size: 18px; text-align: right; }
 .reading small { grid-column: 1 / -1; font-size: 13.5px; }
 .reading-bar { position: relative; height: 12px; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat; }
-.reading-bar i { position: absolute; top: 2px; bottom: 2px; min-width: 2px; border-radius: 2px; animation: grow 600ms 160ms var(--settle) backwards; }
+.reading-bar i { position: absolute; top: 2px; bottom: 2px; min-width: 2px; animation: grow 600ms 160ms var(--settle) backwards; }
 .is-down i { right: 50%; background: var(--data-before); transform-origin: right; }
 .is-up i { left: 50%; background: var(--data-after); transform-origin: left; }
 @keyframes grow { from { transform: scaleX(0); } }
@@ -151,8 +187,8 @@
 .area { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 20px; align-items: center; }
 .area strong { font-size: 28px; font-weight: 400; letter-spacing: -0.04em; }
 .area-range { position: relative; height: 40px; font-size: 13px; }
-.area-range i { position: absolute; top: 6px; left: var(--low); right: calc(100% - var(--high)); height: 8px; border-radius: 4px; background: var(--line-strong); }
-.area-range b { position: absolute; top: 1px; left: var(--mid); width: 3px; height: 18px; border-radius: 2px; background: var(--amber); transform: translateX(-50%); }
+.area-range i { position: absolute; top: 6px; left: var(--low); right: calc(100% - var(--high)); height: 8px; background: var(--line-strong); }
+.area-range b { position: absolute; top: 1px; left: var(--mid); width: 3px; height: 18px; background: var(--amber); transform: translateX(-50%); }
 .area-range span { position: absolute; top: 20px; transform: translateX(-50%); }
 
 .points { padding-left: 30px; }
@@ -188,7 +224,7 @@
   .radar-bar { margin-bottom: 8px; }
   .case-console { gap: 14px; margin-top: 8px; padding-bottom: 0; }
   .case-sar { padding: 4px 10px; }
-  .comm img { width: 34px; height: 46px; }
+  .comm-unit { width: 46px; }
   .comm-text { font-size: 15px; line-height: 1.4; }
   .case-body { padding-bottom: 18px; }
   /* The next step is always within thumb reach. */
@@ -201,7 +237,7 @@
   .radar-bar .seg button { min-width: 30px; padding: 0 5px; font-size: 12px; letter-spacing: -0.02em; }
   .track { min-height: 44px; }
   .case-radar { position: sticky; width: var(--board); top: calc(var(--hud) + 4px); align-self: start; }
-  .radar-legend { display: none; }
+  .radar-legend, .radar-ruler { display: none; }
   /* No room below the board, so the time control sits on it. */
   .radar-time { position: absolute; inset: auto 0 0; gap: 8px; padding: 4px 8px; border-radius: 0 0 var(--radius) var(--radius); background: var(--scrim); }
   .time-play { min-width: 44px; padding: 0; }
